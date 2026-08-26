@@ -1,0 +1,166 @@
+"""Extract text from the raw sources and split it into structure-aware chunks.
+
+The rules PDFs use a flat, numbered-rule scheme (e.g. "107.3. Facedown Zones"),
+similar to Magic: The Gathering's comprehensive rules -- every rule, at every
+nesting depth, is identified by a dotted number. We chunk on *top-level*
+numbers only (e.g. "107." not "107.3.") so that a rule and all of its
+sub-clauses stay together in one chunk.
+
+The tricky part: the document also cites other rules inline (e.g. "See rule
+318. Cleanups for more information."), which is textually indistinguishable
+from a real header once the PDF's line breaks are collapsed. We filter these
+out by checking the word immediately before a number match -- cross-references
+are consistently preceded by "rule", "see", "cr" (Core Rules abbreviation, used
+in the Tournament Rules doc), or "section".
+"""
+
+import bisect
+import json
+import re
+from pathlib import Path
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pypdf import PdfReader
+
+DATA_RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
+DATA_PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
+
+TOP_LEVEL_RULE = re.compile(r"(?:^|(?<=\s))(\d{3})\.(?=\s|$)")
+CROSS_REFERENCE_LEAD_INS = {"rule", "see", "cr", "section"}
+CROSS_REFERENCE_LEAD_IN_PHRASES = {
+    "listed in", "described in", "specified in", "covered in",
+    "detailed in", "outlined in", "defined in", "referenced in",
+    "found in", "explained in", "noted in",
+}
+
+
+def load_pdf_pages(path: Path) -> list[str]:
+    reader = PdfReader(str(path))
+    return [page.extract_text() or "" for page in reader.pages]
+
+
+def flatten_with_page_offsets(pages: list[str]) -> tuple[str, list[int]]:
+    """Join all pages into one whitespace-normalized string.
+
+    Returns the flattened text plus a list of the character offset each page
+    starts at, so a later chunk boundary can be mapped back to a page number.
+    """
+    flat_parts = []
+    page_offsets = []
+    offset = 0
+    for page_text in pages:
+        normalized = re.sub(r"\s+", " ", page_text).strip()
+        page_offsets.append(offset)
+        flat_parts.append(normalized)
+        offset += len(normalized) + 1  # +1 for the joining space
+    return " ".join(flat_parts), page_offsets
+
+
+def page_for_offset(offset: int, page_offsets: list[int]) -> int:
+    return bisect.bisect_right(page_offsets, offset) - 1
+
+
+def is_real_header(flat: str, match: re.Match) -> bool:
+    # Note: "rules" (plural) is deliberately NOT in the exclude set -- it shows up
+    # right before real headers too (e.g. "...Golden and Silver Rules 001. Golden
+    # Rule", "...is defined in the Core Rules. 204. Competition Roles:"), so
+    # filtering on it drops real headers. Verified by sampling every match in both
+    # PDFs preceded by "rule"/"rules"/"section"/"cr" before picking this set.
+    before = flat[max(0, match.start() - 30) : match.start()].strip()
+    words = [w.strip(".,;:()") for w in before.split(" ") if w]
+    if not words:
+        return True
+    if words[-1].lower() in CROSS_REFERENCE_LEAD_INS:
+        return False
+    if len(words) >= 2 and " ".join(words[-2:]).lower() in CROSS_REFERENCE_LEAD_IN_PHRASES:
+        return False
+    return True
+
+
+def make_title(chunk_text: str, rule_number: str | None) -> str:
+    body = chunk_text
+    if rule_number:
+        body = body[len(rule_number) :].strip()
+    sentence_end = body.find(". ")
+    title = body[:sentence_end] if 0 < sentence_end <= 80 else body[:80]
+    return title.strip().rstrip(".")
+
+
+def chunk_rules_pdf(path: Path, source_name: str) -> list[dict]:
+    pages = load_pdf_pages(path)
+    flat, page_offsets = flatten_with_page_offsets(pages)
+
+    boundaries = [m for m in TOP_LEVEL_RULE.finditer(flat) if is_real_header(flat, m)]
+
+    chunks = []
+    if boundaries and boundaries[0].start() > 0:
+        front_matter = flat[: boundaries[0].start()].strip()
+        if front_matter:
+            chunks.append(
+                {
+                    "source": source_name,
+                    "rule_number": None,
+                    "section_title": "Front Matter",
+                    "page": page_for_offset(0, page_offsets),
+                    "text": front_matter,
+                }
+            )
+
+    for i, match in enumerate(boundaries):
+        start = match.start()
+        end = boundaries[i + 1].start() if i + 1 < len(boundaries) else len(flat)
+        text = flat[start:end].strip()
+        rule_number = match.group(1) + "."
+        chunks.append(
+            {
+                "source": source_name,
+                "rule_number": rule_number,
+                "section_title": make_title(text, rule_number),
+                "page": page_for_offset(start, page_offsets),
+                "text": text,
+            }
+        )
+
+    return chunks
+
+
+def chunk_hub_page(path: Path, source_name: str) -> list[dict]:
+    text = path.read_text(encoding="utf-8")
+    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100)
+    pieces = splitter.split_text(text)
+    return [
+        {
+            "source": source_name,
+            "rule_number": None,
+            "section_title": None,
+            "page": None,
+            "text": piece,
+        }
+        for piece in pieces
+    ]
+
+
+def main() -> None:
+    DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+
+    all_chunks = []
+    all_chunks += chunk_rules_pdf(DATA_RAW / "core_rules.pdf", "core_rules")
+    all_chunks += chunk_rules_pdf(DATA_RAW / "tournament_rules.pdf", "tournament_rules")
+    all_chunks += chunk_hub_page(DATA_RAW / "rules_hub.txt", "rules_hub")
+
+    for i, chunk in enumerate(all_chunks):
+        chunk["id"] = f"{chunk['source']}-{i}"
+
+    out_path = DATA_PROCESSED / "chunks.json"
+    out_path.write_text(json.dumps(all_chunks, indent=2), encoding="utf-8")
+
+    by_source: dict[str, int] = {}
+    for c in all_chunks:
+        by_source[c["source"]] = by_source.get(c["source"], 0) + 1
+    print(f"Wrote {len(all_chunks)} chunks to {out_path}")
+    for source, count in by_source.items():
+        print(f"  {source}: {count} chunks")
+
+
+if __name__ == "__main__":
+    main()

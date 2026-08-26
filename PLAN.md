@@ -1,0 +1,98 @@
+# RiftPal — Implementation Plan
+
+A RAG Q&A assistant over the official Riftbound TCG rules, built as a learning project. This file is the living plan — check off checkpoints as we complete them and add notes on what we learned/changed.
+
+## Architecture
+
+```
+[Rules Hub page] → discover current PDF URLs → [Core Rules PDF, Tournament Rules PDF]
+   → Loaders → Structure-aware chunking (by rule section)
+   → Voyage embeddings → Chroma (local persistent vector store)
+   → LangChain retriever → Gemini (generation w/ citations) → Streamlit chat UI
+```
+
+| Component | Choice | Why |
+|---|---|---|
+| Framework | **LangChain** | First-party Voyage + Google GenAI integrations, huge reference base for learning |
+| LLM | **Gemini** via Google AI Studio (`langchain-google-genai`), free tier, model `gemini-flash-latest` | Free tier is Flash/Flash-Lite only (Pro is paid-only). Used the Google GenAI SDK's `models.list()` to confirm what's actually available rather than trusting search results — `gemini-flash-latest` is a stable alias Google keeps pointing at their current default Flash model, so it won't need updating as new versions ship. Confirmed working with a live generate_content call. |
+| Embeddings | **Voyage AI** (`voyage-3.5`, confirmed working — 1024-dim) | Already verified in Checkpoint 0 |
+| Vector store | **Chroma**, local persistent | Zero infra, plenty for this corpus size |
+| PDF parsing | `PyPDFLoader` first, fall back to `pdfplumber`/`unstructured` if extraction is poor | Rulebooks can have multi-column layout/tables |
+| Chunking | Structure-aware: split on rule section headers (e.g. `1.2.3`), not naive fixed-size | Keeps a rule and its sub-clauses together |
+| Retrieval | Top-k similarity search; metadata carries section number/title + source doc | Enables citations in answers |
+| Interface | Streamlit chat, sidebar shows retrieved chunks per answer | Makes retrieval visible, not just the final answer |
+
+**Source freshness note:** the Core Rules PDF URL changes when Riftbound patches its rules (confirmed one such change already). `src/ingest.py` must scrape the [Rules Hub](https://playriftbound.com/en-us/rules-hub/) to discover current PDF URLs at run time rather than hardcoding a PDF link.
+
+## Project Layout
+
+```
+RiftPal/
+  data/
+    raw/            # downloaded PDF + saved HTML + manifest.json (source URLs + fetch date)
+    processed/       # chunked output (JSON), inspectable between pipeline stages
+  chroma_db/         # persisted vector store (gitignored)
+  src/
+    ingest.py         # scrape Rules Hub, download current PDFs + hub page text
+    parse.py            # extract text, structure-aware chunk + metadata
+    index.py              # embed chunks (Voyage) + build/persist Chroma
+    rag_chain.py             # retriever + prompt + Gemini generation chain
+    app.py                     # Streamlit chat UI
+  eval/
+    questions.yaml               # ~15-20 hand-written rules Q&A pairs
+    run_eval.py
+  .env.example                     # GOOGLE_API_KEY, VOYAGE_API_KEY
+  requirements.txt
+  PLAN.md                             # this file
+  README.md
+```
+
+## Checkpoints
+
+- [x] **0 — Environment** ✅ complete
+  - Venv created, `requirements.txt` installed (LangChain, `langchain-google-genai`, `langchain-voyageai`, `langchain-chroma`, `chromadb`, `pypdf`, `beautifulsoup4`, `streamlit`, `python-dotenv`, `pyyaml`).
+  - Voyage API key verified working (1024-dim embeddings, `voyage-3.5`).
+  - Google API key verified working (`gemini-flash-latest` replied to a live `generate_content` call).
+
+- [x] **1 — Ingestion** ✅ complete
+  - `src/ingest.py` fetches the Rules Hub, parses it (`bs4`) to discover the current Core Rules PDF and Tournament Rules PDF URLs (matches by nearest preceding `<h1>-<h4>` heading text, e.g. "Core Rules" / "Tournament Rules"), downloads them + saves the hub page's own text into `data/raw/`.
+  - Saves discovered URLs + fetch date to `data/raw/manifest.json`.
+  - Verified: `core_rules.pdf` (43MB) and `tournament_rules.pdf` (16.7MB) downloaded, URLs match what's live on the hub, `rules_hub.txt` extracted cleanly (102 lines), re-running correctly skips re-download when the URL is unchanged.
+
+- [x] **2 — Parsing & structure-aware chunking** ✅ complete
+  - `src/parse.py`: both rules PDFs use a flat, dotted rule-numbering scheme (like MTG's comprehensive rules, e.g. `107.3. Facedown Zones`, sub-clauses `107.3.a.`, `107.3.a.1.`, etc). Chunks are split on *top-level* numbers only (`\d{3}\.`) via `pypdf` text extraction, so a rule and all its sub-clauses stay in one chunk. `rules_hub.txt` (no numbering) falls back to `RecursiveCharacterTextSplitter`.
+  - Each chunk gets metadata: `source`, `rule_number`, `section_title`, `page`.
+  - Saves to `data/processed/chunks.json` — 483 chunks total (408 core_rules, 68 tournament_rules, 7 rules_hub).
+  - **Non-obvious problem solved:** the PDFs cite other rules inline (e.g. "See rule 318. Cleanups for more information.", "...listed in 704. Engaging in..."), which is textually identical to a real header once line breaks are collapsed. Fixed by checking the word(s) immediately before each number match against a lead-in list (`rule`, `see`, `cr`, `section`, and phrases like `listed in`/`described in`) — verified by sampling every match in both PDFs, not just spot-checking, since a naive word-based filter (e.g. excluding the plain word "rules") was found to wrongly swallow real headers like "001. Golden Rule" into the previous chunk.
+  - Verified: sampled chunks across both PDFs, checked chunk-size distribution (7 to ~16.5K chars, large ones confirmed to be genuinely deep multi-step rules, not missed boundaries), confirmed the specific cross-reference bugs found during review are fixed.
+
+- [ ] **3 — Embedding & indexing**
+  - `src/index.py` embeds all chunks with Voyage, builds a persistent Chroma collection.
+  - Verify: run 3-4 raw similarity searches and confirm relevant results, before any LLM is involved.
+
+- [ ] **4 — RAG chain (script, no UI yet)**
+  - `src/rag_chain.py`: retriever → prompt (answer only from context, cite section numbers, say "not covered" if absent) → Gemini via `langchain-google-genai`.
+  - Test via a small script with 5-10 hardcoded questions.
+  - Verify: answers grounded, cite real sections, correctly refuse out-of-scope questions.
+
+- [ ] **5 — Streamlit UI**
+  - `src/app.py`: chat interface over the Checkpoint 4 chain; sidebar/expander shows retrieved chunks + sources per answer.
+  - Verify: run `streamlit run src/app.py`, test golden-path and edge-case questions in the browser.
+
+- [ ] **6 — Evaluation & tuning**
+  - `eval/questions.yaml`: ~15-20 hand-written Riftbound rules questions with expected answer content.
+  - `eval/run_eval.py`: runs each through the chain, prints answer + retrieved sources for manual grading.
+  - Tune chunk size/overlap/top-k based on failures.
+
+- [ ] **7 — Stretch goals (optional)**
+  - Expand corpus: per-set patch notes and errata docs (discoverable the same way from the Rules Hub).
+  - Add Voyage's reranking API as a second-stage filter.
+  - Multi-turn conversation memory in the Streamlit chat.
+  - Compare naive vs. structure-aware chunking side-by-side on the eval set.
+
+## Changelog
+
+- **2026-08-26**: Switched generation LLM from Claude (Anthropic) to Gemini (Google AI Studio) — free tier, no billing needed to get started. Voyage AI embeddings unchanged.
+- **2026-08-26**: Checkpoint 0 complete — both API keys verified working. Locked in `gemini-flash-latest` as the model (confirmed available via live `models.list()` call, not just docs/search).
+- **2026-08-26**: Checkpoint 1 complete — `src/ingest.py` scrapes the Rules Hub and downloads the current Core Rules + Tournament Rules PDFs. Both PDFs turned out large (43MB / 16.7MB) — likely image-heavy layouts, worth watching in Checkpoint 2 when we extract text.
+- **2026-08-26**: Checkpoint 2 complete — 483 structure-aware chunks. Both rulebooks use MTG-style dotted rule numbering; had to specifically filter out inline cross-references (which look identical to real headers as plain text) without over-filtering real headers. Text extraction itself was clean (no need for the pdfplumber/unstructured fallback).

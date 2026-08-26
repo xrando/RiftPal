@@ -1,0 +1,12 @@
+langchain
+langchain-google-genai
+langchain-voyageai
+langchain-chroma
+langchain-community
+chromadb
+pypdf
+beautifulsoup4
+requests
+streamlit
+python-dotenv
+pyyaml
