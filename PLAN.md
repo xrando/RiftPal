@@ -66,9 +66,10 @@ RiftPal/
   - **Non-obvious problem solved:** the PDFs cite other rules inline (e.g. "See rule 318. Cleanups for more information.", "...listed in 704. Engaging in..."), which is textually identical to a real header once line breaks are collapsed. Fixed by checking the word(s) immediately before each number match against a lead-in list (`rule`, `see`, `cr`, `section`, and phrases like `listed in`/`described in`) — verified by sampling every match in both PDFs, not just spot-checking, since a naive word-based filter (e.g. excluding the plain word "rules") was found to wrongly swallow real headers like "001. Golden Rule" into the previous chunk.
   - Verified: sampled chunks across both PDFs, checked chunk-size distribution (7 to ~16.5K chars, large ones confirmed to be genuinely deep multi-step rules, not missed boundaries), confirmed the specific cross-reference bugs found during review are fixed.
 
-- [ ] **3 — Embedding & indexing**
-  - `src/index.py` embeds all chunks with Voyage, builds a persistent Chroma collection.
-  - Verify: run 3-4 raw similarity searches and confirm relevant results, before any LLM is involved.
+- [x] **3 — Embedding & indexing** ✅ complete
+  - `src/index.py` embeds all 483 chunks with Voyage (`voyage-3.5`) and builds a persistent Chroma collection (`chroma_db/`, collection `riftbound_rules`).
+  - The Voyage account has no billing method on file, so it's capped at 3 RPM / 10K TPM — well under `langchain_voyageai`'s default single-request batching (which would blow through 10K TPM in one call for this corpus). Replaced it with hand-rolled token-estimated batches (~8K tokens/batch, ≤50 chunks) written directly to the underlying Chroma collection, throttled to ~1 request/21s, with a 65s-backoff-and-retry on `RateLimitError`. Indexing and querying are both idempotent/resumable (skips chunk IDs already in the collection; the script can just be rerun after a rate-limit failure).
+  - Verify: ran 4 raw similarity searches ("how does combat work", "what happens when a unit dies", "how do I win the game", "what is the mulligan rule") — top-3 results for every query were genuinely the correct rule sections, before any LLM involved.
 
 - [ ] **4 — RAG chain (script, no UI yet)**
   - `src/rag_chain.py`: retriever → prompt (answer only from context, cite section numbers, say "not covered" if absent) → Gemini via `langchain-google-genai`.
@@ -96,3 +97,4 @@ RiftPal/
 - **2026-08-26**: Checkpoint 0 complete — both API keys verified working. Locked in `gemini-flash-latest` as the model (confirmed available via live `models.list()` call, not just docs/search).
 - **2026-08-26**: Checkpoint 1 complete — `src/ingest.py` scrapes the Rules Hub and downloads the current Core Rules + Tournament Rules PDFs. Both PDFs turned out large (43MB / 16.7MB) — likely image-heavy layouts, worth watching in Checkpoint 2 when we extract text.
 - **2026-08-26**: Checkpoint 2 complete — 483 structure-aware chunks. Both rulebooks use MTG-style dotted rule numbering; had to specifically filter out inline cross-references (which look identical to real headers as plain text) without over-filtering real headers. Text extraction itself was clean (no need for the pdfplumber/unstructured fallback).
+- **2026-08-26**: Checkpoint 3 complete — all 483 chunks embedded (Voyage `voyage-3.5`) and indexed into a persistent local Chroma collection. Discovered the Voyage account is on the unbilled free tier (3 RPM / 10K TPM), which the LangChain wrapper's default batching doesn't respect for a corpus this size — replaced with manual token-aware batching + throttling + backoff. Retrieval sanity-checked with 4 raw similarity searches; results were on-target before any LLM was involved.
