@@ -14,7 +14,7 @@ A RAG Q&A assistant over the official Riftbound TCG rules, built as a learning p
 | Component | Choice | Why |
 |---|---|---|
 | Framework | **LangChain** | First-party Voyage + Google GenAI integrations, huge reference base for learning |
-| LLM | **Gemini** via Google AI Studio (`langchain-google-genai`), free tier, model `gemini-flash-latest` | Free tier is Flash/Flash-Lite only (Pro is paid-only). Used the Google GenAI SDK's `models.list()` to confirm what's actually available rather than trusting search results — `gemini-flash-latest` is a stable alias Google keeps pointing at their current default Flash model, so it won't need updating as new versions ship. Confirmed working with a live generate_content call. |
+| LLM | **Gemini** via Google AI Studio (`langchain-google-genai`), free tier, model `gemini-flash-lite-latest` | Free tier is Flash/Flash-Lite only (Pro is paid-only). Started on `gemini-flash-latest`, but its free-tier quota turned out to be only 20 requests/day/project — exhausted mid-way through Checkpoint 4's 9 test questions. Switched to `gemini-flash-lite-latest`, which has its own separate quota bucket. Confirmed working with live calls; answer quality remained strong (correct citations, correct refusals on out-of-scope questions). |
 | Embeddings | **Voyage AI** (`voyage-3.5`, confirmed working — 1024-dim) | Already verified in Checkpoint 0 |
 | Vector store | **Chroma**, local persistent | Zero infra, plenty for this corpus size |
 | PDF parsing | `PyPDFLoader` first, fall back to `pdfplumber`/`unstructured` if extraction is poor | Rulebooks can have multi-column layout/tables |
@@ -71,10 +71,11 @@ RiftPal/
   - The Voyage account has no billing method on file, so it's capped at 3 RPM / 10K TPM — well under `langchain_voyageai`'s default single-request batching (which would blow through 10K TPM in one call for this corpus). Replaced it with hand-rolled token-estimated batches (~8K tokens/batch, ≤50 chunks) written directly to the underlying Chroma collection, throttled to ~1 request/21s, with a 65s-backoff-and-retry on `RateLimitError`. Indexing and querying are both idempotent/resumable (skips chunk IDs already in the collection; the script can just be rerun after a rate-limit failure).
   - Verify: ran 4 raw similarity searches ("how does combat work", "what happens when a unit dies", "how do I win the game", "what is the mulligan rule") — top-3 results for every query were genuinely the correct rule sections, before any LLM involved.
 
-- [ ] **4 — RAG chain (script, no UI yet)**
-  - `src/rag_chain.py`: retriever → prompt (answer only from context, cite section numbers, say "not covered" if absent) → Gemini via `langchain-google-genai`.
-  - Test via a small script with 5-10 hardcoded questions.
-  - Verify: answers grounded, cite real sections, correctly refuse out-of-scope questions.
+- [x] **4 — RAG chain (script, no UI yet)** ✅ complete
+  - `src/rag_chain.py`: retriever (top-5) → prompt (answer only from context, cite rule numbers, say "not covered" if absent) → Gemini via `langchain-google-genai`.
+  - Discovered mid-run that `gemini-flash-latest`'s free tier is capped at 20 requests/day/project — a hard daily quota, not a per-minute limit like Voyage's. Switched to `gemini-flash-lite-latest` (separate quota bucket). Also added retry/backoff for Gemini's transient 503s and Voyage's query-embedding rate limit, matching the pattern already used in `index.py`.
+  - Tested via 9 hardcoded questions covering combat, death, win conditions, mulligan, the Golden Rule, draw step, simultaneous triggers, plus two deliberately hard cases: "attack with an exhausted unit" (not actually covered by the retrieved context) and "flying units" (a mechanic that doesn't exist in this game, borrowed from MTG).
+  - Verify: all 9 answers were grounded with correct rule citations; both hard cases were correctly declined instead of hallucinated — the model didn't reach for outside TCG knowledge.
 
 - [ ] **5 — Streamlit UI**
   - `src/app.py`: chat interface over the Checkpoint 4 chain; sidebar/expander shows retrieved chunks + sources per answer.
@@ -98,3 +99,4 @@ RiftPal/
 - **2026-08-26**: Checkpoint 1 complete — `src/ingest.py` scrapes the Rules Hub and downloads the current Core Rules + Tournament Rules PDFs. Both PDFs turned out large (43MB / 16.7MB) — likely image-heavy layouts, worth watching in Checkpoint 2 when we extract text.
 - **2026-08-26**: Checkpoint 2 complete — 483 structure-aware chunks. Both rulebooks use MTG-style dotted rule numbering; had to specifically filter out inline cross-references (which look identical to real headers as plain text) without over-filtering real headers. Text extraction itself was clean (no need for the pdfplumber/unstructured fallback).
 - **2026-08-26**: Checkpoint 3 complete — all 483 chunks embedded (Voyage `voyage-3.5`) and indexed into a persistent local Chroma collection. Discovered the Voyage account is on the unbilled free tier (3 RPM / 10K TPM), which the LangChain wrapper's default batching doesn't respect for a corpus this size — replaced with manual token-aware batching + throttling + backoff. Retrieval sanity-checked with 4 raw similarity searches; results were on-target before any LLM was involved.
+- **2026-08-26**: Checkpoint 4 complete — RAG chain built and tested on 9 questions. Gemini's `gemini-flash-latest` free tier turned out to be capped at 20 requests/day (not discovered until mid-testing), so switched to `gemini-flash-lite-latest`. All answers were grounded with correct citations, and the two deliberately tricky refusal-test questions were handled correctly.

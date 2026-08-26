@@ -1,0 +1,133 @@
+"""Retriever -> prompt -> Gemini generation chain, with citations.
+
+Loads the persistent Chroma collection built by index.py, retrieves the
+top-k most relevant rule chunks for a question, and asks Gemini to answer
+using only that context -- citing rule numbers, and admitting when the
+rules don't cover something rather than guessing.
+"""
+
+import time
+from pathlib import Path
+
+from dotenv import load_dotenv
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from google.genai.errors import ServerError
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_voyageai import VoyageAIEmbeddings
+from voyageai.error import RateLimitError
+
+load_dotenv()
+
+CHROMA_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
+COLLECTION_NAME = "riftbound_rules"
+EMBEDDING_MODEL = "voyage-3.5"
+LLM_MODEL = "gemini-flash-lite-latest"
+TOP_K = 5
+
+# Voyage's unbilled free tier is capped at 3 RPM -- throttle query embedding
+# the same way index.py throttles document embedding.
+SECONDS_BETWEEN_REQUESTS = 21
+
+SYSTEM_PROMPT = """You are a rules assistant for the Riftbound Trading Card Game.
+
+Answer the player's question using ONLY the rules excerpts given below as \
+context. Every claim you make must be traceable to the context.
+
+- Cite the rule number(s) you drew on, e.g. "(Rule 460)".
+- If the context does not contain enough information to answer, say so \
+plainly instead of guessing -- do not use outside knowledge of this or any \
+other card game.
+- Be concise and direct; players want the ruling, not a lecture.
+
+Context:
+{context}"""
+
+
+def format_context(docs: list[Document]) -> str:
+    parts = []
+    for doc in docs:
+        meta = doc.metadata
+        label = meta.get("rule_number") or meta.get("section_title") or meta["source"]
+        parts.append(f"[{label}] {doc.page_content}")
+    return "\n\n".join(parts)
+
+
+def build_chain():
+    embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
+    store = Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=str(CHROMA_DIR),
+    )
+    retriever = store.as_retriever(search_kwargs={"k": TOP_K})
+    llm = ChatGoogleGenerativeAI(model=LLM_MODEL, temperature=0)
+    prompt = ChatPromptTemplate.from_messages(
+        [("system", SYSTEM_PROMPT), ("human", "{question}")]
+    )
+
+    def retrieve_with_backoff(question: str) -> list[Document]:
+        try:
+            return retriever.invoke(question)
+        except RateLimitError:
+            print("    rate-limited, backing off 65s and retrying once...")
+            time.sleep(65)
+            return retriever.invoke(question)
+
+    def generate_with_backoff(chain, inputs: dict) -> str:
+        delays = [10, 30, 60]
+        for attempt, delay in enumerate([0] + delays):
+            if delay:
+                print(f"    Gemini overloaded, backing off {delay}s and retrying...")
+                time.sleep(delay)
+            try:
+                return chain.invoke(inputs)
+            except ServerError:
+                if attempt == len(delays):
+                    raise
+
+    def run(question: str) -> dict:
+        docs = retrieve_with_backoff(question)
+        chain = prompt | llm | StrOutputParser()
+        answer = generate_with_backoff(chain, {"context": format_context(docs), "question": question})
+        return {"question": question, "answer": answer, "sources": docs}
+
+    return run
+
+
+TEST_QUESTIONS = [
+    "How does combat work?",
+    "What happens when a unit dies?",
+    "How do I win the game?",
+    "What is the mulligan rule?",
+    "Can I attack with an exhausted unit?",
+    "What is the Golden Rule?",
+    "How many cards do I draw at the start of my turn?",
+    "What happens if two triggered abilities happen at the same time?",
+    "What's the ruling on flying units in this game?",
+]
+
+
+def console_safe(text: str) -> str:
+    return text.encode("ascii", "replace").decode("ascii")
+
+
+def main() -> None:
+    run = build_chain()
+    for i, question in enumerate(TEST_QUESTIONS):
+        if i > 0:
+            time.sleep(SECONDS_BETWEEN_REQUESTS)
+        result = run(question)
+        print(console_safe(f"\nQ: {result['question']}"))
+        print(console_safe(f"A: {result['answer']}"))
+        sources = ", ".join(
+            d.metadata.get("rule_number") or d.metadata.get("section_title") or d.metadata["source"]
+            for d in result["sources"]
+        )
+        print(console_safe(f"Sources: {sources}"))
+
+
+if __name__ == "__main__":
+    main()
