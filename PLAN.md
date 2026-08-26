@@ -81,10 +81,10 @@ RiftPal/
   - `src/app.py`: chat interface over the Checkpoint 4 chain (`build_chain()`, cached via `st.cache_resource` so the retriever/store/LLM are built once per session, not per message). Each answer has an expander showing the retrieved rule excerpts with their source labels. Errors (rate limits/overload after retries are exhausted) are caught and shown as a chat message instead of crashing the app.
   - Verify: ran `streamlit run src/app.py` and tested in an actual browser (via Claude in Chrome) — golden path ("How does the mulligan work?") returned a grounded, cited answer with a working Sources expander; edge case ("What is the ruling on the planeswalker card type?" — an MTG card type that doesn't exist in Riftbound) was correctly declined rather than hallucinated.
 
-- [ ] **6 — Evaluation & tuning**
-  - `eval/questions.yaml`: ~15-20 hand-written Riftbound rules questions with expected answer content.
-  - `eval/run_eval.py`: runs each through the chain, prints answer + retrieved sources for manual grading.
-  - Tune chunk size/overlap/top-k based on failures.
+- [x] **6 — Evaluation & tuning** ✅ complete
+  - `eval/questions.yaml`: 20 hand-written questions spanning core rules (combat, death, win conditions, mulligan, triggered-ability ordering, Golden Rule, draw step, runes, domains, showdown/priority/focus) and tournament rules (deck size, sideboard, banned cards, deck checks, tiebreakers, judge philosophy), plus one genuinely-uncovered question and two deliberate refusal tests (mechanics/card types from other TCGs that don't exist in Riftbound). Each entry carries `expect_rule_numbers` and/or `expect_refusal` for a cheap automated signal, plus a freeform `expect_note` for manual grading.
+  - `eval/run_eval.py`: runs all 20 through the chain (throttled like `rag_chain.py`), prints answer + sources + the automated signal per question, and saves everything to `eval/results.json`.
+  - Verify: ran the full set — **20/20 automated signals OK**, and a manual read of every answer confirmed correct grounding, correct citations, and correct handling of both refusal cases. No chunking/retrieval tuning was needed this round.
 
 - [ ] **7 — Stretch goals (optional)**
   - Expand corpus: per-set patch notes and errata docs (discoverable the same way from the Rules Hub).
@@ -101,3 +101,4 @@ RiftPal/
 - **2026-08-26**: Checkpoint 3 complete — all 483 chunks embedded (Voyage `voyage-3.5`) and indexed into a persistent local Chroma collection. Discovered the Voyage account is on the unbilled free tier (3 RPM / 10K TPM), which the LangChain wrapper's default batching doesn't respect for a corpus this size — replaced with manual token-aware batching + throttling + backoff. Retrieval sanity-checked with 4 raw similarity searches; results were on-target before any LLM was involved.
 - **2026-08-26**: Checkpoint 4 complete — RAG chain built and tested on 9 questions. Gemini's `gemini-flash-latest` free tier turned out to be capped at 20 requests/day (not discovered until mid-testing), so switched to `gemini-flash-lite-latest`. All answers were grounded with correct citations, and the two deliberately tricky refusal-test questions were handled correctly.
 - **2026-08-26**: Checkpoint 5 complete — Streamlit chat UI, tested live in a browser. Golden-path and edge-case (nonexistent card type) questions both behaved correctly end-to-end, including the Sources expander.
+- **2026-08-26**: Checkpoint 6 complete — 20-question eval set covering both rules documents plus refusal cases, run end-to-end with no rate-limit issues on `gemini-flash-lite-latest`. 20/20 automated signals passed and every answer checked out manually; no tuning needed.

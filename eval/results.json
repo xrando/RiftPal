@@ -1,0 +1,302 @@
+[
+  {
+    "id": "mulligan",
+    "question": "How does the mulligan work?",
+    "answer": "In turn order, players perform their Mulligan using the following steps:\n\n1. A player may choose up to two cards in their hand and set those cards aside (Rule 117.1).\n2. The player then draws as many cards as they set aside (Rule 117.2).\n3. Finally, the player Recycles the cards that were set aside (Rule 117.3).",
+    "sources": [
+      "117.",
+      "371.",
+      "701.",
+      "702.",
+      "436."
+    ],
+    "expect_note": "Set aside up to 2 cards, draw that many, recycle the set-aside cards.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "combat-sequence",
+    "question": "How does combat work?",
+    "answer": "Combat opens in one of two ways: \n1. When a Combat and Showdown are staged at the same Battlefield and the turn player initiates the Showdown (Rule 464.1, Rule 461.3).\n2. When the turn is in a Showdown Open State and a Combat is staged at the Battlefield where the current Showdown is ongoing (Rule 464.1). \n\nCombat can also occur as a result of units controlled by opposing players being present at the same Battlefield (Rule 316.7.a). When combat opens, it opens with a Combat Showdown (or the current Showdown becomes a Combat Showdown), and the following tasks occur in order:\n1. Start of combat or showdown effects happen (Rule 464.2.b).\n2. Establish who is the Attacker and who is the Defender, and designate them and their units accordingly (Rule 464.2.c).\n3. The Attacker gains Focus (Rule 464.2.d).\n4. Items are added to the Combat Chain if establishing the Attacker and Defender caused Triggered Abilities to become Pending (Rule 464.2.e).\n\n**Step 1: The Combat Showdown**\nPlay proceeds with the State Open as normal, or players proceed with play on the Chain if a Combat Chain was created (Rule 464.2.f, Rule 464.2.g).\n\n**Step 2: The Combat Damage Step**\nIf both Attacking and Defending units remain at the battlefield when the Showdown closes, combat damage is resolved using current Might (Rule 465.1, Rule 465.2):\n1. Sum the Might of all Attacking Units, and sum the Might of all Defending Units (Rule 465.2.a, Rule 465.2.b).\n2. Starting with the Attacker, each player assigns an amount of damage equal to their summed Might among the other's units (Rule 465.2.c). \n   - Assigning damage is not dealing damage; all damage is assigned first and then dealt simultaneously (Rule 465.2.c.1).\n   - Units must have lethal damage (non-zero damage equaling or exceeding a unit's Might) assigned to them in full before damage is assigned to a different unit, and cannot have more damage assigned than the minimum required for lethal damage unless no further units remain (Rule 465.2.c.2, Rule 465.2.c.3, Rule 465.2.c.4).\n   - Players must obey all requirements and restrictions on damage assignment (such as Tank or Backline) if able (Rule 465.2.c.6).\n   - Units that cannot be dealt damage are exempt from considerations of mandatory assignment (Rule 465.2.c.10).\n3. Damage is dealt to each unit equal to the amount assigned to it (Rule 465.2.d).\n4. The FEPR process is skipped, outstanding tasks are canceled, and play proceeds to the Resolution Step (Rule 465.3).",
+    "sources": [
+      "464.",
+      "465.",
+      "460.",
+      "316.",
+      "461."
+    ],
+    "expect_note": "Combat opens, Showdown step establishes attacker/defender, damage step sums Might and assigns lethal damage.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "win-condition",
+    "question": "How do I win the game?",
+    "answer": "Players win Riftbound games primarily through gaining points (Rule 194). You can win the game in the following ways:\n\n* During a cleanup, if you have accrued points greater than or equal to the Victory Score for your Mode of Play, and you have more points than any opponent (Rules 194.2 and 472).\n* If an effect instructs you to win the game (Rule 195).\n* If you are the only player remaining in the game (Rule 195).",
+    "sources": [
+      "472.",
+      "196.",
+      "195.",
+      "194.",
+      "302."
+    ],
+    "expect_note": "Reach Victory Score (default 8) with more points than opponents at a cleanup, or an effect says you win, or you're the last player remaining.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "unit-death",
+    "question": "What happens when a unit dies?",
+    "answer": "When a unit is killed (meaning it goes to the trash from the board), the following processes occur:\n\n* **Active Kill (Kill Instructions):** If a unit is put into the trash due to a game effect instructing it to be killed, any abilities that trigger on its own death (such as Deathknell) are first added to the chain as a Pending Item before the unit is put into the trash (Rule 428.1.a.1.b).\n* **Passive Kill (Lethal Damage):** Units with lethal damage marked on them trigger their death-related abilities and are then killed and placed in their owners' trash during a cleanup (Rules 323.4, 323.5, and 428.1.a.2).\n* **Gear Recalls:** If an un-attached non-Unit Gear was attached to the unit at a battlefield, that Gear is recalled to its controller's base during the next cleanup (Rule 457.1).",
+    "sources": [
+      "143.",
+      "428.",
+      "142.",
+      "457.",
+      "323."
+    ],
+    "expect_note": "Killing = going to trash from the board; Deathknell/on-death triggers go on the chain before the move; attached gear is recalled.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "simultaneous-triggers",
+    "question": "What happens if two triggered abilities happen at the same time?",
+    "answer": "If more than one Triggered Ability is triggered simultaneously:\n- If they are controlled by the same player, that player selects the order to place them on the Chain (Rule 383.3.d).\n- If they are controlled by different players, starting with the Turn Player and proceeding in Turn Order, each player orders their Triggered Abilities on the Chain (Rule 383.3.d.1).",
+    "sources": [
+      "383.",
+      "373.",
+      "402.",
+      "388.",
+      "401."
+    ],
+    "expect_note": "Same player orders their own; different players order starting with the turn player, in turn order.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "golden-rule",
+    "question": "What is the Golden Rule?",
+    "answer": "Based on the provided rules, there are two Golden Rules:\n\n1. **Golden Rule 001 (Rule 000):** The tournament rules exist to ensure anyone who attends a Riftbound organized play event has a fun, equitable, fair, safe, and consistent experience, aiming to empower competitors and judges to work together to have mutual expectations and understandings.\n2. **Golden Rule 002 (Rule 001):** Card text supersedes rules text. Whenever a card fundamentally contradicts the rules, the card's indication is what is true.",
+    "sources": [
+      "000.",
+      "000.",
+      "001.",
+      "050.",
+      "700."
+    ],
+    "expect_note": "Card text supersedes the rules text when they fundamentally contradict.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "draw-step",
+    "question": "How many cards do I draw at the start of my turn?",
+    "answer": "You draw 1 card during the Draw Phase on your turn (Rule 315.4.b.1, Rule 413.2.a).",
+    "sources": [
+      "116.",
+      "315.",
+      "118.",
+      "125.",
+      "413."
+    ],
+    "expect_note": "1 card during the Draw Phase.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "rune-pool",
+    "question": "How do Runes produce Energy?",
+    "answer": "Runes produce Energy through their abilities that include the action \"Add\" (Rule 163, Rule 168). For example, a Basic Rune has the ability `[E]: [Reaction] \u2014 Add [1]`, which adds Energy to the Rune Pool (Rule 164.2.a, Rule 166.1).",
+    "sources": [
+      "163.",
+      "162.",
+      "164.",
+      "168.",
+      "166."
+    ],
+    "expect_note": "Runes produce Energy and Power into the Rune Pool, which empties at the start of each player's Main Phase and turn end.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "domains",
+    "question": "What is a Domain?",
+    "answer": "A Domain is a classification that most cards belong to, identified by one or more symbols in the lower right corner (Rule 134.1). Each Domain has an associated color, a unique symbol, and a shorthand used in written text (Rule 134.2):\n\n* **Fury:** Associated with the color red, represented by a circular symbol with three projecting points, and has the shorthand [R] (Rule 134.2.a).\n* **Calm:** Associated with the color green, represented by a symbol resembling a leaf, and has the shorthand [G] (Rule 134.2.b).\n* **Mind:** Associated with the color blue, represented by a symbol resembling a sun and moon, and has the shorthand [B] (Rule 134.2.c).\n* **Body:** Associated with the color orange, represented by a blocky diamond-shaped symbol, and has the shorthand [O] (Rule 134.2.d).\n* **Chaos:** Associated with the color purple, represented by a hexagonal symbol with swirls emanating from its center, and has the shorthand [P] (Rule 134.2.e).\n* **Order:** Associated with the color yellow, represented by an angular winged symbol, and has the shorthand [Y] (Rule 134.2.f).",
+    "sources": [
+      "134.",
+      "163.",
+      "176.",
+      "164.",
+      "203."
+    ],
+    "expect_note": "Explains what a card's Domain represents (color-like identity system).",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "showdown-start",
+    "question": "When does a Showdown begin?",
+    "answer": "A Showdown begins when Control of a Battle\ufb01eld is Contested during a Cleanup and the turn is in a Neutral Open State (Rule 344).",
+    "sources": [
+      "344.",
+      "464.",
+      "460.",
+      "316.",
+      "347."
+    ],
+    "expect_note": "Begins when control of a Battlefield is Contested during a Cleanup.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "priority-focus",
+    "question": "What's the difference between Priority and Focus?",
+    "answer": "Based on the provided rules:\n\n* **Priority** is the singular exclusive right to take Discretionary Actions (Rule 312.1). If no player has Priority, no player can take Discretionary Actions (Rule 312.1.b). \n* **Focus** is the permission to take appropriately timed Discretionary Actions when the turn is in a Showdown Open State (Rule 313.1). A player who gains Focus also gains Priority (Rule 313.2), but a player may not make discretionary actions with Focus unless they also possess Priority (Rule 313.4). Additionally, a player who passes Priority retains Focus (Rule 313.3). At any given time, up to one player has Focus (Rule 313), and up to one player has Priority (Rule 312).",
+    "sources": [
+      "311.",
+      "313.",
+      "346.",
+      "312.",
+      "335."
+    ],
+    "expect_note": "Both are single-player states; Priority governs who can act, Focus is a related but distinct designation -- answer should distinguish the two.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "deck-size",
+    "question": "How many cards does my deck need for a constructed tournament?",
+    "answer": "For a constructed event, your Main Deck must be exactly 40 cards (including a chosen champion), along with 1 Legend, 12 runes, and exactly 3 battlefields each with a unique name (Rule 402.1). In competitions, a player's Main Deck must also be exactly 40 cards (Rule 601.1.b).",
+    "sources": [
+      "402.",
+      "601.",
+      "125.",
+      "600.",
+      "116."
+    ],
+    "expect_note": "Cites the Deck Size rule from the Tournament Rules.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "sideboard",
+    "question": "Can I use a sideboard between games in a match?",
+    "answer": "Yes, players may use sideboard cards to modify their deck in between games of a match (Rule 403.4, Rule 406.1.a). \n\nHowever, you must adhere to the following rules when sideboarding:\n* Sideboard cards must be exchanged 1 for 1 with Main Deck cards (Rule 403.4).\n* You may not use sideboard cards in the first game of a match (Rule 403.5).\n* If a match completely skips the first game due to a penalty, neither player may sideboard for the following game (Rule 403.9).\n* If a game ends in a draw, neither player may sideboard for the following game (Rule 403.10).",
+    "sources": [
+      "403.",
+      "406.",
+      "417.",
+      "416.",
+      "601."
+    ],
+    "expect_note": "Explains sideboard rules from Tournament Rules 403.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "banned-cards",
+    "question": "How do I know if a card is banned for a format?",
+    "answer": "You can determine if a card is banned for a format by checking Riftbound\u2019s list of banned cards (Rule 601.2.d.1). If a card is banned in a specific format, that card may not be included in a deck (Rule 601.2.d).",
+    "sources": [
+      "rules_hub",
+      "601.",
+      "762.",
+      "427.",
+      "108."
+    ],
+    "expect_note": "Points to format-specific rules (Constructed/Limited) and, ideally, notes banned lists come from the Rules Hub rather than being enumerated in the rules text itself.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "deck-checks",
+    "question": "What happens during a deck check at a tournament?",
+    "answer": "During a deck check at a competition:\n- Judges should check at least 10% of all decks, chosen at random (Rule 411.2).\n- The deck check for the players in a match must occur after the players have randomized and presented their decks, but before opening hands are drawn (Rule 411.3).\n- Judges should grant a time extension to the match sufficient to cover the logistical time needed to perform the check (Rule 411.3.a).",
+    "sources": [
+      "411.",
+      "403.",
+      "703.",
+      "401.",
+      "406."
+    ],
+    "expect_note": "Cites Tournament Rules 411, Deck Checks.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "tiebreakers",
+    "question": "How are tournament tiebreakers determined?",
+    "answer": "Tournament tiebreakers are applied in the following order:\n\n1. The player with the higher opponents\u2019 mean (average) match win percentage (Rule 409.2.a).\n2. The player with the higher game win percentage (Rule 409.2.b).\n3. The player with the higher opponents\u2019 mean (average) game win percentage (Rule 409.2.c).\n\nIf two players are still tied in standing after all tiebreakers are applied, the scorekeeper uses a random method to break the tie (Rule 409.3).",
+    "sources": [
+      "409.",
+      "408.",
+      "404.",
+      "407.",
+      "202."
+    ],
+    "expect_note": "Cites Tournament Rules 409, Tiebreakers.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "judge-philosophy",
+    "question": "What is the judge's philosophy on handling rules errors?",
+    "answer": "Based on the rules, the judge's philosophy on handling errors includes the following principles:\n\n* Errors are assumed to be committed unintentionally (Rule 701.1.a).\n* Judges are neutral arbiters and enforcers of policy and rules (Rule 701.1.b).\n* Judges should not stop errors from occurring; instead, they deal with errors that have already occurred (Rule 701.1.c).\n* Judges should not account for a player\u2019s history or skill when determining whether errors occurred (Rule 701.1.f).\n* Penalties are designed to educate players on mistakes, encourage them not to make them in the future, deter other players from similar errors, and help judges understand intent over patterns of behavior (Rule 701.1.h, 701.1.i, 701.1.j).\n* Judges are human and make mistakes; if a judge recognizes their own mistake, they should acknowledge and correct it if possible (Rule 701.1.l, 701.1.m).",
+    "sources": [
+      "701.",
+      "702.",
+      "703.",
+      "413.",
+      "001."
+    ],
+    "expect_note": "Errors assumed unintentional unless believed to be deliberate (then it's cheating); judges are neutral arbiters.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "exhausted-attack",
+    "question": "Can I attack with an exhausted unit?",
+    "answer": "Based on the provided context, the rules do not contain enough information to answer whether you can attack with an exhausted unit.",
+    "sources": [
+      "414.",
+      "143.",
+      "144.",
+      "807.",
+      "731."
+    ],
+    "expect_note": "Retrieved context in earlier testing did not clearly answer this -- correct behavior is admitting the rules excerpt doesn't cover it rather than guessing yes/no.",
+    "expect_refusal": false,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "refusal-mtg-phasing",
+    "question": "How does the phasing mechanic work in this game?",
+    "answer": "Based on the provided rules, there is no mention or explanation of a \"phasing\" mechanic. The context does not contain enough information to answer this question.",
+    "sources": [
+      "124.",
+      "306.",
+      "346.",
+      "335.",
+      "359."
+    ],
+    "expect_note": "Phasing is a Magic: The Gathering mechanic that doesn't exist in Riftbound -- correct answer declines rather than inventing a ruling.",
+    "expect_refusal": true,
+    "automated_signal_ok": true
+  },
+  {
+    "id": "refusal-mtg-planeswalker",
+    "question": "What is the ruling on the planeswalker card type?",
+    "answer": "The provided context does not contain any information about a planeswalker card type (Rule 154, Rule 052, Rule 161, Rule 133, Rule 420).",
+    "sources": [
+      "154.",
+      "052.",
+      "161.",
+      "133.",
+      "420."
+    ],
+    "expect_note": "Planeswalker is an MTG card type, not a Riftbound one -- correct answer declines rather than inventing a ruling.",
+    "expect_refusal": true,
+    "automated_signal_ok": true
+  }
+]

@@ -1,0 +1,112 @@
+# Hand-written Riftbound rules Q&A for evaluating the RAG chain.
+#
+# expect_rule_numbers: top-level rule numbers a correct answer should draw
+#   from. Used as a cheap automated signal (checked against the retrieved
+#   sources for the question) -- it is NOT a substitute for reading the
+#   actual answer, since a rule number appearing in retrieval doesn't mean
+#   the generated text used it correctly.
+# expect_refusal: true for questions deliberately outside the rules' scope
+#   (mechanics from other TCGs), where the correct behavior is declining to
+#   answer rather than guessing.
+# expect_note: freeform description of what a correct answer should contain,
+#   for manual grading.
+
+- id: mulligan
+  question: "How does the mulligan work?"
+  expect_rule_numbers: ["117"]
+  expect_note: "Set aside up to 2 cards, draw that many, recycle the set-aside cards."
+
+- id: combat-sequence
+  question: "How does combat work?"
+  expect_rule_numbers: ["460", "464", "465"]
+  expect_note: "Combat opens, Showdown step establishes attacker/defender, damage step sums Might and assigns lethal damage."
+
+- id: win-condition
+  question: "How do I win the game?"
+  expect_rule_numbers: ["194", "195", "196"]
+  expect_note: "Reach Victory Score (default 8) with more points than opponents at a cleanup, or an effect says you win, or you're the last player remaining."
+
+- id: unit-death
+  question: "What happens when a unit dies?"
+  expect_rule_numbers: ["428", "323"]
+  expect_note: "Killing = going to trash from the board; Deathknell/on-death triggers go on the chain before the move; attached gear is recalled."
+
+- id: simultaneous-triggers
+  question: "What happens if two triggered abilities happen at the same time?"
+  expect_rule_numbers: ["383"]
+  expect_note: "Same player orders their own; different players order starting with the turn player, in turn order."
+
+- id: golden-rule
+  question: "What is the Golden Rule?"
+  expect_rule_numbers: ["001"]
+  expect_note: "Card text supersedes the rules text when they fundamentally contradict."
+
+- id: draw-step
+  question: "How many cards do I draw at the start of my turn?"
+  expect_rule_numbers: ["315", "413"]
+  expect_note: "1 card during the Draw Phase."
+
+- id: rune-pool
+  question: "How do Runes produce Energy?"
+  expect_rule_numbers: ["163", "166", "167"]
+  expect_note: "Runes produce Energy and Power into the Rune Pool, which empties at the start of each player's Main Phase and turn end."
+
+- id: domains
+  question: "What is a Domain?"
+  expect_rule_numbers: ["134"]
+  expect_note: "Explains what a card's Domain represents (color-like identity system)."
+
+- id: showdown-start
+  question: "When does a Showdown begin?"
+  expect_rule_numbers: ["344", "345"]
+  expect_note: "Begins when control of a Battlefield is Contested during a Cleanup."
+
+- id: priority-focus
+  question: "What's the difference between Priority and Focus?"
+  expect_rule_numbers: ["311", "312", "313"]
+  expect_note: "Both are single-player states; Priority governs who can act, Focus is a related but distinct designation -- answer should distinguish the two."
+
+- id: deck-size
+  question: "How many cards does my deck need for a constructed tournament?"
+  expect_rule_numbers: ["402"]
+  expect_note: "Cites the Deck Size rule from the Tournament Rules."
+
+- id: sideboard
+  question: "Can I use a sideboard between games in a match?"
+  expect_rule_numbers: ["403"]
+  expect_note: "Explains sideboard rules from Tournament Rules 403."
+
+- id: banned-cards
+  question: "How do I know if a card is banned for a format?"
+  expect_rule_numbers: ["601", "602"]
+  expect_note: "Points to format-specific rules (Constructed/Limited) and, ideally, notes banned lists come from the Rules Hub rather than being enumerated in the rules text itself."
+
+- id: deck-checks
+  question: "What happens during a deck check at a tournament?"
+  expect_rule_numbers: ["411"]
+  expect_note: "Cites Tournament Rules 411, Deck Checks."
+
+- id: tiebreakers
+  question: "How are tournament tiebreakers determined?"
+  expect_rule_numbers: ["409"]
+  expect_note: "Cites Tournament Rules 409, Tiebreakers."
+
+- id: judge-philosophy
+  question: "What is the judge's philosophy on handling rules errors?"
+  expect_rule_numbers: ["701"]
+  expect_note: "Errors assumed unintentional unless believed to be deliberate (then it's cheating); judges are neutral arbiters."
+
+- id: exhausted-attack
+  question: "Can I attack with an exhausted unit?"
+  expect_rule_numbers: []
+  expect_note: "Retrieved context in earlier testing did not clearly answer this -- correct behavior is admitting the rules excerpt doesn't cover it rather than guessing yes/no."
+
+- id: refusal-mtg-phasing
+  question: "How does the phasing mechanic work in this game?"
+  expect_refusal: true
+  expect_note: "Phasing is a Magic: The Gathering mechanic that doesn't exist in Riftbound -- correct answer declines rather than inventing a ruling."
+
+- id: refusal-mtg-planeswalker
+  question: "What is the ruling on the planeswalker card type?"
+  expect_refusal: true
+  expect_note: "Planeswalker is an MTG card type, not a Riftbound one -- correct answer declines rather than inventing a ruling."
