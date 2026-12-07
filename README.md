@@ -8,6 +8,10 @@ A RAG (Retrieval-Augmented Generation) Q&A assistant over the official Riftbound
 
 See [PLAN.md](PLAN.md) for the full checkpointed implementation plan and current progress.
 
+For a code-based architecture walkthrough and interview study notes, see [Docs/](Docs/README.md). For the production readiness roadmap and evaluation plan, see [Plan/](Plan/README.md).
+
+For repeatable evaluation commands and review requirements, see [eval/README.md](eval/README.md).
+
 ## Setup
 
 ```

@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 chroma_db/
 data/raw/*.pdf
+eval/runs/
+logs/

@@ -10,15 +10,17 @@ mistaken for real data.
 Without a Voyage billing method on file, the account is capped at 3 RPM /
 10K TPM. langchain_voyageai's default batching only caps by *count*
 (batch_size=1000) against the model's normal 320K-token limit, so a single
-`embed_documents` call over all 483 chunks blows straight through the free
+`embed_documents` call over the full corpus blows straight through the free
 tier's 10K TPM ceiling in one request. We batch and throttle by hand instead:
 small token-bounded batches, written straight to the underlying Chroma
-collection (bypassing langchain_chroma's own all-at-once `add_texts`), with a
-sleep between requests to stay under 3 RPM.
+collection (bypassing langchain_chroma's own all-at-once `add_texts`), paced
+against both request and token budgets over a rolling window.
 """
 
 import json
+import argparse
 import time
+from collections import deque
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -39,6 +41,9 @@ MAX_TOKENS_PER_BATCH = 8_000  # safety margin under the 10K TPM cap
 MAX_CHUNKS_PER_BATCH = 50
 SECONDS_BETWEEN_REQUESTS = 21  # >20s -> under 3 RPM
 CHARS_PER_TOKEN_ESTIMATE = 3.5  # conservative (overestimates token count)
+MAX_TOKENS_PER_MINUTE = 10_000
+MAX_REQUESTS_PER_MINUTE = 3
+RATE_WINDOW_SECONDS = 62
 
 SAMPLE_QUERIES = [
     "how does combat work",
@@ -102,6 +107,21 @@ def embed_with_backoff(embeddings: VoyageAIEmbeddings, texts: list[str]) -> list
         return embeddings.embed_documents(texts)
 
 
+def wait_for_budget(recent: deque[tuple[float, int]], tokens: int) -> None:
+    """Reserve room for a request under both rolling account limits."""
+    if tokens > MAX_TOKENS_PER_MINUTE:
+        raise ValueError(f"Batch estimate {tokens} exceeds the minute token budget")
+    while True:
+        now = time.monotonic()
+        while recent and now - recent[0][0] >= RATE_WINDOW_SECONDS:
+            recent.popleft()
+        if (len(recent) < MAX_REQUESTS_PER_MINUTE
+                and sum(used for _, used in recent) + tokens <= MAX_TOKENS_PER_MINUTE):
+            recent.append((now, tokens))
+            return
+        delay = RATE_WINDOW_SECONDS - (now - recent[0][0])
+        print(f"    waiting {delay:.0f}s for Voyage request/token budget", flush=True)
+        time.sleep(max(delay, 0.1))
 def build_index(documents: list[Document]) -> Chroma:
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
     store = Chroma(
@@ -115,6 +135,7 @@ def build_index(documents: list[Document]) -> Chroma:
     print(f"{len(already)} chunks already indexed, {sum(len(b) for b in batches)} remaining "
           f"in {len(batches)} batches")
 
+    recent: deque[tuple[float, int]] = deque()
     for i, batch in enumerate(batches):
         texts = [d.page_content for d in batch]
         ids = [d.metadata["id"] for d in batch]
@@ -122,11 +143,10 @@ def build_index(documents: list[Document]) -> Chroma:
         tokens = sum(estimate_tokens(t) for t in texts)
         print(f"  batch {i + 1}/{len(batches)}: {len(batch)} chunks, ~{tokens} tokens")
 
+        wait_for_budget(recent, tokens)
         vectors = embed_with_backoff(embeddings, texts)
         store._collection.add(ids=ids, embeddings=vectors, documents=texts, metadatas=metadatas)
 
-        if i < len(batches) - 1:
-            time.sleep(SECONDS_BETWEEN_REQUESTS)
 
     return store
 
@@ -159,13 +179,20 @@ def run_sample_queries(store: Chroma) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sample-queries", action="store_true",
+                        help="Run extra hosted retrieval checks after indexing")
+    args = parser.parse_args()
     chunks = load_chunks()
     documents = to_documents(chunks)
     print(f"Embedding and indexing {len(documents)} chunks into '{COLLECTION_NAME}' "
           f"({CHROMA_DIR})...")
     store = build_index(documents)
     print("Done.")
-    run_sample_queries(store)
+    if args.sample_queries:
+        print("Waiting for the embedding rate window before sample queries...")
+        time.sleep(RATE_WINDOW_SECONDS)
+        run_sample_queries(store)
 
 
 if __name__ == "__main__":

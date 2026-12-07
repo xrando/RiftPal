@@ -7,6 +7,7 @@ rules don't cover something rather than guessing.
 """
 
 import time
+from uuid import uuid4
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -18,6 +19,7 @@ from google.genai.errors import ServerError
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_voyageai import VoyageAIEmbeddings
 from voyageai.error import RateLimitError
+from telemetry import record_query
 
 load_dotenv()
 
@@ -76,7 +78,7 @@ def build_chain():
             time.sleep(65)
             return retriever.invoke(question)
 
-    def generate_with_backoff(chain, inputs: dict) -> str:
+    def generate_with_backoff(chain, inputs: dict):
         delays = [10, 30, 60]
         for attempt, delay in enumerate([0] + delays):
             if delay:
@@ -89,10 +91,33 @@ def build_chain():
                     raise
 
     def run(question: str) -> dict:
-        docs = retrieve_with_backoff(question)
-        chain = prompt | llm | StrOutputParser()
-        answer = generate_with_backoff(chain, {"context": format_context(docs), "question": question})
-        return {"question": question, "answer": answer, "sources": docs}
+        event = {"request_id": uuid4().hex, "status": "error"}
+        started = time.monotonic()
+        try:
+            docs = retrieve_with_backoff(question)
+            event["retrieval_ms"] = round((time.monotonic() - started) * 1000)
+            event["source_count"] = len(docs)
+            chain = prompt | llm
+            generation_started = time.monotonic()
+            message = generate_with_backoff(
+                chain, {"context": format_context(docs), "question": question}
+            )
+            event["generation_ms"] = round((time.monotonic() - generation_started) * 1000)
+            usage = message.usage_metadata or {}
+            event["input_tokens"] = usage.get("input_tokens")
+            event["output_tokens"] = usage.get("output_tokens")
+            answer = StrOutputParser().invoke(message)
+            event["status"] = "ok"
+            return {"question": question, "answer": answer, "sources": docs}
+        except Exception as exc:
+            event["error_type"] = type(exc).__name__
+            raise
+        finally:
+            event["total_ms"] = round((time.monotonic() - started) * 1000)
+            try:
+                record_query(event)
+            except OSError as exc:
+                print(f"Metrics write failed: {type(exc).__name__}")
 
     return run
 

@@ -1,0 +1,8 @@
+# Local preview. Production alert delivery and an owner rotation are not configured.
+owner: project maintainer
+window_hours: 24
+limits:
+  source_age_days: 30
+  error_rate: 0.05
+  p95_ms: 15000
+  quality_ok_rate: 0.95

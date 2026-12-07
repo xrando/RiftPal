@@ -7,59 +7,89 @@ Are you wanting to learn Riftbound? Go
 here instead
 . The below documents are useful in the way that a car manual is useful when you’re learning to drive. Which is to say, it is useful for some, but probably not yet useful for others.
 Constructed Format Legality
-Last updated: July 16, 2026
+Last updated: November 23, 2026
 All sets currently produced for Riftbound are legal to be played in sanctioned tournaments at your local game store as well as at larger tournaments. Starting in 2028, we intend to introduce rotation of legal sets for play in Standard Constructed (our primary constructed format.)
 The following are banned from play in sanctioned Constructed tournaments:
 Cards
 Called Shot
+Ekko, Recurrent
 Draven, Vanquisher
 Fight or Flight
 Scrapheap
 Stealthy Pursuer
+Stacked Deck
+Riven, Broken Blade
+Zhonya’s Hourglass
+Stellacorn Herder
+Nocturne, Horrifying
+Rhasa the Sunderer
+Brynhir Thundersong
+Dazzling Aurora
+Baited Hook
 Battlefields
 The Arena’s Greatest
 Aspirant’s Climb
 Dreaming Tree
 Obelisk of Power
 Reaver’s Row
+Star Spring
+Emperor’s Dais
 2v2 Constructed Legality
-Last updated: July 16, 2026
+Last updated: November 23, 2026
 As above, all sets currently produced for Riftbound are legal to be played in sanctioned tournaments.
 Legends
 Master Yi, Wuju Bladesman
 Cards
 Called Shot
+Ekko, Recurrent
 Draven Vanquisher
 Fight or Flight
 Scrapheap
 Stealthy Pursuer
+Stacked Deck
+Riven, Broken Blade
+Zhonya’s Hourglass
+Stellacorn Herder
+Nocturne, Horrifying
+Rhasa the Sunderer
+Brynhir Thundersong
+Dazzling Aurora
+Baited Hook
 Battlefields
 The Arena’s Greatest
 Aspirant’s Climb
 Dreaming Tree
 Obelisk of Power
 Reaver’s Row
+Star Spring
+Emperor’s Dais
 Core Rules
 The Core Rules are the engine that drives a Riftbound game. This document covers deckbuilding rules, timing and resolution of cards and abilities, order of effects, and all the other little rules that define the flow of a game.
 Core Rules
-(last updated: July 16, 2026)
+(
+last updated: October 9, 2026
+)
 Tournament Rules
 The Tournament Rules outline the guidelines for running Riftbound tournaments and deckbuilding guidelines to the Riftbound experience that occur when taking part in an official event.
 The Tournament Rules also provide additional guidance for running tournaments and adjudicating issues that arise during play.
 Tournament Rules
-(last updated: July 16, 2026)
+(
+last updated: October 9, 2026
+)
 Patch Notes
 Patch Note articles answer questions and explain the rules and interactions you’ll commonly encounter.
 Core Rules Patch Notes
 Spiritforged Patch Notes
 Unleashed Patch Notes
 Vendetta Patch Notes
+Radiance Patch Notes
 Errata
 With new sets, we issue updates to the rules text on Riftbound cards, called ‘errata.’ Here are the past updates to the rules text for the printed cards.
 Origins Errata
 Spiritforged Errata
 Unleashed Errata
 Vendetta Errata
+Radiance Errata
 Judges
 Are you interested in becoming a Riftbound judge and helping grow the Riftbound community? Judges are one of the backbones of a TCG community helping run events at store and Regional levels.
 Take
@@ -67,37 +97,38 @@ UVS’s judge test
 and get certified!
 Related Articles
 Announcements
-2026-08-10T16:00:00.000Z
-Riftbound Preorder Drawing FAQ
-Honor the victors of the 2025 League World Championship
+2026-11-17T15:00:00.000Z
+Convergence Fest Side Events and The Encore Details!
+Take a peek at the weekend’s prismatically radiant lineup.
 Announcements
-2026-08-06T16:00:00.000Z
-August Merch Store Updates
+2026-11-16T17:00:00.000Z
+Celebrate Convergence Fest at Your Local Game Store!
+Learn how players across the US can receive an exclusive Ionic Spark battlefield promo!
 Announcements
-2026-08-05T16:00:00.000Z
-Riftbound’s Creators in 2027
-Updates and information for our creators as we head into 2027
+2026-11-13T16:00:00.000Z
+Radiance Ban List Updates (Effective November 23, 2026)
+We’re announcing the latest cards added to the Standard and Constructed 2v2 ban list.
 Announcements
-2026-08-05T16:00:00.000Z
-August 2026 Roadmap
-A run down of dates for the community through 2026 and into 2027
+2026-11-06T17:00:00.000Z
+Riftbound T1 Player Bundle and Worlds 2026 Drawing
+Get the details on the T1 2025 Worlds Champion Player Bundle and Worlds 2026 Edition drawing.
 Announcements
-2026-08-03T16:00:00.000Z
-August 2026 State of the Game
-We’re kicking off the August State of Riftbound and answering community questions.
+2026-10-27T16:15:00.000Z
+Riftbound x K/DA: Behind the Scenes with Fortiche
+Here’s how Fortiche designed Evelynn for the Riftbound x K/DA Couture Collection. Drawing live now!
 Announcements
-2026-08-03T16:00:00.000Z
-Products and Sets into 2027
-Learn about the 2027 Riftbound set line-up as well as get updates about products coming this year.
+2026-10-22T16:00:00.000Z
+Riftbound’s 2026 Drawings
+Everything about the K/DA Collection, T1 Player Bundle, 2026 Worlds Bundle, and Gift of the Rift.
 Announcements
-2026-07-23T16:00:00.000Z
-Vendetta Errata Updates
-Updates regarding card text with the Vendetta release.
+2026-10-21T16:00:00.000Z
+Riftbound x K/DA Couture Collection
+Bring the heat. Enter drawing for the Riftbound x K/DA Couture Collection starting October 27.
 Announcements
-2026-07-20T16:00:00.000Z
-Preparing for the Vendetta Pre-Rift
+2026-10-12T16:00:00.000Z
+Preparing for the Radiance Pre-Rift
 Get ready to play Riftbound’s newest set at your local Pre-Rift.
 Announcements
-2026-07-17T16:00:00.000Z
-Riftbound: Vendetta, Wild Rift, and You!
-Participants in the Pre-Rift and winners of the first Summoner Skirmish get special prizes from Wild Rift!
+2026-10-09T20:00:00.000Z
+A festival of brilliance begins in Radiance!
+Take a look at some of the cards that are lighting up Radiance, dropping October 23.
