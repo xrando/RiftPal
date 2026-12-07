@@ -2,7 +2,7 @@
 
 ## Goal and current state
 
-Target a reliable, cited rules assistant that can refresh its corpus without serving partial or stale data. The code works as a local prototype. In the December 2026 smoke run, the refreshed corpus had 489 chunks, but only 83 were indexed when repeated Voyage 429s stopped the bulk test. Do not treat the older 20/20 evaluation result as a current release gate.
+Target a reliable, cited Riftbound rules assistant that can refresh its corpus without serving partial or stale data. The product direction is a desktop overlay that can stay open while the user practices on [RiftAtlas](https://play.riftatlas.com/), with a manual question-and-answer MVP first and optional board-state interpretation as later work. The code works as a local prototype. In the December 2026 smoke run, the refreshed corpus had 489 chunks, but only 83 were indexed when repeated Voyage 429s stopped the bulk test. Do not treat the older 20/20 evaluation result as a current release gate.
 
 ## Checkpoint tracker
 
@@ -22,6 +22,8 @@ Target a reliable, cited rules assistant that can refresh its corpus without ser
 | PR-09 | ⬜ Not done | Make builds reproducible. | A clean checkout passes locked-dependency build, tests, formatting, and CI. |
 | PR-10 | ⬜ Not done | Prepare shared deployment and recovery. | Two instances use one active index; backup restore and rollback are tested. |
 | PR-11 | ⬜ Not done | Add operations and security controls. | Alerts and runbooks cover stale data, provider failure, abuse, and a bad index release. |
+| PR-12 | ⬜ Not done | Build a manual-query desktop overlay MVP. | The overlay stays available over RiftAtlas during practice, accepts typed ruling questions, and returns cited answers with usable show/hide and close controls. |
+| PR-13 | ⬜ Not done | Explore opt-in board-state and action analysis. | On a labeled screenshot set, the assistant identifies relevant state, checks a described or observed action against cited rules, and abstains when the state is ambiguous. |
 
 ## P0 — Make the corpus correct and publishable
 
@@ -48,6 +50,11 @@ Target a reliable, cited rules assistant that can refresh its corpus without ser
 - **PR-09 · ⬜ Not done:** Pin and lock dependencies; add unit tests, CI, formatting, dependency scanning, and a repeatable build image. Verify model availability before releases because `gemini-flash-lite-latest` is an alias.
 - **PR-10 · ⬜ Not done:** Move beyond a process-local Chroma path when serving multiple replicas. Use a server-backed store or managed alternative with backups, restore drills, and versioned collection rollout. Chroma documents [client-server mode](https://docs.trychroma.com/docs/run-chroma/client-server).
 - **PR-11 · ⬜ Not done:** Add health/readiness checks, structured traces, latency/cost and 429/5xx metrics, per-user limits, input bounds, timeouts, secret rotation, source-refresh monitoring, and an outage runbook. Treat retrieved documents as untrusted and test document-borne prompt injections using [OWASP guidance](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
+
+## P3 — Build the desktop practice companion
+
+- **PR-12 · ⬜ Not done:** Start with a desktop overlay that can remain visible above RiftAtlas during practice. Let the user type a rules question and receive a concise, cited answer from the existing RAG assistant. Include clear show/hide and close controls, and keep the first version independent of game capture, input automation, or automatic opponent-action detection. Choose the desktop framework and integration approach after checking RiftAtlas compatibility and applicable site/game policies.
+- **PR-13 · ⬜ Not done:** As a separate future phase, evaluate opt-in board-state understanding and action legality assistance. Begin with a human-labeled set of screenshots and scenarios; measure state-reading accuracy, ruling correctness, citation support, and abstention on ambiguous or obscured states before considering live capture. The assistant should explain a potential issue with rule evidence, not play or modify the game.
 
 ## Decision records to write as work proceeds
 
