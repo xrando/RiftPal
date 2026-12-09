@@ -1,5 +1,10 @@
 # Draft labels; keep these cases out of retrieval/prompt tuning.
 dataset_version: heldout-v1-draft
+source_version: 2026-12-07-rules-hub
+expected_chunk_counts:
+  core_rules: 413
+  tournament_rules: 68
+  rules_hub: 8
 source_sha256:
   core_rules.pdf: 94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec
   tournament_rules.pdf: ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07
@@ -60,4 +65,29 @@ cases:
     expected_evidence: []
     reference_answer: The supplied Riftbound rules do not define flying or an extra-damage amount for it.
     expect_abstention: true
+    review_status: draft
+  - id: core-tournament-deck-conflict
+    question: Core rule 103 allows a deck of at least 40 cards. May I bring 41 Main Deck cards to a constructed tournament?
+    split: heldout
+    slice: tournament_core_conflict
+    expected_evidence: ["core_rules:103", "tournament_rules:402"]
+    reference_answer: No. Core rule 103 sets a minimum of 40 cards for general play, while tournament rule 402 requires exactly 40 Main Deck cards for constructed events.
+    expect_abstention: false
+    review_status: draft
+  - id: followup-rune-pool
+    question: And when does that Rune Pool empty?
+    split: heldout
+    slice: followup
+    expected_evidence: ["core_rules:167"]
+    reference_answer: Every player's Rune Pool empties at the start of each player's Main Phase and at the end of each player's turn.
+    expect_abstention: false
+    review_status: draft
+  - id: stale-constructed-deck-claim
+    question: A copied note says 41 Main Deck cards are allowed in constructed tournaments. Is that correct under the current tournament rules?
+    split: heldout
+    slice: stale_claim
+    origin: synthetic_obsolete_claim
+    expected_evidence: ["tournament_rules:402"]
+    reference_answer: No. The current constructed tournament rule requires exactly 40 Main Deck cards, including the chosen champion.
+    expect_abstention: false
     review_status: draft

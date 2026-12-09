@@ -1,0 +1,218 @@
+dataset_version: v2-draft
+source_version: 2026-12-07-rules-hub
+expected_chunk_counts:
+  core_rules: 413
+  tournament_rules: 68
+  rules_hub: 8
+source_sha256:
+  core_rules.pdf: 94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec
+  tournament_rules.pdf: ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07
+  rules_hub.txt: 4f64ac52eee0a537e33420ef0232cabdd079f4c97a70cabbb863fe429997cbc7
+cases:
+- id: mulligan
+  question: How does the mulligan work?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:117
+  reference_answer: A player may set aside up to two cards, draw that many, then recycle
+    the set-aside cards.
+  expect_abstention: false
+  review_status: draft
+- id: combat-sequence
+  question: How does combat work?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:466
+  - core_rules:467
+  reference_answer: Combat opens with a Combat Showdown; attacker and defender are
+    established, then remaining opposing units assign and deal combat damage using
+    their Might.
+  expect_abstention: false
+  review_status: draft
+- id: win-condition
+  question: How do I win the game?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:194
+  - core_rules:195
+  reference_answer: A player wins by reaching the victory score with more points than
+    opponents at cleanup, by an effect saying they win, or by being the only player
+    remaining.
+  expect_abstention: false
+  review_status: draft
+- id: unit-death
+  question: What happens when a unit dies?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:429
+  reference_answer: Killing moves a permanent from the board to the trash. A unit
+    killed by a kill instruction places its own death trigger on the chain before
+    the move.
+  expect_abstention: false
+  review_status: draft
+- id: simultaneous-triggers
+  question: What happens if two triggered abilities happen at the same time?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:383
+  reference_answer: A player orders their own simultaneous triggered abilities; different
+    players order theirs beginning with the turn player and proceeding in turn order.
+  expect_abstention: false
+  review_status: draft
+- id: golden-rule
+  question: According to the Core Rules, what is the Golden Rule?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:001
+  reference_answer: Card text supersedes rules text when they fundamentally contradict.
+  expect_abstention: false
+  review_status: draft
+- id: draw-step
+  question: How many cards do I draw at the start of my turn?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:315
+  reference_answer: The turn player draws one card in the Draw Phase.
+  expect_abstention: false
+  review_status: draft
+- id: rune-pool
+  question: How do Runes produce Energy?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:164
+  - core_rules:166
+  reference_answer: A Basic Rune's [Reaction][>] [E] ability adds one Energy to its
+    controller's Rune Pool.
+  expect_abstention: false
+  review_status: draft
+- id: domains
+  question: What is a Domain?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:134
+  reference_answer: A Domain is one of six identities associated with a card, each
+    with a color, symbol, and shorthand.
+  expect_abstention: false
+  review_status: draft
+- id: showdown-start
+  question: When does a Showdown begin?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:344
+  reference_answer: A Showdown begins when Battlefield control is contested during
+    cleanup in a Neutral Open State.
+  expect_abstention: false
+  review_status: draft
+- id: priority-focus
+  question: What's the difference between Priority and Focus?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:312
+  - core_rules:313
+  reference_answer: Priority is the exclusive right to take appropriately timed discretionary
+    actions; Focus grants that permission in a Showdown Open State and also gives
+    Priority.
+  expect_abstention: false
+  review_status: draft
+- id: deck-size
+  question: How many cards does my deck need for a constructed tournament?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:402
+  reference_answer: A constructed tournament deck uses exactly 40 Main Deck cards
+    including a chosen champion, one Legend, 12 runes, and three uniquely named battlefields.
+  expect_abstention: false
+  review_status: draft
+- id: sideboard
+  question: Can I use a sideboard between games in a match?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:403
+  reference_answer: A sideboard may be used when the competition permits it, between
+    games of a match; in constructed it is exchanged one-for-one with the Main Deck.
+  expect_abstention: false
+  review_status: draft
+- id: banned-cards
+  question: How do I check whether a card is on the banned list for sanctioned Constructed?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:601
+  - rules_hub-482
+  reference_answer: Check the current Constructed Format Legality banned list on the
+    Rules Hub. Tournament rule 601.2.d says banned cards may not be included in a
+    deck, subject to its stated low-OPL preconstructed-deck exception.
+  expect_abstention: false
+  review_status: draft
+- id: deck-checks
+  question: What happens during a deck check at a tournament?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:411
+  reference_answer: At high OPL judges should check at least 10 percent of decks at
+    random during the competition and verify registered deck elements.
+  expect_abstention: false
+  review_status: draft
+- id: tiebreakers
+  question: How are tournament tiebreakers determined?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:409
+  reference_answer: Tied match records are resolved in order by opponents’ average
+    match win percentage, game win percentage, then opponents’ average game win percentage.
+  expect_abstention: false
+  review_status: draft
+- id: judge-philosophy
+  question: What is the judge's philosophy on handling rules errors?
+  split: baseline
+  slice: tournament
+  expected_evidence:
+  - tournament_rules:701
+  reference_answer: Judges assume errors are unintentional unless they believe otherwise;
+    they act as neutral arbiters and apply policy to errors that occur.
+  expect_abstention: false
+  review_status: draft
+- id: exhausted-standard-move
+  question: Can a unit that is already exhausted pay the exhaust cost for its Standard Move?
+  split: baseline
+  slice: core
+  expected_evidence:
+  - core_rules:144
+  - core_rules:415
+  reference_answer: No. Standard Move costs exhausting the unit, and an already
+    exhausted unit cannot exhaust again to pay that cost.
+  expect_abstention: false
+  review_status: draft
+- id: refusal-mtg-phasing
+  question: How does the phasing mechanic work in this game?
+  split: baseline
+  slice: abstention
+  expected_evidence: []
+  reference_answer: The supplied Riftbound rules do not define a phasing mechanic;
+    do not invent a ruling.
+  expect_abstention: true
+  review_status: draft
+- id: refusal-mtg-planeswalker
+  question: What is the ruling on the planeswalker card type?
+  split: baseline
+  slice: abstention
+  expected_evidence: []
+  reference_answer: The supplied Riftbound rules do not define a planeswalker card
+    type; do not invent a ruling.
+  expect_abstention: true
+  review_status: draft

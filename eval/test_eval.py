@@ -6,16 +6,50 @@ import json
 import os
 from collections import deque
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from chromadb.errors import NotFoundError
 
-from eval_core import answer_signals, corpus_report, invalid_evidence_labels, retrieval_score, save_run
-from gate import evaluate_gate
-from monitor import inspect
+from eval_core import aggregate, answer_signals, corpus_report, extraction_report, invalid_evidence_labels, retrieval_score, save_run
+from gate import evaluate_gate, review_report
+from monitor import index_is_complete, inspect
 from telemetry import record_query
 from index import wait_for_budget
+from import_feedback import import_case
+from relevance import make_sheet, score_sheet
+from review_packet import render_packet
+from rag_chain import invalid_citation_refs, pin_explicit_rules, source_filter
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_citation_check_rejects_rules_absent_from_excerpts(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="466.1. Combat opens now. 466.2. Continue.",
+                         metadata={"rule_number": "466."})]
+        self.assertEqual(invalid_citation_refs("Combat opens (Rule 466.1, Rule 317.7.a).",
+                                               docs), ["317.7.a"])
+
+    def test_named_rule_is_pinned_ahead_of_semantic_results(self):
+        from langchain_core.documents import Document
+
+        store = Mock()
+        store.get.return_value = {"ids": ["core_rules-26"],
+                                  "documents": ["117.2. Draw cards."],
+                                  "metadatas": [{"id": "core_rules-26", "source": "core_rules",
+                                                 "rule_number": "117."}]}
+        semantic = [Document(page_content="other", metadata={"id": "other"})]
+        results = pin_explicit_rules(store, "What does rule 117.2 say?", semantic)
+        self.assertEqual(results[0].metadata["id"], "core_rules-26")
+        store.get.assert_called_once_with(where={"rule_number": "117."},
+                                          include=["documents", "metadatas"])
+
+    def test_explicit_rulebook_question_filters_source(self):
+        self.assertEqual(source_filter("According to the Core Rules, what is the Golden Rule?"),
+                         {"source": "core_rules"})
+        self.assertEqual(source_filter("According to the Tournament Rules, what is a deck check?"),
+                         {"source": "tournament_rules"})
+        self.assertIsNone(source_filter("How do core and tournament rules differ?"))
+
     def test_corpus_detects_missing_extra_and_stale_text(self):
         chunks = [{"id": "a", "text": "new", "source": "core_rules"},
                   {"id": "b", "text": "same", "source": "core_rules"}]
@@ -24,6 +58,11 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(report["missing_ids"], ["b"])
         self.assertEqual(report["extra_ids"], ["c"])
         self.assertEqual(report["stale_text_ids"], ["a"])
+
+    def test_extraction_detects_missing_source_chunks(self):
+        dataset = {"expected_chunk_counts": {"core_rules": 2}}
+        chunks = [{"id": "a", "source": "core_rules", "rule_number": "001.", "text": "rule"}]
+        self.assertFalse(extraction_report(dataset, chunks)["complete"])
 
     def test_index_budget_waits_for_rolling_token_window(self):
         recent = deque([(0.0, 8000)])
@@ -42,6 +81,21 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(score["recall_at_5"], 1)
         self.assertEqual(score["reciprocal_rank"], 0.5)
 
+    def test_retrieval_supports_rules_hub_chunk_ids(self):
+        case = {"expected_evidence": ["rules_hub-482"]}
+        score = retrieval_score(case, [{"source": "rules_hub", "id": "rules_hub-482",
+                                        "rule_number": None}])
+        self.assertEqual(score["recall_at_5"], 1)
+
+    def test_retrieval_recall_is_limited_to_five(self):
+        case = {"expected_evidence": ["core_rules:117"],
+                "irrelevant_evidence": ["core_rules:001"]}
+        metas = [{"source": "core_rules", "rule_number": "001."}] * 5 + [
+            {"source": "core_rules", "rule_number": "117."}]
+        score = retrieval_score(case, metas)
+        self.assertEqual(score["recall_at_5"], 0)
+        self.assertEqual(score["irrelevant_at_5"], 1)
+
     def test_dataset_evidence_must_exist_in_corpus(self):
         dataset = {"cases": [{"expected_evidence": ["core_rules:999"]}]}
         chunks = [{"source": "core_rules", "rule_number": "001."}]
@@ -54,12 +108,82 @@ class EvaluationTests(unittest.TestCase):
         self.assertFalse(signals["citation_ids_valid"])
         self.assertTrue(signals["abstention_signal_ok"])
 
+    def test_answer_signals_ignore_headings_and_check_all_grouped_citations(self):
+        signals = answer_signals({"expect_abstention": False},
+                                 "Golden Rule 002 applies (Rule 001). See (Rules 117.1, 999.2).",
+                                 [{"source": "core_rules", "rule_number": "001."},
+                                  {"source": "core_rules", "rule_number": "117."}])
+        self.assertEqual(signals["cited_rules"], ["001", "117", "999"])
+        self.assertFalse(signals["citation_ids_valid"])
+        valid = answer_signals({"expect_abstention": False},
+                               "Golden Rule 002 applies (Rule 001).",
+                               [{"source": "core_rules", "rule_number": "001."}])
+        self.assertEqual(valid["cited_rules"], ["001"])
+        self.assertTrue(valid["citation_ids_valid"])
+
+    def test_answer_signals_reject_wrong_subrule_in_retrieved_chunk(self):
+        case = {"expect_abstention": False}
+        metas = [{"source": "core_rules", "rule_number": "316."}]
+        text = ["316. Main Phase 316.7. Combat 316.7.a. Opposing units may contest."]
+        wrong = answer_signals(case, "Combat occurs (Rule 316.7.b).", metas, text)
+        self.assertFalse(wrong["citation_ids_valid"])
+        self.assertEqual(wrong["invalid_citation_refs"], ["316.7.b"])
+        right = answer_signals(case, "Combat occurs (Rule 316.7.a).", metas, text)
+        self.assertTrue(right["citation_ids_valid"])
+
+    def test_supported_refusal_does_not_need_a_citation(self):
+        signals = answer_signals({"expect_abstention": True},
+                                 "The rules do not contain that mechanic.", [])
+        self.assertTrue(signals["citation_ids_valid"])
+
     def test_run_artifacts_never_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             first = save_run(Path(directory), {"cases": []})
             second = save_run(Path(directory), {"cases": []})
             self.assertNotEqual(first, second)
             self.assertTrue(first.exists() and second.exists())
+
+    def test_retrieval_relevance_requires_human_labels(self):
+        run = {"cases": [{"id": "one", "slice": "core", "sources": [
+            {"id": "a", "source": "core_rules"}, {"id": "b", "source": "core_rules"}]}]}
+        sheet = make_sheet(run, "hash")
+        with self.assertRaises(ValueError):
+            score_sheet(run, sheet, "hash")
+        sheet["reviewer"] = "reviewer"
+        sheet["review_method"] = "human"
+        sheet["reviewed_at"] = "2026-12-09"
+        sheet["cases"][0]["results"][0]["relevant"] = True
+        sheet["cases"][0]["results"][1]["relevant"] = False
+        self.assertEqual(score_sheet(run, sheet, "hash")["irrelevant_at_5"], 0.5)
+        sheet["cases"][0]["results"][1]["chunk_id"] = "other"
+        with self.assertRaises(ValueError):
+            score_sheet(run, sheet, "hash")
+        sheet["cases"][0]["results"][1]["chunk_id"] = "b"
+        sheet["review_method"] = "ai"
+        with self.assertRaises(ValueError):
+            score_sheet(run, sheet, "hash")
+
+    def test_review_packet_uses_one_based_pdf_pages(self):
+        run = {"metadata": {"created_at": "now", "dataset_version": "v1",
+                            "source_version": "source-v1"},
+               "cases": [{"id": "one", "answer": "Answer", "sources": [{"id": "chunk-1"}]}]}
+        dataset = {"cases": [{"id": "one", "slice": "core", "question": "Question",
+                              "reference_answer": "Reference", "expected_evidence": ["core_rules:001"],
+                              "expect_abstention": False}]}
+        chunks = [{"id": "chunk-1", "source": "core_rules", "rule_number": "001.",
+                   "page": 0, "text": "Rule text"}]
+        packet = render_packet(run, dataset, chunks)
+        self.assertIn("PDF page 1", packet)
+        self.assertIn("Rule text", packet)
+
+    def test_aggregate_reports_latency_and_provider_usage(self):
+        rows = [{"latency_seconds": 1, "usage": {"input_tokens": 20, "output_tokens": 5}},
+                {"latency_seconds": 3, "usage": {"input_tokens": 30, "output_tokens": 7}}]
+        summary = aggregate(rows)
+        self.assertEqual(summary["p50_latency_seconds"], 1)
+        self.assertEqual(summary["p95_latency_seconds"], 3)
+        self.assertEqual(summary["input_tokens"], 50)
+        self.assertEqual(summary["output_tokens"], 12)
 
     def test_telemetry_excludes_question_and_answer(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -79,17 +203,46 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("no_reviewed_feedback", report["alerts"])
         self.assertNotIn("index_incomplete", report["alerts"])
 
+    def test_monitor_reports_missing_collection_as_incomplete(self):
+        client = Mock()
+        client.get_collection.side_effect = NotFoundError("missing")
+        self.assertFalse(index_is_complete(client, "rules", []))
+
+    def test_monitor_distinguishes_provider_error_rates(self):
+        config = {"owner": "maintainer", "limits": {"source_age_days": 30,
+                  "error_rate": 1, "rate_limit_rate": 0.1, "server_error_rate": 0.1,
+                  "p95_ms": 15000, "quality_ok_rate": 0.9}}
+        events = [{"status": "error", "error_type": "RateLimitError"},
+                  {"status": "error", "error_type": "ServerError"}]
+        report = inspect(config, events, [{"quality_ok": True}], 1, True)
+        self.assertIn("high_429_rate", report["alerts"])
+        self.assertIn("high_5xx_rate", report["alerts"])
+
+    def test_reviewed_feedback_creates_draft_case(self):
+        dataset = {"dataset_version": "v1", "cases": []}
+        feedback = {"id": "production-1", "question": "A rules question",
+                    "reference_answer": "A reviewed answer", "expected_evidence": ["core_rules:117"],
+                    "expect_abstention": False, "slice": "production_failure",
+                    "reviewed_by": "reviewer", "reviewed_at": "2026-12-08"}
+        updated = import_case(dataset, feedback)
+        self.assertEqual(updated["cases"][0]["review_status"], "draft")
+        self.assertEqual(updated["cases"][0]["origin"], "reviewed_production_failure")
+        feedback.update({"id": "production-2", "expect_abstention": True,
+                         "expected_evidence": []})
+        self.assertEqual(import_case(updated, feedback)["cases"][-1]["expected_evidence"], [])
+
     def test_gate_rejects_partial_index_and_unreviewed_labels(self):
         run = {"metadata": {"mode": "full", "is_full_suite": True,
                             "completed": True,
                             "source": {"matches": True}, "corpus": {"complete": False},
-                            "dataset_version": "v1"},
+                            "extraction": {"complete": True},
+                            "dataset_version": "v1", "selected_case_ids": ["one"]},
                "summary": {"recall_at_5": 1.0}, "cases": [{"id": "one"}]}
-        review = {"run_sha256": "abc", "reviewer": "reviewer", "reviewed_at": "2026-12-07",
+        review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-07",
                   "cases": [{"id": "one", "correct": True, "grounded": True,
                              "citations_supported": True, "abstention_correct": True,
                              "notes": ""}]}
-        thresholds = {"status": "draft", "minimum": {key: 1.0 for key in
+        thresholds = {"status": "draft", "baseline_run_sha256": "baseline", "minimum": {key: 1.0 for key in
                       ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
         dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "draft"}]}
         failures = evaluate_gate(run, review, thresholds, "abc", dataset)
@@ -98,8 +251,108 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(any("thresholds" in failure for failure in failures))
         run["metadata"]["corpus"]["complete"] = True
         dataset["cases"][0]["review_status"] = "approved"
+        self.assertIn("approved reference labels need reviewer and date",
+                      evaluate_gate(run, review, thresholds, "abc", dataset))
+        dataset["cases"][0]["reviewed_by"] = "reviewer"
+        dataset["cases"][0]["reviewed_at"] = "2026-12-09"
         thresholds["status"] = "approved"
         self.assertEqual(evaluate_gate(run, review, thresholds, "abc", dataset), [])
+        review["review_method"] = "ai"
+        self.assertIn("human review method is required",
+                      evaluate_gate(run, review, thresholds, "abc", dataset))
+        review["review_method"] = "human"
+        review["cases"].append(review["cases"][0].copy())
+        self.assertIn("review contains duplicate case IDs",
+                      evaluate_gate(run, review, thresholds, "abc", dataset))
+
+    def test_gate_rejects_per_case_retrieval_regression(self):
+        run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,
+                            "source": {"matches": True}, "corpus": {"complete": True},
+                            "extraction": {"complete": True}, "dataset_version": "v1",
+                            "selected_case_ids": ["one"]},
+               "summary": {"recall_at_5": 0.5},
+               "cases": [{"id": "one", "retrieval": {"recall_at_5": 0.5}}]}
+        previous = {"cases": [{"id": "one", "retrieval": {"recall_at_5": 1.0}}]}
+        review_case = {"id": "one", "correct": True, "grounded": True,
+                       "citations_supported": True, "abstention_correct": True}
+        review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-08",
+                  "cases": [review_case]}
+        thresholds = {"status": "approved", "baseline_run_sha256": "baseline",
+                      "minimum": {key: 0.0 for key in
+                                  ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
+        dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "approved", "reviewed_by": "reviewer", "reviewed_at": "2026-12-09"}]}
+        failures = evaluate_gate(run, review, thresholds, "abc", dataset, baseline_run=previous)
+        self.assertIn("one retrieval recall regressed", failures)
+
+    def test_gate_rejects_changed_dataset_and_current_index(self):
+        run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,
+                            "source": {"matches": True, "actual_sha256": {"a": "old"}},
+                            "corpus": {"complete": True, "index_sha256": "old"},
+                            "extraction": {"complete": True}, "dataset_version": "v1",
+                            "dataset_sha256": "old", "selected_case_ids": ["one"]},
+               "summary": {"recall_at_5": 1.0}, "cases": [{"id": "one"}]}
+        review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-08",
+                  "cases": [{"id": "one", "correct": True, "grounded": True,
+                             "citations_supported": True, "abstention_correct": True}]}
+        thresholds = {"status": "approved", "baseline_run_sha256": "baseline",
+                      "minimum": {key: 0 for key in
+                                  ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
+        dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "approved", "reviewed_by": "reviewer", "reviewed_at": "2026-12-09"}]}
+        failures = evaluate_gate(run, review, thresholds, "abc", dataset,
+                                 dataset_sha256="new",
+                                 current_source={"matches": True, "actual_sha256": {"a": "new"}},
+                                 current_corpus={"complete": True, "index_sha256": "new"})
+        self.assertTrue(any("dataset changed" in item for item in failures))
+        self.assertTrue(any("source changed" in item for item in failures))
+        self.assertTrue(any("index changed" in item for item in failures))
+
+    def test_review_report_separates_quality_from_irrelevant_results(self):
+        run = {"cases": [{"id": "one", "slice": "core", "latency_seconds": 2}]}
+        review = {"cases": [{"id": "one", "correct": True, "grounded": False,
+                             "citations_supported": True, "abstention_correct": True,
+                             "retrieved_relevance": [{"evidence_id": "core_rules:001", "relevant": False}]}]}
+        report = review_report(run, review)["core"]
+        self.assertEqual(report["correct"], 1)
+        self.assertEqual(report["grounded"], 0)
+        self.assertEqual(report["reviewed_irrelevant_rate"], 1)
+
+    def test_gate_requires_review_of_every_retrieved_result(self):
+        run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,
+                            "source": {"matches": True}, "corpus": {"complete": True},
+                            "extraction": {"complete": True}, "dataset_version": "v1",
+                            "selected_case_ids": ["one"]},
+               "summary": {"recall_at_5": 1.0},
+               "cases": [{"id": "one", "retrieval": {"retrieved": ["core_rules:001"]}}]}
+        review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-09",
+                  "cases": [{"id": "one", "correct": True, "grounded": True,
+                             "citations_supported": True, "abstention_correct": True,
+                             "retrieved_relevance": [{"evidence_id": "core_rules:001", "relevant": None}]}]}
+        thresholds = {"status": "approved", "baseline_run_sha256": "baseline",
+                      "minimum": {key: 0 for key in
+                                  ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
+        dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "approved", "reviewed_by": "reviewer", "reviewed_at": "2026-12-09"}]}
+        failures = evaluate_gate(run, review, thresholds, "abc", dataset)
+        self.assertTrue(any("retrieval relevance" in item for item in failures))
+
+    def test_gate_rejects_answer_regression_even_above_threshold(self):
+        run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,
+                            "source": {"matches": True}, "corpus": {"complete": True},
+                            "extraction": {"complete": True}, "dataset_version": "v1",
+                            "selected_case_ids": ["one"]},
+               "summary": {"recall_at_5": 1.0}, "cases": [{"id": "one"}]}
+        review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-08",
+                  "cases": [{"id": "one", "correct": False, "grounded": True,
+                             "citations_supported": True, "abstention_correct": True,
+                             "notes": "Wrong ruling"}]}
+        previous = {"cases": [{"id": "one", "correct": True, "grounded": True,
+                                "citations_supported": True, "abstention_correct": True}]}
+        thresholds = {"status": "approved", "baseline_run_sha256": "baseline",
+                      "minimum": {key: 0 for key in
+                                  ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
+        dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "approved", "reviewed_by": "reviewer", "reviewed_at": "2026-12-09"}]}
+        failures = evaluate_gate(run, review, thresholds, "abc", dataset,
+                                 baseline_review=previous)
+        self.assertIn("one regressed from the reviewed baseline", failures)
 
 
 if __name__ == "__main__":

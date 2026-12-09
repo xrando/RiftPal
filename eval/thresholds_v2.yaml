@@ -1,0 +1,10 @@
+# Draft until a complete-index baseline and human review establish thresholds.
+status: draft
+dataset_version: v2-draft
+baseline_run_sha256: null
+minimum:
+  recall_at_5: null
+  correct: null
+  grounded: null
+  citations_supported: null
+  abstention_correct: null

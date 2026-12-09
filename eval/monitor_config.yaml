@@ -4,5 +4,7 @@ window_hours: 24
 limits:
   source_age_days: 30
   error_rate: 0.05
+  rate_limit_rate: 0.02
+  server_error_rate: 0.02
   p95_ms: 15000
   quality_ok_rate: 0.95

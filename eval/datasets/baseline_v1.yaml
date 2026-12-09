@@ -1,4 +1,9 @@
 dataset_version: v1-draft
+source_version: 2026-12-07-rules-hub
+expected_chunk_counts:
+  core_rules: 413
+  tournament_rules: 68
+  rules_hub: 8
 source_sha256:
   core_rules.pdf: 94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec
   tournament_rules.pdf: ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07

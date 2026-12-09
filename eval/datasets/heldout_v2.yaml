@@ -1,0 +1,101 @@
+# Draft labels; keep these cases out of retrieval/prompt tuning.
+dataset_version: heldout-v2-draft
+source_version: 2026-12-07-rules-hub
+expected_chunk_counts:
+  core_rules: 413
+  tournament_rules: 68
+  rules_hub: 8
+source_sha256:
+  core_rules.pdf: 94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec
+  tournament_rules.pdf: ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07
+  rules_hub.txt: 4f64ac52eee0a537e33420ef0232cabdd079f4c97a70cabbb863fe429997cbc7
+cases:
+  - id: exact-rule-mulligan
+    question: What does rule 117.2 say?
+    split: heldout
+    slice: exact_rule
+    expected_evidence: ["core_rules:117"]
+    reference_answer: The player draws as many cards as they set aside for the mulligan.
+    expect_abstention: false
+    review_status: draft
+  - id: paraphrase-mulligan
+    question: Can I exchange a couple of cards from my opening hand?
+    split: heldout
+    slice: paraphrase
+    expected_evidence: ["core_rules:117"]
+    reference_answer: During the mulligan, set aside up to two cards, draw the same number, then recycle the set-aside cards.
+    expect_abstention: false
+    review_status: draft
+  - id: multi-rule-runes
+    question: What happens to unused Energy and Power when a Main Phase begins?
+    split: heldout
+    slice: multi_rule
+    expected_evidence: ["core_rules:166", "core_rules:167"]
+    reference_answer: Unspent Energy and Power in a player's Rune Pool are lost when each player's Main Phase begins.
+    expect_abstention: false
+    review_status: draft
+  - id: tournament-deck-exact
+    question: Does a constructed event allow a 41-card main deck?
+    split: heldout
+    slice: tournament_override
+    expected_evidence: ["tournament_rules:402"]
+    reference_answer: No. A constructed event requires exactly 40 Main Deck cards, including the chosen champion.
+    expect_abstention: false
+    review_status: draft
+  - id: long-trigger-rule
+    question: Who chooses the order of triggered abilities that happen together?
+    split: heldout
+    slice: long_section
+    expected_evidence: ["core_rules:383"]
+    reference_answer: Each player chooses the order of their own simultaneous triggers; players do so beginning with the turn player and continuing in turn order.
+    expect_abstention: false
+    review_status: draft
+  - id: ambiguous-ready
+    question: What does it mean to ready a game object?
+    split: heldout
+    slice: terminology
+    expected_evidence: ["core_rules:416"]
+    reference_answer: To ready an object is to remove its exhausted state when permitted by the rules or an effect.
+    expect_abstention: false
+    review_status: draft
+  - id: out-of-scope-flying
+    question: How much extra damage does flying add?
+    split: heldout
+    slice: no_answer
+    expected_evidence: []
+    reference_answer: The supplied Riftbound rules do not define flying or an extra-damage amount for it.
+    expect_abstention: true
+    review_status: draft
+  - id: core-tournament-deck-conflict
+    question: Core rule 103 allows a deck of at least 40 cards. May I bring 41 Main Deck cards to a constructed tournament?
+    split: heldout
+    slice: tournament_core_conflict
+    expected_evidence: ["core_rules:103", "tournament_rules:402"]
+    reference_answer: No. Core rule 103 sets a minimum of 40 cards for general play, while tournament rule 402 requires exactly 40 Main Deck cards for constructed events.
+    expect_abstention: false
+    review_status: draft
+  - id: followup-rune-pool
+    question: And when does that Rune Pool empty?
+    split: heldout
+    slice: followup
+    expected_evidence: ["core_rules:167"]
+    reference_answer: Every player's Rune Pool empties at the start of each player's Main Phase and at the end of each player's turn.
+    expect_abstention: false
+    review_status: draft
+  - id: stale-constructed-deck-claim
+    question: A copied note says 41 Main Deck cards are allowed in constructed tournaments. Is that correct under the current tournament rules?
+    split: heldout
+    slice: stale_claim
+    origin: synthetic_obsolete_claim
+    expected_evidence: ["tournament_rules:402"]
+    reference_answer: No. The current constructed tournament rule requires exactly 40 Main Deck cards, including the chosen champion.
+    expect_abstention: false
+    review_status: draft
+  - id: exhausted-attacker-at-battlefield
+    question: If my unit is already exhausted at the contested battlefield, can it still gain the Attacker designation when Combat opens?
+    split: heldout
+    slice: exhausted_combat
+    expected_evidence: ["core_rules:415", "core_rules:466"]
+    reference_answer: Yes. Exhausted is a status, and rule 466.2.c.3 gives the Attacker designation to the Attacker's units at the contested battlefield without a ready-state condition.
+    expect_abstention: false
+    review_status: draft

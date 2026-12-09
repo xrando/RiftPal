@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
@@ -13,7 +14,8 @@ REFUSAL_MARKERS = (
     "can't answer", "no information", "not mentioned", "not enough information",
     "doesn't cover", "does not cover", "not specified", "not defined",
 )
-CITATION_RE = re.compile(r"\bRules?\s+(\d{3})(?:\.\d+[a-z]?(?:\.\d+)*)?\b", re.I)
+CITATION_GROUP_RE = re.compile(r"\(([^)]*\bRules?\b[^)]*)\)", re.I)
+CITATION_REF_RE = re.compile(r"\b\d{3}(?:\.(?:\d+|[a-z]))*\b", re.I)
 
 
 def sha256(path: Path) -> str:
@@ -33,19 +35,50 @@ def load_dataset(path: Path) -> dict:
             raise ValueError(f"{case['id']} missing {sorted(required - case.keys())}")
         if not isinstance(case["expected_evidence"], list):
             raise ValueError(f"{case['id']} expected_evidence must be a list")
+        if not isinstance(case["expect_abstention"], bool):
+            raise ValueError(f"{case['id']} expect_abstention must be Boolean")
+        if case["split"] not in ("baseline", "heldout"):
+            raise ValueError(f"{case['id']} has an invalid split")
+        if case["expect_abstention"] and case["expected_evidence"]:
+            raise ValueError(f"{case['id']} cannot require evidence and abstention")
+    if not dataset.get("dataset_version") or not dataset.get("source_sha256"):
+        raise ValueError("Dataset needs a version and source hashes")
     return dataset
 
 
 def evidence_id(metadata: dict) -> str | None:
     rule = metadata.get("rule_number")
-    return f"{metadata['source']}:{rule.rstrip('.')}" if rule else None
+    if rule:
+        return f"{metadata['source']}:{rule.rstrip('.')}"
+    if metadata.get("source") == "rules_hub":
+        return metadata.get("id")
+    return None
+
+
+def extraction_report(dataset: dict, chunks: list[dict]) -> dict:
+    """Check parsed coverage against the frozen source version."""
+    by_source = {}
+    for chunk in chunks:
+        by_source[chunk["source"]] = by_source.get(chunk["source"], 0) + 1
+    rule_ids = [evidence_id(chunk) for chunk in chunks if chunk.get("rule_number")]
+    empty = [chunk["id"] for chunk in chunks if not chunk["text"].strip()]
+    expected = dataset.get("expected_chunk_counts", {})
+    return {"by_source": by_source, "expected_by_source": expected,
+            "empty_ids": empty, "duplicate_rule_ids": len(rule_ids) - len(set(rule_ids)),
+            "complete": by_source == expected and not empty and len(rule_ids) == len(set(rule_ids))}
 
 
 def source_report(dataset: dict, root: Path = ROOT) -> dict:
     files = {name: root / "data" / "raw" / name for name in dataset["source_sha256"]}
     actual = {name: sha256(path) if path.exists() else None for name, path in files.items()}
+    manifest_path = root / "data/raw/manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    missing_manifest = sorted(name for name in ("core_rules", "tournament_rules")
+                              if name not in manifest or manifest[name].get("filename") not in files)
     return {"expected_sha256": dataset["source_sha256"], "actual_sha256": actual,
-            "matches": actual == dataset["source_sha256"]}
+            "manifest_sha256": sha256(manifest_path) if manifest_path.exists() else None,
+            "missing_manifest_sources": missing_manifest,
+            "matches": actual == dataset["source_sha256"] and not missing_manifest}
 
 
 def corpus_report(chunks: list[dict], stored: dict) -> dict:
@@ -53,6 +86,7 @@ def corpus_report(chunks: list[dict], stored: dict) -> dict:
     expected = {chunk["id"]: chunk["text"] for chunk in chunks}
     got = dict(zip(stored["ids"], stored["documents"]))
     duplicate_chunk_ids = len(chunks) - len(expected)
+    duplicate_index_ids = len(stored["ids"]) - len(got)
     missing = sorted(expected.keys() - got.keys())
     extra = sorted(got.keys() - expected.keys())
     changed = sorted(key for key in expected.keys() & got.keys() if expected[key] != got[key])
@@ -67,9 +101,10 @@ def corpus_report(chunks: list[dict], stored: dict) -> dict:
         by_source[chunk["source"]] = by_source.get(chunk["source"], 0) + 1
     return {"expected_count": len(chunks), "indexed_count": len(got),
             "index_sha256": digest.hexdigest(),
-            "duplicate_chunk_ids": duplicate_chunk_ids, "missing_ids": missing,
+            "duplicate_chunk_ids": duplicate_chunk_ids,
+            "duplicate_index_ids": duplicate_index_ids, "missing_ids": missing,
             "extra_ids": extra, "stale_text_ids": changed, "by_source": by_source,
-            "complete": not (duplicate_chunk_ids or missing or extra or changed)}
+            "complete": not (duplicate_chunk_ids or duplicate_index_ids or missing or extra or changed)}
 
 
 def invalid_evidence_labels(dataset: dict, chunks: list[dict]) -> list[str]:
@@ -80,34 +115,58 @@ def invalid_evidence_labels(dataset: dict, chunks: list[dict]) -> list[str]:
 
 def retrieval_score(case: dict, metadatas: list[dict]) -> dict:
     expected = set(case["expected_evidence"])
-    ranked = [evidence_id(meta) for meta in metadatas]
+    ranked = [evidence_id(meta) for meta in metadatas[:5]]
     positions = [i + 1 for i, label in enumerate(ranked) if label in expected]
     found = expected & set(ranked)
+    irrelevant = set(case.get("irrelevant_evidence", []))
     return {"expected": sorted(expected), "retrieved": ranked,
             "recall_at_5": len(found) / len(expected) if expected else None,
             "reciprocal_rank": 1 / positions[0] if positions else (0.0 if expected else None),
-            "unlabeled_at_5": sum(label not in expected for label in ranked) / len(ranked) if expected and ranked else None}
+            "unlabeled_at_5": sum(label not in expected for label in ranked) / len(ranked) if expected and ranked else None,
+            "irrelevant_at_5": sum(label in irrelevant for label in ranked) / len(ranked)
+            if ranked and "irrelevant_evidence" in case else None}
 
 
-def answer_signals(case: dict, answer: str, metadatas: list[dict]) -> dict:
-    cited = set(CITATION_RE.findall(answer))
-    retrieved = {meta.get("rule_number", "").rstrip(".") for meta in metadatas}
+def answer_signals(case: dict, answer: str, metadatas: list[dict],
+                   texts: list[str] | None = None) -> dict:
+    """Check cited rule IDs and, when text is supplied, exact subrule headings."""
+    refs = {ref for group in CITATION_GROUP_RE.findall(answer)
+            for ref in CITATION_REF_RE.findall(group)}
+    cited = {ref[:3] for ref in refs}
+    retrieved = {(meta.get("rule_number") or "").rstrip(".") for meta in metadatas}
+    invalid_refs = sorted(ref for ref in refs if ref[:3] not in retrieved or
+                          texts is not None and not any(
+                              re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", text)
+                              for text in texts))
     refusal = any(marker in answer.lower() for marker in REFUSAL_MARKERS)
-    return {"cited_rules": sorted(cited), "citation_ids_valid": bool(cited) and cited <= retrieved,
+    citation_valid = not invalid_refs and (bool(refs) or case["expect_abstention"] and refusal)
+    return {"cited_rules": sorted(cited), "citation_ids_valid": citation_valid,
+            "invalid_citation_refs": invalid_refs,
             "refusal_detected": refusal, "abstention_signal_ok": refusal == case["expect_abstention"]}
 
 
 def aggregate(rows: list[dict]) -> dict:
     def mean(values):
         return round(sum(values) / len(values), 4) if values else None
+    def percentile(values, fraction):
+        values = sorted(values)
+        return values[math.ceil(len(values) * fraction) - 1] if values else None
     retrieval = [row["retrieval"] for row in rows if row.get("retrieval")]
     answers = [row["answer_signals"] for row in rows if row.get("answer_signals")]
+    latencies = [row["latency_seconds"] for row in rows
+                 if isinstance(row.get("latency_seconds"), (int, float))]
+    usage = [row["usage"] for row in rows if row.get("usage")]
     return {"cases": len(rows),
             "recall_at_5": mean([r["recall_at_5"] for r in retrieval if r["recall_at_5"] is not None]),
             "mean_reciprocal_rank": mean([r["reciprocal_rank"] for r in retrieval if r["reciprocal_rank"] is not None]),
             "unlabeled_at_5_proxy": mean([r["unlabeled_at_5"] for r in retrieval if r["unlabeled_at_5"] is not None]),
+            "irrelevant_at_5": mean([r["irrelevant_at_5"] for r in retrieval if r.get("irrelevant_at_5") is not None]),
             "citation_id_valid_rate": mean([float(a["citation_ids_valid"]) for a in answers]),
-            "abstention_signal_rate": mean([float(a["abstention_signal_ok"]) for a in answers])}
+            "abstention_signal_rate": mean([float(a["abstention_signal_ok"]) for a in answers]),
+            "p50_latency_seconds": percentile(latencies, 0.5),
+            "p95_latency_seconds": percentile(latencies, 0.95),
+            "input_tokens": sum(item.get("input_tokens") or 0 for item in usage) if usage else None,
+            "output_tokens": sum(item.get("output_tokens") or 0 for item in usage) if usage else None}
 
 
 def save_run(output_dir: Path, payload: dict) -> Path:

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
+from chromadb.errors import NotFoundError
 
 from eval_core import ROOT, corpus_report
 
@@ -31,6 +32,15 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
+def index_is_complete(client, collection_name: str, chunks: list[dict]) -> bool:
+    """Treat an absent Chroma collection as an incomplete index alert."""
+    try:
+        stored = client.get_collection(collection_name).get(include=["documents"])
+    except NotFoundError:
+        return False
+    return corpus_report(chunks, stored)["complete"]
+
+
 def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_days: float,
             complete: bool) -> dict:
     owner = config["owner"]
@@ -44,8 +54,16 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
         alerts.append("no_query_metrics")
     failures = [event for event in events if event.get("status") != "ok"]
     error_rate = len(failures) / len(events) if events else None
+    rate_limits = [event for event in failures if event.get("error_type") in ("RateLimitError", "TooManyRequests")]
+    server_errors = [event for event in failures if event.get("error_type") in ("ServerError", "InternalServerError")]
+    rate_limit_rate = len(rate_limits) / len(events) if events else None
+    server_error_rate = len(server_errors) / len(events) if events else None
     if error_rate is not None and error_rate > limits["error_rate"]:
         alerts.append("high_error_rate")
+    if rate_limit_rate is not None and rate_limit_rate > limits.get("rate_limit_rate", 1):
+        alerts.append("high_429_rate")
+    if server_error_rate is not None and server_error_rate > limits.get("server_error_rate", 1):
+        alerts.append("high_5xx_rate")
     latencies = [event["total_ms"] for event in events if event.get("status") == "ok" and isinstance(event.get("total_ms"), (int, float))]
     p95 = percentile(latencies, 0.95)
     if p95 is not None and p95 > limits["p95_ms"]:
@@ -57,9 +75,13 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
     elif quality < limits["quality_ok_rate"]:
         alerts.append("quality_regression")
     return {"owner": owner, "queries": len(events), "errors": len(failures),
-            "error_rate": error_rate, "p50_ms": percentile(latencies, 0.5),
+            "error_rate": error_rate, "rate_limit_rate": rate_limit_rate,
+            "server_error_rate": server_error_rate,
+            "p50_ms": percentile(latencies, 0.5),
             "p95_ms": p95, "input_tokens": sum(e.get("input_tokens") or 0 for e in events),
             "output_tokens": sum(e.get("output_tokens") or 0 for e in events),
+            "cost_usd": round(sum(e.get("cost_usd") or 0 for e in events), 6)
+            if any(e.get("cost_usd") is not None for e in events) else None,
             "reviewed_feedback": len(reviewed), "quality_ok_rate": quality,
             "source_age_days": round(source_age_days, 2), "index_complete": complete,
             "alerts": alerts}
@@ -74,8 +96,7 @@ def main() -> None:
     oldest = min(datetime.fromisoformat(row["fetched_at"]) for row in manifest.values())
     source_age = (datetime.now(timezone.utc) - oldest).total_seconds() / 86400
     chunks = json.loads((ROOT / "data/processed/chunks.json").read_text())
-    stored = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME).get(include=["documents"])
-    complete = corpus_report(chunks, stored)["complete"]
+    complete = index_is_complete(PersistentClient(path=str(CHROMA_DIR)), COLLECTION_NAME, chunks)
     cutoff = datetime.now(timezone.utc).timestamp() - config["window_hours"] * 3600
     def recent(rows: list[dict]) -> list[dict]:
         return [row for row in rows if row.get("timestamp") and

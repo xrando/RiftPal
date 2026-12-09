@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from eval_core import (
-    ROOT, aggregate, answer_signals, corpus_report, load_dataset,
+    ROOT, aggregate, answer_signals, corpus_report, extraction_report, load_dataset,
     invalid_evidence_labels, retrieval_score, save_run, sha256, source_report,
 )
 
@@ -44,6 +44,9 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         raise ValueError("Source files differ from dataset provenance; refresh labels first")
 
     chunks = json.loads((ROOT / "data/processed/chunks.json").read_text(encoding="utf-8"))
+    extraction = extraction_report(dataset, chunks)
+    if not extraction["complete"]:
+        raise ValueError(f"Processed extraction differs from frozen source version: {extraction}")
     invalid = invalid_evidence_labels(dataset, chunks)
     if invalid:
         raise ValueError(f"Evidence IDs absent from processed corpus: {invalid}")
@@ -70,11 +73,16 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         "mode": args.mode,
         "dataset_file": str(dataset_path.relative_to(ROOT)),
         "dataset_version": dataset["dataset_version"],
+        "source_version": dataset["source_version"],
         "dataset_sha256": sha256(dataset_path),
         "git_revision": git_revision(),
         "git_dirty": git_dirty(),
+        "code_sha256": {name: sha256(ROOT / name) for name in
+                        ("eval/run_eval.py", "eval/eval_core.py", "src/rag_chain.py",
+                         "src/index.py", "src/parse.py")},
         "parser_sha256": sha256(ROOT / "src/parse.py"),
         "source": source,
+        "extraction": extraction,
         "corpus": corpus,
         "selected_case_ids": [case["id"] for case in cases],
         "is_full_suite": len(cases) == len(dataset["cases"]),
@@ -92,18 +100,22 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         from langchain_chroma import Chroma
         from langchain_voyageai import VoyageAIEmbeddings
         from voyageai.error import RateLimitError
-        from rag_chain import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, TOP_K
+        from rag_chain import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, TOP_K, pin_explicit_rules, source_filter
 
         load_dotenv(ROOT / ".env")
         store = Chroma(collection_name=COLLECTION_NAME,
                        embedding_function=VoyageAIEmbeddings(model=EMBEDDING_MODEL),
                        persist_directory=str(CHROMA_DIR))
         def query(question: str) -> dict:
+            kwargs = {"k": TOP_K}
+            if source_filter(question):
+                kwargs["filter"] = source_filter(question)
             try:
-                return {"sources": store.similarity_search(question, k=TOP_K)}
+                docs = store.similarity_search(question, **kwargs)
             except RateLimitError:
                 time.sleep(65)
-                return {"sources": store.similarity_search(question, k=TOP_K)}
+                docs = store.similarity_search(question, **kwargs)
+            return {"sources": pin_explicit_rules(store, question, docs)}
     elif args.mode == "full":
         from rag_chain import build_chain
 
@@ -133,7 +145,10 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
             if args.mode == "full":
                 row["question"] = case["question"]
                 row["answer"] = result["answer"]
-                row["answer_signals"] = answer_signals(case, result["answer"], metas)
+                row["usage"] = result.get("usage", {})
+                row["answer_signals"] = answer_signals(
+                    case, result["answer"], metas,
+                    [doc.page_content for doc in result["sources"]])
         rows.append(row)
         print(f"[{i+1}/{len(cases)}] {case['id']}" +
               (f" recall@5={row['retrieval']['recall_at_5']}" if row.get("retrieval") else ""), flush=True)
@@ -149,7 +164,7 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("source", "retrieval", "full"), default="source")
-    parser.add_argument("--dataset", default=str(ROOT / "eval/datasets/baseline_v1.yaml"))
+    parser.add_argument("--dataset", default=str(ROOT / "eval/datasets/baseline_v3.yaml"))
     parser.add_argument("--case", action="append", help="Run one case; repeat for several")
     parser.add_argument("--spacing", type=float, default=21, help="Seconds between hosted requests")
     parser.add_argument("--allow-incomplete", action="store_true", help="Smoke test only; gate will reject")
