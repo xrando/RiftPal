@@ -20,7 +20,7 @@ from pathlib import Path
 
 from eval_core import (
     ROOT, aggregate, answer_signals, corpus_report, extraction_report, load_dataset,
-    invalid_evidence_labels, retrieval_score, save_run, sha256, source_report,
+    PRICING_PATH, invalid_evidence_labels, retrieval_score, save_run, sha256, source_report,
 )
 
 sys.path.insert(0, str(ROOT / "src"))
@@ -79,8 +79,9 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         "git_dirty": git_dirty(),
         "code_sha256": {name: sha256(ROOT / name) for name in
                         ("eval/run_eval.py", "eval/eval_core.py", "src/rag_chain.py",
-                         "src/index.py", "src/parse.py")},
+                         "src/index.py", "src/parse.py", "src/telemetry.py")},
         "parser_sha256": sha256(ROOT / "src/parse.py"),
+        "pricing_sha256": sha256(PRICING_PATH),
         "source": source,
         "extraction": extraction,
         "corpus": corpus,
@@ -146,6 +147,7 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
                 row["question"] = case["question"]
                 row["answer"] = result["answer"]
                 row["usage"] = result.get("usage", {})
+                row["resolved_models"] = result.get("resolved_models", [])
                 row["answer_signals"] = answer_signals(
                     case, result["answer"], metas,
                     [doc.page_content for doc in result["sources"]])
@@ -157,6 +159,9 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
     payload = {"metadata": metadata, "summary": aggregate(rows),
                "by_slice": {name: aggregate([row for row in rows if row["slice"] == name])
                             for name in slices}, "cases": rows}
+    if args.mode == "full":
+        metadata["resolved_llm_models"] = sorted({model for row in rows
+                                                   for model in row.get("resolved_models", [])})
     path = save_run(ROOT / "eval/runs", payload)
     return path, payload
 

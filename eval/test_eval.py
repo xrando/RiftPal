@@ -10,14 +10,16 @@ from unittest.mock import Mock, patch
 from chromadb.errors import NotFoundError
 
 from eval_core import aggregate, answer_signals, corpus_report, extraction_report, invalid_evidence_labels, retrieval_score, save_run
-from gate import evaluate_gate, review_report
+from gate import evaluate_gate, review_failures, review_report
 from monitor import index_is_complete, inspect
 from telemetry import record_query
-from index import wait_for_budget
+from index import build_index, wait_for_budget
 from import_feedback import import_case
 from relevance import make_sheet, score_sheet
 from review_packet import render_packet
-from rag_chain import invalid_citation_refs, pin_explicit_rules, source_filter
+from rag_chain import (invalid_citation_refs, missing_combat_trigger_condition,
+                       missing_sideboard_conditions, pin_explicit_rules,
+                       remove_refusal_citations, source_filter)
 
 
 class EvaluationTests(unittest.TestCase):
@@ -28,6 +30,55 @@ class EvaluationTests(unittest.TestCase):
                          metadata={"rule_number": "466."})]
         self.assertEqual(invalid_citation_refs("Combat opens (Rule 466.1, Rule 317.7.a).",
                                                docs), ["317.7.a"])
+
+    def test_golden_rule_citation_points_to_operating_rule(self):
+        from langchain_core.documents import Document
+
+        text = "001. Golden Rule 002. Card text supersedes rules text."
+        docs = [Document(page_content=text, metadata={"source": "core_rules",
+                                                  "rule_number": "001."})]
+        self.assertEqual(invalid_citation_refs("Card text wins (Rule 001).", docs), ["001"])
+        self.assertEqual(invalid_citation_refs("Card text wins (Rule 002).", docs), [])
+        wrong = answer_signals({"expect_abstention": False}, "Card text wins (Rule 001).",
+                               [docs[0].metadata], [text])
+        right = answer_signals({"expect_abstention": False}, "Card text wins (Rule 002).",
+                               [docs[0].metadata], [text])
+        self.assertFalse(wrong["citation_ids_valid"])
+        self.assertTrue(right["citation_ids_valid"])
+
+    def test_missing_mechanic_refusal_drops_unrelated_citations(self):
+        self.assertEqual(remove_refusal_citations(
+            "The rules do not contain phasing (Rule 124, Rule 306)."),
+            "The rules do not contain phasing.")
+        self.assertEqual(remove_refusal_citations("This is prohibited (Rule 415.4)."),
+                         "This is prohibited (Rule 415.4).")
+
+    def test_sideboard_answer_requires_retrieved_exceptions(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="403.1. Some competitions permit a sideboard. "
+                         "403.9. No sideboarding after a skipped first game. "
+                         "403.10. No sideboarding after a drawn game.")]
+        question = "Can I use a sideboard between games in a match?"
+        self.assertTrue(missing_sideboard_conditions(
+            question, "Yes, after each game (Rule 403.4).", docs))
+        self.assertTrue(missing_sideboard_conditions(
+            question, "Yes, except after a drawn game or a skipped first game (Rule 403).", docs))
+        self.assertFalse(missing_sideboard_conditions(
+            question, "Only in competitions where allowed; not after a drawn game or a skipped first "
+                      "game due to a penalty (Rules 403.9, 403.10).", docs))
+
+    def test_combat_answer_requires_conditional_trigger_placement(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="466.2.d. Add items if establishing designations "
+                         "caused triggered abilities to become pending.")]
+        question = "How does combat work?"
+        self.assertTrue(missing_combat_trigger_condition(
+            question, "Triggered abilities are placed on the Combat Chain (Rule 466.2.d).", docs))
+        self.assertFalse(missing_combat_trigger_condition(
+            question, "Triggered abilities are placed on the Combat Chain if they become "
+                      "pending (Rule 466.2.d).", docs))
 
     def test_named_rule_is_pinned_ahead_of_semantic_results(self):
         from langchain_core.documents import Document
@@ -71,6 +122,27 @@ class EvaluationTests(unittest.TestCase):
             wait_for_budget(recent, 5000)
         sleep.assert_called_once_with(52.0)
         self.assertEqual(list(recent), [(62.0, 5000)])
+
+    def test_index_records_only_complete_verified_content(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="current", metadata={"id": "a", "source": "core_rules"})]
+        store = Mock()
+        store.get.side_effect = [{"ids": ["a"]},
+                                 {"ids": ["a"], "documents": ["stale"]}]
+        with tempfile.TemporaryDirectory() as directory, \
+             patch("index.Chroma", return_value=store), \
+             patch("index.VoyageAIEmbeddings"), \
+             patch("index.INDEX_STATE_PATH", Path(directory) / "index_state.json"):
+            with self.assertRaisesRegex(ValueError, "Index validation failed"):
+                build_index(docs)
+            self.assertFalse((Path(directory) / "index_state.json").exists())
+            store.get.side_effect = [{"ids": ["a"]},
+                                     {"ids": ["a"], "documents": ["current"]}]
+            build_index(docs)
+            state = json.loads((Path(directory) / "index_state.json").read_text())
+            self.assertEqual(state["chunk_count"], 1)
+            self.assertEqual(state["embedding_model"], "voyage-3.5")
 
     def test_retrieval_metrics_use_source_qualified_rules(self):
         case = {"expected_evidence": ["tournament_rules:402"]}
@@ -185,6 +257,15 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(summary["input_tokens"], 50)
         self.assertEqual(summary["output_tokens"], 12)
 
+    def test_aggregate_labels_paid_tier_cost_as_estimate(self):
+        row = {"resolved_models": ["gemini-3.5-flash-lite"],
+               "usage": {"input_tokens": 1000, "output_tokens": 100}}
+        summary = aggregate([row])
+        self.assertEqual(summary["estimated_llm_cost_usd"], 0.00055)
+        self.assertEqual(summary["estimated_llm_cost_per_answer_usd"], 0.00055)
+        row["resolved_models"] = ["unknown-model"]
+        self.assertIsNone(aggregate([row])["estimated_llm_cost_usd"])
+
     def test_telemetry_excludes_question_and_answer(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "metrics.jsonl"
@@ -207,6 +288,15 @@ class EvaluationTests(unittest.TestCase):
         client = Mock()
         client.get_collection.side_effect = NotFoundError("missing")
         self.assertFalse(index_is_complete(client, "rules", []))
+
+    def test_monitor_alerts_on_stale_or_unverified_index(self):
+        config = {"owner": "maintainer", "limits": {"source_age_days": 30,
+                  "index_age_days": 7, "error_rate": 1, "p95_ms": 15000,
+                  "quality_ok_rate": 0.9}}
+        report = inspect(config, [{"status": "ok", "total_ms": 100}],
+                         [{"quality_ok": True}], 1, True, 8, False)
+        self.assertIn("index_stale", report["alerts"])
+        self.assertIn("index_state_missing_or_mismatched", report["alerts"])
 
     def test_monitor_distinguishes_provider_error_rates(self):
         config = {"owner": "maintainer", "limits": {"source_age_days": 30,
@@ -237,13 +327,16 @@ class EvaluationTests(unittest.TestCase):
                             "source": {"matches": True}, "corpus": {"complete": False},
                             "extraction": {"complete": True},
                             "dataset_version": "v1", "selected_case_ids": ["one"]},
-               "summary": {"recall_at_5": 1.0}, "cases": [{"id": "one"}]}
+               "summary": {"recall_at_5": 1.0},
+               "cases": [{"id": "one", "retrieval": {"retrieved": []}}]}
         review = {"run_sha256": "abc", "reviewer": "reviewer", "review_method": "human", "reviewed_at": "2026-12-07",
                   "cases": [{"id": "one", "correct": True, "grounded": True,
                              "citations_supported": True, "abstention_correct": True,
-                             "notes": ""}]}
+                             "claim_count": 1, "supported_claim_count": 1,
+                             "notes": "", "retrieved_relevance": []}]}
         thresholds = {"status": "draft", "baseline_run_sha256": "baseline", "minimum": {key: 1.0 for key in
-                      ("recall_at_5", "correct", "grounded", "citations_supported", "abstention_correct")}}
+                      ("recall_at_5", "correct", "grounded", "citations_supported",
+                       "abstention_correct", "supported_claim_rate")}}
         dataset = {"dataset_version": "v1", "cases": [{"id": "one", "review_status": "draft"}]}
         failures = evaluate_gate(run, review, thresholds, "abc", dataset)
         self.assertTrue(any("incomplete" in failure for failure in failures))
@@ -258,12 +351,27 @@ class EvaluationTests(unittest.TestCase):
         thresholds["status"] = "approved"
         self.assertEqual(evaluate_gate(run, review, thresholds, "abc", dataset), [])
         review["review_method"] = "ai"
-        self.assertIn("human review method is required",
+        self.assertIn("candidate needs a dated human review",
                       evaluate_gate(run, review, thresholds, "abc", dataset))
         review["review_method"] = "human"
         review["cases"].append(review["cases"][0].copy())
-        self.assertIn("review contains duplicate case IDs",
+        self.assertIn("candidate review case IDs are incomplete, duplicated, or mismatched",
                       evaluate_gate(run, review, thresholds, "abc", dataset))
+
+    def test_gate_validates_baseline_review_completeness(self):
+        run = {"cases": [{"id": "one", "retrieval": {"retrieved": ["core_rules:001"]}}]}
+        review = {"run_sha256": "hash", "reviewer": "reviewer", "review_method": "human",
+                  "reviewed_at": "2026-12-10", "cases": [{"id": "one", "correct": True,
+                  "grounded": True, "citations_supported": True, "abstention_correct": True,
+                  "claim_count": 1, "supported_claim_count": 1,
+                  "retrieved_relevance": [{"evidence_id": "core_rules:001", "relevant": None}]}]}
+        self.assertTrue(any("retrieval relevance" in failure for failure in
+                            review_failures(run, review, "hash", "baseline")))
+        review["cases"][0]["retrieved_relevance"][0]["relevant"] = True
+        self.assertEqual(review_failures(run, review, "hash", "baseline"), [])
+        review["cases"][0]["supported_claim_count"] = 0
+        self.assertTrue(any("unsupported claims" in failure for failure in
+                            review_failures(run, review, "hash", "baseline")))
 
     def test_gate_rejects_per_case_retrieval_regression(self):
         run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,
@@ -310,11 +418,13 @@ class EvaluationTests(unittest.TestCase):
         run = {"cases": [{"id": "one", "slice": "core", "latency_seconds": 2}]}
         review = {"cases": [{"id": "one", "correct": True, "grounded": False,
                              "citations_supported": True, "abstention_correct": True,
+                             "claim_count": 2, "supported_claim_count": 1,
                              "retrieved_relevance": [{"evidence_id": "core_rules:001", "relevant": False}]}]}
         report = review_report(run, review)["core"]
         self.assertEqual(report["correct"], 1)
         self.assertEqual(report["grounded"], 0)
         self.assertEqual(report["reviewed_irrelevant_rate"], 1)
+        self.assertEqual(report["supported_claim_rate"], 0.5)
 
     def test_gate_requires_review_of_every_retrieved_result(self):
         run = {"metadata": {"mode": "full", "is_full_suite": True, "completed": True,

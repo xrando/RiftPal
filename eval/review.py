@@ -38,7 +38,8 @@ def main() -> None:
                  {"evidence_id": evidence, "relevant": None}
                  for evidence in row["retrieval"]["retrieved"]],
              "correct": None, "grounded": None,
-             "citations_supported": None, "abstention_correct": None, "notes": ""}
+             "citations_supported": None, "abstention_correct": None,
+             "claim_count": None, "supported_claim_count": None, "notes": ""}
             for row in run["cases"]
         ],
     }

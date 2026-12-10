@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+PRICING_PATH = ROOT / "eval/pricing_v1.yaml"
 REFUSAL_MARKERS = (
     "does not contain", "do not contain", "not covered", "cannot answer",
     "can't answer", "no information", "not mentioned", "not enough information",
@@ -134,10 +135,18 @@ def answer_signals(case: dict, answer: str, metadatas: list[dict],
             for ref in CITATION_REF_RE.findall(group)}
     cited = {ref[:3] for ref in refs}
     retrieved = {(meta.get("rule_number") or "").rstrip(".") for meta in metadatas}
-    invalid_refs = sorted(ref for ref in refs if ref[:3] not in retrieved or
-                          texts is not None and not any(
-                              re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", text)
-                              for text in texts))
+    def ref_present(ref: str) -> bool:
+        if texts is None:
+            return ref[:3] in retrieved
+        if ref == "001" and any(
+                meta.get("source") == "core_rules" and
+                re.search(r"\b001\.\s+Golden Rule\s+002\.", text)
+                for meta, text in zip(metadatas, texts)):
+            return False
+        return any(re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", text)
+                   for text in texts)
+
+    invalid_refs = sorted(ref for ref in refs if not ref_present(ref))
     refusal = any(marker in answer.lower() for marker in REFUSAL_MARKERS)
     citation_valid = not invalid_refs and (bool(refs) or case["expect_abstention"] and refusal)
     return {"cited_rules": sorted(cited), "citation_ids_valid": citation_valid,
@@ -156,6 +165,18 @@ def aggregate(rows: list[dict]) -> dict:
     latencies = [row["latency_seconds"] for row in rows
                  if isinstance(row.get("latency_seconds"), (int, float))]
     usage = [row["usage"] for row in rows if row.get("usage")]
+    pricing = yaml.safe_load(PRICING_PATH.read_text(encoding="utf-8"))["models"]
+    priced = []
+    for row in rows:
+        models = row.get("resolved_models", [])
+        item = row.get("usage") or {}
+        if (len(models) != 1 or models[0] not in pricing or
+                type(item.get("input_tokens")) is not int or
+                type(item.get("output_tokens")) is not int):
+            continue
+        rates = pricing[models[0]]
+        priced.append((item["input_tokens"] * rates["input_usd_per_million"] +
+                       item["output_tokens"] * rates["output_usd_per_million"]) / 1_000_000)
     return {"cases": len(rows),
             "recall_at_5": mean([r["recall_at_5"] for r in retrieval if r["recall_at_5"] is not None]),
             "mean_reciprocal_rank": mean([r["reciprocal_rank"] for r in retrieval if r["reciprocal_rank"] is not None]),
@@ -166,7 +187,10 @@ def aggregate(rows: list[dict]) -> dict:
             "p50_latency_seconds": percentile(latencies, 0.5),
             "p95_latency_seconds": percentile(latencies, 0.95),
             "input_tokens": sum(item.get("input_tokens") or 0 for item in usage) if usage else None,
-            "output_tokens": sum(item.get("output_tokens") or 0 for item in usage) if usage else None}
+            "output_tokens": sum(item.get("output_tokens") or 0 for item in usage) if usage else None,
+            "estimated_llm_cost_usd": round(sum(priced), 6) if priced and len(priced) == len(rows) else None,
+            "estimated_llm_cost_per_answer_usd": round(sum(priced) / len(priced), 6)
+            if priced and len(priced) == len(rows) else None}
 
 
 def save_run(output_dir: Path, payload: dict) -> Path:

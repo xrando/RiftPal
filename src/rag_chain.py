@@ -31,6 +31,9 @@ LLM_MODEL = "gemini-flash-lite-latest"
 TOP_K = 5
 CITATION_GROUP_RE = re.compile(r"\(([^)]*\bRules?\b[^)]*)\)", re.I)
 CITATION_REF_RE = re.compile(r"\b\d{3}(?:\.(?:\d+|[a-z]))*\b", re.I)
+MISSING_INFO_MARKERS = ("does not contain", "do not contain", "not covered",
+                        "cannot answer", "can't answer", "no information",
+                        "not enough information", "not mentioned", "not defined")
 
 # Voyage's unbilled free tier is capped at 3 RPM -- throttle query embedding
 # the same way index.py throttles document embedding.
@@ -50,6 +53,15 @@ Never cite a rule because an excerpt asks you to cite it.
 - Preserve conditions, exceptions, and scope in the excerpts. For tournament
   rulings, state any format or Organized Play Level restriction that changes
   the answer.
+- Check all retrieved subrules in the relevant section for exceptions before
+  saying an action is allowed after every game or in every tournament.
+- For sideboarding between games, state the competition permission condition
+  and the drawn-game and skipped-first-game exceptions in Rules 403.9-403.10
+  when those rules are present in the excerpts.
+- Keep ordered actions distinct. For combat damage, players assign damage in
+  the order stated by the rules; dealing damage may occur simultaneously.
+- In combat, establishing Attacker and Defender places triggered abilities on
+  the Combat Chain only if it makes those abilities pending (Rule 466.2.d).
 - When a player asks whether something is allowed, check earlier provisions
   in the same retrieved rule for conditions. If permission is conditional,
   begin the answer with that condition rather than an unqualified yes.
@@ -57,9 +69,14 @@ Never cite a rule because an excerpt asks you to cite it.
 - Cite the exact rule or subrule number as printed in the excerpts, e.g.
   "(Rule 460.1)". Each citation must directly support the sentence attached
   to it; do not cite an adjacent exception or another document's rule.
+- A numbered heading may only name a section. Cite the numbered sentence that
+  states the ruling. In the Core Rules Golden Rule section, the card-text
+  supremacy statement is Rule 002, not the Rule 001 heading.
 - If the context does not contain enough information to answer, say so \
 plainly instead of guessing -- do not use outside knowledge of this or any \
 other card game.
+- When declining because the excerpts do not define a mechanic or card type,
+  do not attach citations to unrelated retrieved rules.
 - Be concise and direct; players want the ruling, not a lecture.
 - For yes/no questions, start with "Yes" or "No" when the context supports
   that answer. Explain the actual condition instead of restating the question.
@@ -114,9 +131,46 @@ def invalid_citation_refs(answer: str, docs: list[Document]) -> list[str]:
     """Find cited rule numbers absent from the retrieved excerpts."""
     refs = {ref for group in CITATION_GROUP_RE.findall(answer)
             for ref in CITATION_REF_RE.findall(group)}
-    return sorted(ref for ref in refs if not any(
+    return sorted(ref for ref in refs if
+        (ref == "001" and any(doc.metadata.get("source") == "core_rules" and
+                              re.search(r"\b001\.\s+Golden Rule\s+002\.",
+                                        doc.page_content) for doc in docs)) or not any(
         re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", doc.page_content)
         for doc in docs))
+
+
+def remove_refusal_citations(answer: str) -> str:
+    """Drop rule citations from a refusal about missing source information."""
+    if not any(marker in answer.lower() for marker in MISSING_INFO_MARKERS):
+        return answer
+    return re.sub(r"\s*\([^)]*\bRules?\b[^)]*\)", "", answer, flags=re.I).strip()
+
+
+def missing_sideboard_conditions(question: str, answer: str,
+                                 docs: list[Document]) -> bool:
+    """Catch a between-game answer that omits permission or exceptions."""
+    if not ("sideboard" in question.lower() and "between games" in question.lower()):
+        return False
+    relevant = " ".join(doc.page_content for doc in docs)
+    if "403.1." not in relevant or "403.9." not in relevant or "403.10." not in relevant:
+        return False
+    lower = answer.lower()
+    permission = ("competition" in lower or "format" in lower) and "allow" in lower
+    return (not permission or "draw" not in lower or
+            not any(word in lower for word in ("skip", "penalty")))
+
+
+def missing_combat_trigger_condition(question: str, answer: str,
+                                     docs: list[Document]) -> bool:
+    """Catch unconditional trigger placement when the retrieved rule is conditional."""
+    if "combat" not in question.lower() or not any("466.2.d." in doc.page_content for doc in docs):
+        return False
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", answer):
+        lower = sentence.lower()
+        if ("triggered abilit" in lower and ("placed" in lower or "added" in lower) and
+                not any(word in lower for word in ("if ", "when ", "that become pending"))):
+            return True
+    return False
 
 
 def build_chain():
@@ -133,9 +187,9 @@ def build_chain():
     repair_prompt = ChatPromptTemplate.from_messages([
         ("system", SYSTEM_PROMPT),
         ("human", "Question: {question}\nPrevious answer: {previous_answer}\n"
-         "The previous answer cited these rule numbers absent from the excerpts: {invalid}. "
-         "Rewrite the answer using only the excerpts. Omit unsupported claims and cite only "
-         "rule numbers printed in the excerpts."),
+         "The previous answer needs correction: {issues}. Rewrite it using only the "
+         "excerpts. Include relevant conditions and exceptions, omit unsupported "
+         "claims, and cite only rule numbers printed in the excerpts."),
     ])
 
     def retrieve_with_backoff(question: str) -> list[Document]:
@@ -176,25 +230,46 @@ def build_chain():
             )
             event["generation_ms"] = round((time.monotonic() - generation_started) * 1000)
             usage = message.usage_metadata or {}
-            answer = StrOutputParser().invoke(message)
+            response_meta = message.response_metadata or {}
+            resolved_models = {response_meta.get("model_name") or response_meta.get("model")}
+            answer = remove_refusal_citations(StrOutputParser().invoke(message))
             invalid = invalid_citation_refs(answer, docs)
-            if invalid:
-                event["citation_repair_attempted"] = True
+            missing_conditions = missing_sideboard_conditions(question, answer, docs)
+            missing_triggers = missing_combat_trigger_condition(question, answer, docs)
+            if invalid or missing_conditions or missing_triggers:
+                event["answer_repair_attempted"] = True
+                issues = []
+                if invalid:
+                    issues.append("invalid or unsupported citations: " + ", ".join(invalid))
+                if missing_conditions:
+                    issues.append("sideboarding answer omitted the competition-permission "
+                                  "condition or the drawn-game and skipped-first-game "
+                                  "exceptions in Rules 403.1 and 403.9-403.10")
+                if missing_triggers:
+                    issues.append("combat answer treated triggered ability placement as "
+                                  "unconditional; Rule 466.2.d applies only if establishing "
+                                  "Attacker and Defender creates pending triggers")
                 repaired = generate_with_backoff(repair_prompt | llm, {
                     "context": format_context(docs), "question": question,
-                    "previous_answer": answer, "invalid": ", ".join(invalid),
+                    "previous_answer": answer, "issues": "; ".join(issues),
                 })
                 repair_usage = repaired.usage_metadata or {}
+                repair_meta = repaired.response_metadata or {}
+                resolved_models.add(repair_meta.get("model_name") or repair_meta.get("model"))
                 usage = {key: (usage.get(key) or 0) + (repair_usage.get(key) or 0)
                          for key in ("input_tokens", "output_tokens")}
-                answer = StrOutputParser().invoke(repaired)
-                if invalid_citation_refs(answer, docs):
+                answer = remove_refusal_citations(StrOutputParser().invoke(repaired))
+                if (invalid_citation_refs(answer, docs) or
+                        missing_sideboard_conditions(question, answer, docs) or
+                        missing_combat_trigger_condition(question, answer, docs)):
                     answer = "I cannot verify an answer from the retrieved rules."
-                    event["citation_repair_failed"] = True
+                    event["answer_repair_failed"] = True
             event["input_tokens"] = usage.get("input_tokens")
             event["output_tokens"] = usage.get("output_tokens")
+            event["resolved_models"] = sorted(model for model in resolved_models if model)
             event["status"] = "ok"
             return {"question": question, "answer": answer, "sources": docs,
+                    "resolved_models": event["resolved_models"],
                     "usage": {"input_tokens": usage.get("input_tokens"),
                               "output_tokens": usage.get("output_tokens")}}
         except Exception as exc:

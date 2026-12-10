@@ -19,8 +19,10 @@ against both request and token budgets over a rolling window.
 
 import json
 import argparse
+import hashlib
 import time
 from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -33,6 +35,7 @@ load_dotenv()
 
 DATA_PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
 CHROMA_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
+INDEX_STATE_PATH = CHROMA_DIR / "index_state.json"
 COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
 
@@ -148,6 +151,29 @@ def build_index(documents: list[Document]) -> Chroma:
         store._collection.add(ids=ids, embeddings=vectors, documents=texts, metadatas=metadatas)
 
 
+    expected = {doc.metadata["id"]: doc.page_content for doc in documents}
+    stored = store.get(include=["documents"])
+    actual = dict(zip(stored["ids"], stored["documents"]))
+    if len(expected) != len(documents) or len(actual) != len(stored["ids"]) or actual != expected:
+        raise ValueError("Index validation failed: missing, extra, duplicate, or stale chunks")
+    digest = hashlib.sha256()
+    for identifier in sorted(actual):
+        digest.update(identifier.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(actual[identifier].encode("utf-8"))
+        digest.update(b"\0")
+    index_sha256 = digest.hexdigest()
+    now = datetime.now(timezone.utc).isoformat()
+    previous = json.loads(INDEX_STATE_PATH.read_text()) if INDEX_STATE_PATH.exists() else {}
+    built_at = (previous.get("built_at") if previous.get("index_sha256") == index_sha256
+                else None) or now
+    state = {"collection": COLLECTION_NAME, "embedding_model": EMBEDDING_MODEL,
+             "index_sha256": index_sha256, "chunk_count": len(actual),
+             "built_at": built_at, "verified_at": now}
+    INDEX_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = INDEX_STATE_PATH.with_suffix(".tmp")
+    temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(INDEX_STATE_PATH)
     return store
 
 

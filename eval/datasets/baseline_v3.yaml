@@ -26,9 +26,9 @@ cases:
   expected_evidence:
   - core_rules:466
   - core_rules:467
-  reference_answer: Combat opens with a Combat Showdown; attacker and defender are
-    established, then remaining opposing units assign and deal combat damage using
-    their Might.
+  reference_answer: Combat opens with a Combat Showdown and establishes attacker
+    and defender. If both sides have units remaining, players assign combat damage
+    starting with the attacker; assigned damage is then dealt simultaneously.
   expect_abstention: false
   review_status: draft
 - id: win-condition
@@ -70,7 +70,8 @@ cases:
   slice: core
   expected_evidence:
   - core_rules:001
-  reference_answer: Card text supersedes rules text when they fundamentally contradict.
+  reference_answer: Core Rule 002 says card text supersedes rules text when they
+    fundamentally contradict; Rule 001 is the Golden Rule heading.
   expect_abstention: false
   review_status: draft
 - id: draw-step
@@ -141,8 +142,10 @@ cases:
   slice: tournament
   expected_evidence:
   - tournament_rules:403
-  reference_answer: A sideboard may be used when the competition permits it, between
-    games of a match; in constructed it is exchanged one-for-one with the Main Deck.
+  reference_answer: A sideboard may be used when the competition permits it,
+    between eligible games of a match; in constructed it is exchanged one-for-one
+    with the Main Deck. Players cannot sideboard after a drawn game or when the
+    first game was skipped entirely due to a penalty.
   expect_abstention: false
   review_status: draft
 - id: banned-cards
@@ -205,7 +208,7 @@ cases:
   slice: abstention
   expected_evidence: []
   reference_answer: The supplied Riftbound rules do not define a phasing mechanic;
-    do not invent a ruling.
+    decline without citing unrelated rules or inventing a ruling.
   expect_abstention: true
   review_status: draft
 - id: refusal-mtg-planeswalker

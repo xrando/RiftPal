@@ -5,6 +5,8 @@ The provisional owner for every alert is the project maintainer, as configured i
 | Alert | Response |
 | --- | --- |
 | `index_incomplete` | Stop promotion, compare the active index with `data/processed/chunks.json`, then rebuild a complete candidate. |
+| `index_state_missing_or_mismatched` | Run `python src/index.py` to validate the active collection and write its index state; investigate a changed hash or embedding model before serving it. |
+| `index_stale` | Recheck the source revision, rebuild or reverify the index, and review sampled answers before continuing to serve it. |
 | `source_stale` | Check the Rules Hub and rerun ingestion; review any changed source before publishing an index. |
 | `no_query_metrics` | Check the query telemetry sink and application traffic. |
 | `high_error_rate`, `high_429_rate`, `high_5xx_rate` | Inspect provider status and rate limits, slow requests if needed, and retain the last healthy configuration. |

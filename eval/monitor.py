@@ -32,22 +32,33 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
-def index_is_complete(client, collection_name: str, chunks: list[dict]) -> bool:
-    """Treat an absent Chroma collection as an incomplete index alert."""
+def index_report(client, collection_name: str, chunks: list[dict]) -> dict | None:
+    """Return index content health, or None when the collection is absent."""
     try:
         stored = client.get_collection(collection_name).get(include=["documents"])
     except NotFoundError:
-        return False
-    return corpus_report(chunks, stored)["complete"]
+        return None
+    return corpus_report(chunks, stored)
+
+
+def index_is_complete(client, collection_name: str, chunks: list[dict]) -> bool:
+    """Treat an absent Chroma collection as an incomplete index alert."""
+    report = index_report(client, collection_name, chunks)
+    return bool(report and report["complete"])
 
 
 def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_days: float,
-            complete: bool) -> dict:
+            complete: bool, index_age_days: float | None = None,
+            index_state_valid: bool = True) -> dict:
     owner = config["owner"]
     limits = config["limits"]
     alerts = []
     if not complete:
         alerts.append("index_incomplete")
+    if not index_state_valid:
+        alerts.append("index_state_missing_or_mismatched")
+    if index_age_days is not None and index_age_days > limits.get("index_age_days", float("inf")):
+        alerts.append("index_stale")
     if source_age_days > limits["source_age_days"]:
         alerts.append("source_stale")
     if not events:
@@ -84,25 +95,35 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
             if any(e.get("cost_usd") is not None for e in events) else None,
             "reviewed_feedback": len(reviewed), "quality_ok_rate": quality,
             "source_age_days": round(source_age_days, 2), "index_complete": complete,
+            "index_age_days": round(index_age_days, 2) if index_age_days is not None else None,
             "alerts": alerts}
 
 
 def main() -> None:
     from chromadb import PersistentClient
     from rag_chain import CHROMA_DIR, COLLECTION_NAME
+    from index import EMBEDDING_MODEL, INDEX_STATE_PATH
 
     config = yaml.safe_load((ROOT / "eval/monitor_config.yaml").read_text())
     manifest = json.loads((ROOT / "data/raw/manifest.json").read_text())
     oldest = min(datetime.fromisoformat(row["fetched_at"]) for row in manifest.values())
     source_age = (datetime.now(timezone.utc) - oldest).total_seconds() / 86400
     chunks = json.loads((ROOT / "data/processed/chunks.json").read_text())
-    complete = index_is_complete(PersistentClient(path=str(CHROMA_DIR)), COLLECTION_NAME, chunks)
+    current_index = index_report(PersistentClient(path=str(CHROMA_DIR)), COLLECTION_NAME, chunks)
+    complete = bool(current_index and current_index["complete"])
+    state = json.loads(INDEX_STATE_PATH.read_text()) if INDEX_STATE_PATH.exists() else {}
+    state_valid = bool(current_index and state.get("index_sha256") == current_index["index_sha256"] and
+                       state.get("collection") == COLLECTION_NAME and
+                       state.get("embedding_model") == EMBEDDING_MODEL and state.get("built_at"))
+    index_age = ((datetime.now(timezone.utc) - datetime.fromisoformat(state["built_at"])).total_seconds() / 86400
+                 if state_valid else None)
     cutoff = datetime.now(timezone.utc).timestamp() - config["window_hours"] * 3600
     def recent(rows: list[dict]) -> list[dict]:
         return [row for row in rows if row.get("timestamp") and
                 datetime.fromisoformat(row["timestamp"]).timestamp() >= cutoff]
     report = inspect(config, recent(read_jsonl(DEFAULT_PATH)),
-                     recent(read_jsonl(ROOT / "logs/feedback.jsonl")), source_age, complete)
+                     recent(read_jsonl(ROOT / "logs/feedback.jsonl")), source_age, complete,
+                     index_age, state_valid)
     report["window_hours"] = config["window_hours"]
     print(json.dumps(report, indent=2))
     if report["alerts"]:

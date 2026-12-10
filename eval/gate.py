@@ -13,7 +13,8 @@ from pathlib import Path
 
 import yaml
 
-from eval_core import ROOT, corpus_report, extraction_report, load_dataset, save_run, sha256, source_report
+from eval_core import (PRICING_PATH, ROOT, corpus_report, extraction_report, load_dataset,
+                       save_run, sha256, source_report)
 
 
 def review_report(run: dict, review: dict) -> dict:
@@ -30,14 +31,61 @@ def review_report(run: dict, review: dict) -> dict:
         relevance = [item["relevant"] for label in labels
                      for item in label.get("retrieved_relevance", [])
                      if type(item.get("relevant")) is bool]
+        claim_counts = [(label.get("claim_count"), label.get("supported_claim_count"))
+                        for label in labels]
+        claims_valid = all(type(total) is int and type(supported) is int and
+                           0 <= supported <= total for total, supported in claim_counts)
+        total_claims = sum(total for total, _ in claim_counts) if claims_valid else 0
         latencies = sorted(row["latency_seconds"] for row in rows
                            if isinstance(row.get("latency_seconds"), (int, float)))
         result[slice_name] = {"cases": len(rows), **rates,
+                              "supported_claim_rate":
+                              sum(supported for _, supported in claim_counts) / total_claims
+                              if claims_valid and total_claims else None,
                               "reviewed_irrelevant_rate":
                               sum(not value for value in relevance) / len(relevance) if relevance else None,
                               "p50_latency_seconds": latencies[math.ceil(len(latencies) * .5) - 1] if latencies else None,
                               "p95_latency_seconds": latencies[math.ceil(len(latencies) * .95) - 1] if latencies else None}
     return result
+
+
+def review_failures(run: dict, review: dict, run_hash: str, label: str) -> list[str]:
+    """Require a complete, dated human review tied to exact retrieved results."""
+    failures = []
+    fields = ("correct", "grounded", "citations_supported", "abstention_correct")
+    rows = run.get("cases", [])
+    cases = review.get("cases", [])
+    reviewed = {case["id"]: case for case in cases}
+    if review.get("run_sha256") != run_hash:
+        failures.append(f"{label} review is for a different run")
+    if not review.get("reviewer") or not review.get("reviewed_at") or review.get("review_method") != "human":
+        failures.append(f"{label} needs a dated human review")
+    if len(reviewed) != len(cases) or set(reviewed) != {row["id"] for row in rows}:
+        failures.append(f"{label} review case IDs are incomplete, duplicated, or mismatched")
+    for row in rows:
+        case = reviewed.get(row["id"])
+        if case is None:
+            continue
+        if any(type(case.get(field)) is not bool for field in fields):
+            failures.append(f"{label} {row['id']} has missing or non-boolean quality reviews")
+        total = case.get("claim_count")
+        supported = case.get("supported_claim_count")
+        if (type(total) is not int or type(supported) is not int or
+                not 0 <= supported <= total):
+            failures.append(f"{label} {row['id']} has missing or invalid claim counts")
+        elif case.get("grounded") is True and supported != total:
+            failures.append(f"{label} {row['id']} is grounded but has unsupported claims")
+        elif case.get("grounded") is False and total and supported == total:
+            failures.append(f"{label} {row['id']} is ungrounded but all claims are marked supported")
+        if any(case.get(field) is False for field in fields) and not str(case.get("notes") or "").strip():
+            failures.append(f"{label} {row['id']} has a failed review field without notes")
+        expected = (row.get("retrieval") or {}).get("retrieved")
+        labels = case.get("retrieved_relevance", [])
+        if (expected is None or
+                [item.get("evidence_id") for item in labels] != expected or
+                any(type(item.get("relevant")) is not bool for item in labels)):
+            failures.append(f"{label} {row['id']} has missing or mismatched retrieval relevance reviews")
+    return failures
 
 
 def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
@@ -76,12 +124,7 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
            (not case.get("reviewed_by") or not case.get("reviewed_at"))
            for case in dataset["cases"]):
         failures.append("approved reference labels need reviewer and date")
-    if review.get("run_sha256") != run_sha256:
-        failures.append("review is for a different run")
-    if not review.get("reviewer") or not review.get("reviewed_at"):
-        failures.append("reviewer and review date are required")
-    if review.get("review_method") != "human":
-        failures.append("human review method is required")
+    failures.extend(review_failures(run, review, run_sha256, "candidate"))
     if thresholds.get("status") != "approved":
         failures.append("thresholds are not approved")
     if thresholds.get("dataset_version") and thresholds["dataset_version"] != dataset["dataset_version"]:
@@ -89,18 +132,6 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
     if not thresholds.get("baseline_run_sha256"):
         failures.append("thresholds lack a measured baseline run")
     reviews = {case["id"]: case for case in review.get("cases", [])}
-    if len(reviews) != len(review.get("cases", [])):
-        failures.append("review contains duplicate case IDs")
-    if set(reviews) != {case["id"] for case in run["cases"]}:
-        failures.append("review case IDs do not match run")
-    for row in run["cases"]:
-        expected_ids = (row.get("retrieval") or {}).get("retrieved")
-        if expected_ids is None or row["id"] not in reviews:
-            continue
-        labels = reviews[row["id"]].get("retrieved_relevance", [])
-        if ([item.get("evidence_id") for item in labels] != expected_ids or
-                any(type(item.get("relevant")) is not bool for item in labels)):
-            failures.append(f"{row['id']} has missing or mismatched retrieval relevance reviews")
     fields = ("correct", "grounded", "citations_supported", "abstention_correct")
     for field in fields:
         values = [case.get(field) for case in reviews.values()]
@@ -113,9 +144,18 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
             failures.append(f"{field} threshold missing or invalid")
         elif rate < minimum:
             failures.append(f"{field} rate {rate:.3f} below {minimum:.3f}")
-    for case in reviews.values():
-        if any(case.get(field) is False for field in fields) and not case.get("notes", "").strip():
-            failures.append(f"{case['id']} has a failed review field without notes")
+    claim_counts = [(case.get("claim_count"), case.get("supported_claim_count"))
+                    for case in reviews.values()]
+    claim_min = thresholds.get("minimum", {}).get("supported_claim_rate")
+    if (type(claim_min) not in (int, float) or not 0 <= claim_min <= 1 or
+            not claim_counts or any(type(total) is not int or type(supported) is not int or
+                                    not 0 <= supported <= total for total, supported in claim_counts) or
+            sum(total for total, _ in claim_counts) == 0):
+        failures.append("supported_claim_rate threshold or reviewed claim counts missing or invalid")
+    else:
+        rate = sum(supported for _, supported in claim_counts) / sum(total for total, _ in claim_counts)
+        if rate < claim_min:
+            failures.append(f"supported_claim_rate {rate:.3f} below {claim_min:.3f}")
     if baseline_review is not None:
         previous = {case["id"]: case for case in baseline_review.get("cases", [])}
         for case_id, case in reviews.items():
@@ -133,7 +173,8 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
                 failures.append(f"{row['id']} retrieval recall regressed")
     retrieval_min = thresholds.get("minimum", {}).get("recall_at_5")
     recall = run["summary"].get("recall_at_5")
-    if not isinstance(retrieval_min, (int, float)) or recall is None or recall < retrieval_min:
+    if (type(retrieval_min) not in (int, float) or not 0 <= retrieval_min <= 1 or
+            recall is None or recall < retrieval_min):
         failures.append(f"recall@5 {recall} below or missing threshold {retrieval_min}")
     if len(run["cases"]) != len(dataset["cases"]):
         failures.append("run does not cover every dataset case")
@@ -172,9 +213,10 @@ def main() -> None:
         "git_dirty": bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
                                          capture_output=True, text=True, check=True).stdout),
         "parser_sha256": sha256(ROOT / "src/parse.py"),
+        "pricing_sha256": sha256(PRICING_PATH),
         "code_sha256": {name: sha256(ROOT / name) for name in
                         ("eval/run_eval.py", "eval/eval_core.py", "src/rag_chain.py",
-                         "src/index.py", "src/parse.py")},
+                         "src/index.py", "src/parse.py", "src/telemetry.py")},
         "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
         "embedding_model": EMBEDDING_MODEL, "llm_model": LLM_MODEL,
     }
@@ -191,15 +233,19 @@ def main() -> None:
         failures.append("baseline run does not match approved thresholds")
     if baseline_run and baseline_review and baseline_review.get("run_sha256") != sha256(args.baseline_run):
         failures.append("baseline review is for a different run")
-    if baseline_review and (baseline_review.get("review_method") != "human" or
-                            not baseline_review.get("reviewer") or not baseline_review.get("reviewed_at")):
-        failures.append("baseline review must be a dated human review")
+    if baseline_run and baseline_review:
+        failures.extend(review_failures(baseline_run, baseline_review,
+                                        sha256(args.baseline_run), "baseline"))
     if baseline_run and (baseline_run["metadata"].get("mode") != "full" or
                          not baseline_run["metadata"].get("completed") or
                          not baseline_run["metadata"].get("is_full_suite") or
+                         baseline_run["metadata"].get("git_dirty") or
+                         not (baseline_run["metadata"].get("source") or {}).get("matches") or
+                         not (baseline_run["metadata"].get("corpus") or {}).get("complete") or
+                         not (baseline_run["metadata"].get("extraction") or {}).get("complete") or
                          {case["id"] for case in baseline_run["cases"]} !=
                          {case["id"] for case in dataset["cases"]}):
-        failures.append("measured baseline is incomplete or covers different cases")
+        failures.append("measured baseline is dirty, incomplete, or covers different cases")
     if baseline_review and (len(baseline_review.get("cases", [])) != len(dataset["cases"]) or
                             {case["id"] for case in baseline_review["cases"]} !=
                             {case["id"] for case in dataset["cases"]}):
