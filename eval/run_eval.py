@@ -169,7 +169,7 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("source", "retrieval", "full"), default="source")
-    parser.add_argument("--dataset", default=str(ROOT / "eval/datasets/baseline_v3.yaml"))
+    parser.add_argument("--dataset", default=str(ROOT / "eval/datasets/baseline_v4.yaml"))
     parser.add_argument("--case", action="append", help="Run one case; repeat for several")
     parser.add_argument("--spacing", type=float, default=21, help="Seconds between hosted requests")
     parser.add_argument("--allow-incomplete", action="store_true", help="Smoke test only; gate will reject")

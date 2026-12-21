@@ -65,8 +65,10 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
         alerts.append("no_query_metrics")
     failures = [event for event in events if event.get("status") != "ok"]
     error_rate = len(failures) / len(events) if events else None
-    rate_limits = [event for event in failures if event.get("error_type") in ("RateLimitError", "TooManyRequests")]
-    server_errors = [event for event in failures if event.get("error_type") in ("ServerError", "InternalServerError")]
+    rate_limits = [event for event in events if event.get("rate_limit_retries", 0) or
+                   event.get("error_type") in ("RateLimitError", "TooManyRequests")]
+    server_errors = [event for event in events if event.get("server_error_retries", 0) or
+                     event.get("error_type") in ("ServerError", "InternalServerError")]
     rate_limit_rate = len(rate_limits) / len(events) if events else None
     server_error_rate = len(server_errors) / len(events) if events else None
     if error_rate is not None and error_rate > limits["error_rate"]:
@@ -88,6 +90,8 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
     return {"owner": owner, "queries": len(events), "errors": len(failures),
             "error_rate": error_rate, "rate_limit_rate": rate_limit_rate,
             "server_error_rate": server_error_rate,
+            "rate_limit_retries": sum(e.get("rate_limit_retries") or 0 for e in events),
+            "server_error_retries": sum(e.get("server_error_retries") or 0 for e in events),
             "p50_ms": percentile(latencies, 0.5),
             "p95_ms": p95, "input_tokens": sum(e.get("input_tokens") or 0 for e in events),
             "output_tokens": sum(e.get("output_tokens") or 0 for e in events),

@@ -20,6 +20,7 @@ against both request and token budgets over a rolling window.
 import json
 import argparse
 import hashlib
+import os
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -34,7 +35,8 @@ from voyageai.error import RateLimitError
 load_dotenv()
 
 DATA_PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
-CHROMA_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
+CHROMA_DIR = Path(os.environ.get("RIFTPAL_CHROMA_DIR",
+                                 str(Path(__file__).resolve().parent.parent / "chroma_db")))
 INDEX_STATE_PATH = CHROMA_DIR / "index_state.json"
 COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
@@ -133,9 +135,13 @@ def build_index(documents: list[Document]) -> Chroma:
         persist_directory=str(CHROMA_DIR),
     )
 
-    already = set(store.get()["ids"])
-    batches = make_batches([d for d in documents if d.metadata["id"] not in already])
-    print(f"{len(already)} chunks already indexed, {sum(len(b) for b in batches)} remaining "
+    existing = store.get(include=["documents"])
+    indexed = dict(zip(existing["ids"], existing["documents"]))
+    expected_ids = {d.metadata["id"] for d in documents}
+    changed = [d for d in documents if indexed.get(d.metadata["id"]) != d.page_content]
+    obsolete = sorted(set(indexed) - expected_ids)
+    batches = make_batches(changed)
+    print(f"{len(indexed)} chunks already indexed, {sum(len(b) for b in batches)} new/changed "
           f"in {len(batches)} batches")
 
     recent: deque[tuple[float, int]] = deque()
@@ -148,7 +154,11 @@ def build_index(documents: list[Document]) -> Chroma:
 
         wait_for_budget(recent, tokens)
         vectors = embed_with_backoff(embeddings, texts)
-        store._collection.add(ids=ids, embeddings=vectors, documents=texts, metadatas=metadatas)
+        store._collection.upsert(ids=ids, embeddings=vectors, documents=texts, metadatas=metadatas)
+
+    if obsolete:
+        store.delete(ids=obsolete)
+        print(f"Deleted {len(obsolete)} obsolete chunks")
 
 
     expected = {doc.metadata["id"]: doc.page_content for doc in documents}

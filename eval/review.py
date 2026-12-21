@@ -27,7 +27,8 @@ def main() -> None:
     references = {case["id"]: case for case in load_dataset(dataset_path)["cases"]}
     review = {
         "run_file": str(args.run), "run_sha256": sha256(args.run),
-        "reviewer": "", "review_method": "", "reviewed_at": "", "cases": [
+        "reviewer": "", "review_method": "", "review_authorization": "",
+        "reviewed_at": "", "cases": [
             {"id": row["id"], "question": row["question"], "answer": row["answer"],
              "reference_answer": references[row["id"]]["reference_answer"],
              "expected_evidence": references[row["id"]]["expected_evidence"],

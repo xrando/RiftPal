@@ -41,7 +41,7 @@ def import_case(dataset: dict, feedback: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("feedback", type=Path, help="Explicitly reviewed JSON failure record")
-    parser.add_argument("--dataset", type=Path, default=ROOT / "eval/datasets/baseline_v3.yaml")
+    parser.add_argument("--dataset", type=Path, default=ROOT / "eval/datasets/baseline_v4.yaml")
     parser.add_argument("--output", type=Path, required=True,
                         help="New dataset path; the input dataset is never overwritten")
     args = parser.parse_args()

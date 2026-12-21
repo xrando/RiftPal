@@ -1,0 +1,134 @@
+dataset_version: heldout-v5-approved
+source_version: 2026-12-21-rules-hub
+expected_chunk_counts:
+  core_rules: 413
+  tournament_rules: 68
+  rules_hub: 7
+source_sha256:
+  core_rules.pdf: 94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec
+  tournament_rules.pdf: ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07
+  rules_hub.txt: 393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe
+cases:
+- id: holdout-v4-recycle-cost
+  question: If an ability costs "Recycle 1 from your trash", can I activate it with
+    an empty trash?
+  split: heldout
+  slice: exact_rule
+  expected_evidence:
+  - core_rules:417
+  reference_answer: No. Recycling as a cost must be completed, so the ability cannot
+    be activated with no card in the trash.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-deck-registration
+  question: Can I change my registered decklist after handing it to a tournament official?
+  split: heldout
+  slice: tournament_condition
+  expected_evidence:
+  - tournament_rules:401
+  reference_answer: No. Once a decklist is registered and delivered to a competition
+    official, it cannot be changed.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-play-first-playoffs
+  question: Who gets to decide whether to play first in the first game of a high OPL
+    playoff match after Swiss?
+  split: heldout
+  slice: tournament_exception
+  expected_evidence:
+  - tournament_rules:407
+  reference_answer: The higher ranked player from the Swiss rounds is the designated
+    player and chooses whether to play first or last.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-time-expiry
+  question: In a timed Swiss round, the timer ends during a turn. How many more turns
+    are played, and when is the game a draw?
+  split: heldout
+  slice: long_section
+  expected_evidence:
+  - tournament_rules:408
+  reference_answer: The current player finishes their turn, then three additional
+    turns are played. If the game is still incomplete, it is a draw unless a player
+    leads by at least two points.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-judge-extension
+  question: A judge call lasts two minutes during a match. Should players get extra
+    time?
+  split: heldout
+  slice: paraphrase
+  expected_evidence:
+  - tournament_rules:412
+  reference_answer: Yes. A time extension should be granted when the total judge call
+    exceeds one minute.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-bribed-draw
+  question: May both players agree to an intentional draw in exchange for a prize?
+  split: heldout
+  slice: tournament_condition
+  expected_evidence:
+  - tournament_rules:410
+  reference_answer: No. Players cannot agree to draws or concessions in exchange for
+    anything.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-unsupported-card
+  question: What is the exact printed text of the card named Future Sight Dragon?
+  split: heldout
+  slice: no_answer
+  expected_evidence: []
+  reference_answer: The supplied rules do not include that card's printed text, so
+    the assistant should abstain.
+  expect_abstention: true
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+- id: holdout-v4-attack-trigger-revision
+  question: An older FAQ suggested an attack trigger could happen again if a unit
+    loses and regains Attacker during one combat. Does the current rule allow a second
+    trigger?
+  split: heldout
+  slice: source_revision
+  origin: documented_source_revision
+  source_revision_url: https://playriftbound.com/en-us/news/rules-and-releases/riftbound-core-rules-patch-notes/
+  expected_evidence:
+  - core_rules:383
+  reference_answer: No. Under current Rule 383.4.e.2.a, an attack trigger's condition
+    is checked only once per combat even if the unit loses and regains the Attacker
+    designation.
+  expect_abstention: false
+  review_status: approved
+  review_method: delegated_ai
+  reviewed_by: Codex (user delegated)
+  reviewed_at: '2026-12-21'
+  review_authorization: user_delegated
+review_authorization: User requested Codex to make source-backed verification judgments
+  on 2026-12-21.

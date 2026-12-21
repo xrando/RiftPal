@@ -17,7 +17,8 @@ from index import build_index, wait_for_budget
 from import_feedback import import_case
 from relevance import make_sheet, score_sheet
 from review_packet import render_packet
-from rag_chain import (invalid_citation_refs, missing_combat_trigger_condition,
+from rag_chain import (invalid_citation_refs, missing_answer_citation,
+                       missing_combat_trigger_condition,
                        missing_sideboard_conditions, pin_explicit_rules,
                        remove_refusal_citations, source_filter)
 
@@ -94,6 +95,30 @@ class EvaluationTests(unittest.TestCase):
         store.get.assert_called_once_with(where={"rule_number": "117."},
                                           include=["documents", "metadatas"])
 
+    def test_definition_question_pins_exact_section(self):
+        from langchain_core.documents import Document
+
+        store = Mock()
+        store.get.return_value = {
+            "ids": ["core_rules-43", "other"],
+            "documents": ["134. Domain 134.1. Six identities.", "Other text"],
+            "metadatas": [{"id": "core_rules-43", "source": "core_rules",
+                           "section_title": "Domain 134.1", "rule_number": "134."},
+                          {"id": "other", "source": "core_rules",
+                           "section_title": "Domain Identity 101.1", "rule_number": "101."}],
+        }
+        result = pin_explicit_rules(store, "What is a Domain?", [
+            Document(page_content="Other text", metadata={"id": "other"})])
+        self.assertEqual(result[0].metadata["id"], "core_rules-43")
+
+    def test_substantive_answer_requires_parenthesized_citation(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="601. Banned list", metadata={"rule_number": "601."})]
+        self.assertTrue(missing_answer_citation("See the list under Rule 601.", docs))
+        self.assertFalse(missing_answer_citation("See the list (Rule 601).", docs))
+        self.assertFalse(missing_answer_citation("The rules do not contain that card.", docs))
+
     def test_explicit_rulebook_question_filters_source(self):
         self.assertEqual(source_filter("According to the Core Rules, what is the Golden Rule?"),
                          {"source": "core_rules"})
@@ -128,7 +153,7 @@ class EvaluationTests(unittest.TestCase):
 
         docs = [Document(page_content="current", metadata={"id": "a", "source": "core_rules"})]
         store = Mock()
-        store.get.side_effect = [{"ids": ["a"]},
+        store.get.side_effect = [{"ids": ["a"], "documents": ["stale"]},
                                  {"ids": ["a"], "documents": ["stale"]}]
         with tempfile.TemporaryDirectory() as directory, \
              patch("index.Chroma", return_value=store), \
@@ -137,12 +162,29 @@ class EvaluationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Index validation failed"):
                 build_index(docs)
             self.assertFalse((Path(directory) / "index_state.json").exists())
-            store.get.side_effect = [{"ids": ["a"]},
+            store.get.side_effect = [{"ids": ["a"], "documents": ["current"]},
                                      {"ids": ["a"], "documents": ["current"]}]
             build_index(docs)
             state = json.loads((Path(directory) / "index_state.json").read_text())
             self.assertEqual(state["chunk_count"], 1)
             self.assertEqual(state["embedding_model"], "voyage-3.5")
+
+    def test_index_replaces_stale_and_deletes_removed_chunks(self):
+        from langchain_core.documents import Document
+
+        docs = [Document(page_content="new", metadata={"id": "a", "source": "core_rules"})]
+        store = Mock()
+        store.get.side_effect = [{"ids": ["a", "old"], "documents": ["stale", "removed"]},
+                                 {"ids": ["a"], "documents": ["new"]}]
+        embeddings = Mock()
+        embeddings.embed_documents.return_value = [[0.1, 0.2]]
+        with tempfile.TemporaryDirectory() as directory, \
+             patch("index.Chroma", return_value=store), \
+             patch("index.VoyageAIEmbeddings", return_value=embeddings), \
+             patch("index.INDEX_STATE_PATH", Path(directory) / "index_state.json"):
+            build_index(docs)
+        store._collection.upsert.assert_called_once()
+        store.delete.assert_called_once_with(ids=["old"])
 
     def test_retrieval_metrics_use_source_qualified_rules(self):
         case = {"expected_evidence": ["tournament_rules:402"]}
@@ -234,6 +276,11 @@ class EvaluationTests(unittest.TestCase):
         sheet["review_method"] = "ai"
         with self.assertRaises(ValueError):
             score_sheet(run, sheet, "hash")
+        sheet["review_method"] = "delegated_ai"
+        with self.assertRaises(ValueError):
+            score_sheet(run, sheet, "hash")
+        sheet["review_authorization"] = "user_delegated"
+        self.assertEqual(score_sheet(run, sheet, "hash")["irrelevant_at_5"], 0.5)
 
     def test_review_packet_uses_one_based_pdf_pages(self):
         run = {"metadata": {"created_at": "now", "dataset_version": "v1",
@@ -308,6 +355,17 @@ class EvaluationTests(unittest.TestCase):
         self.assertIn("high_429_rate", report["alerts"])
         self.assertIn("high_5xx_rate", report["alerts"])
 
+    def test_monitor_counts_retried_provider_errors(self):
+        config = {"owner": "maintainer", "limits": {"source_age_days": 30,
+                  "error_rate": 1, "rate_limit_rate": 0.1, "server_error_rate": 0.1,
+                  "p95_ms": 15000, "quality_ok_rate": 0.9}}
+        report = inspect(config, [{"status": "ok", "total_ms": 100,
+                                   "rate_limit_retries": 1, "server_error_retries": 1}],
+                         [{"quality_ok": True}], 1, True)
+        self.assertEqual(report["rate_limit_retries"], 1)
+        self.assertIn("high_429_rate", report["alerts"])
+        self.assertIn("high_5xx_rate", report["alerts"])
+
     def test_reviewed_feedback_creates_draft_case(self):
         dataset = {"dataset_version": "v1", "cases": []}
         feedback = {"id": "production-1", "question": "A rules question",
@@ -351,8 +409,13 @@ class EvaluationTests(unittest.TestCase):
         thresholds["status"] = "approved"
         self.assertEqual(evaluate_gate(run, review, thresholds, "abc", dataset), [])
         review["review_method"] = "ai"
-        self.assertIn("candidate needs a dated human review",
+        self.assertIn("candidate needs a dated authorized review",
                       evaluate_gate(run, review, thresholds, "abc", dataset))
+        review["review_method"] = "delegated_ai"
+        self.assertIn("candidate needs a dated authorized review",
+                      evaluate_gate(run, review, thresholds, "abc", dataset))
+        review["review_authorization"] = "user_delegated"
+        self.assertEqual(evaluate_gate(run, review, thresholds, "abc", dataset), [])
         review["review_method"] = "human"
         review["cases"].append(review["cases"][0].copy())
         self.assertIn("candidate review case IDs are incomplete, duplicated, or mismatched",

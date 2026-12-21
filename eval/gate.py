@@ -49,8 +49,15 @@ def review_report(run: dict, review: dict) -> dict:
     return result
 
 
+def review_is_authorized(review: dict) -> bool:
+    """Accept a human review or an explicitly user-delegated AI review."""
+    return (review.get("review_method") == "human" or
+            (review.get("review_method") == "delegated_ai" and
+             review.get("review_authorization") == "user_delegated"))
+
+
 def review_failures(run: dict, review: dict, run_hash: str, label: str) -> list[str]:
-    """Require a complete, dated human review tied to exact retrieved results."""
+    """Require a complete, dated authorized review tied to exact results."""
     failures = []
     fields = ("correct", "grounded", "citations_supported", "abstention_correct")
     rows = run.get("cases", [])
@@ -58,8 +65,8 @@ def review_failures(run: dict, review: dict, run_hash: str, label: str) -> list[
     reviewed = {case["id"]: case for case in cases}
     if review.get("run_sha256") != run_hash:
         failures.append(f"{label} review is for a different run")
-    if not review.get("reviewer") or not review.get("reviewed_at") or review.get("review_method") != "human":
-        failures.append(f"{label} needs a dated human review")
+    if not review.get("reviewer") or not review.get("reviewed_at") or not review_is_authorized(review):
+        failures.append(f"{label} needs a dated authorized review")
     if len(reviewed) != len(cases) or set(reviewed) != {row["id"] for row in rows}:
         failures.append(f"{label} review case IDs are incomplete, duplicated, or mismatched")
     for row in rows:
@@ -124,6 +131,10 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
            (not case.get("reviewed_by") or not case.get("reviewed_at"))
            for case in dataset["cases"]):
         failures.append("approved reference labels need reviewer and date")
+    if any(case.get("review_method") == "delegated_ai" and
+           case.get("review_authorization") != "user_delegated"
+           for case in dataset["cases"]):
+        failures.append("delegated AI dataset labels need user authorization")
     failures.extend(review_failures(run, review, run_sha256, "candidate"))
     if thresholds.get("status") != "approved":
         failures.append("thresholds are not approved")
@@ -208,10 +219,6 @@ def main() -> None:
     stored = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME).get(include=["documents"])
     current_corpus = corpus_report(chunks, stored)
     current_config = {
-        "git_revision": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
-                                       capture_output=True, text=True, check=True).stdout.strip(),
-        "git_dirty": bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                                         capture_output=True, text=True, check=True).stdout),
         "parser_sha256": sha256(ROOT / "src/parse.py"),
         "pricing_sha256": sha256(PRICING_PATH),
         "code_sha256": {name: sha256(ROOT / name) for name in

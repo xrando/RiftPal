@@ -8,6 +8,7 @@ rules don't cover something rather than guessing.
 
 import time
 import re
+import os
 from uuid import uuid4
 from pathlib import Path
 
@@ -24,7 +25,8 @@ from telemetry import record_query
 
 load_dotenv()
 
-CHROMA_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
+CHROMA_DIR = Path(os.environ.get("RIFTPAL_CHROMA_DIR",
+                                 str(Path(__file__).resolve().parent.parent / "chroma_db")))
 COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
 LLM_MODEL = "gemini-flash-lite-latest"
@@ -104,7 +106,7 @@ def source_filter(question: str) -> dict | None:
 
 
 def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> list[Document]:
-    """Put rules named in a question before semantic search results."""
+    """Put named rules and exact definition sections before semantic results."""
     pinned = []
     seen = set()
     for match in re.finditer(r"\b(?:(core|tournament)\s+)?rule\s+(\d{3})(?:\.\d+)*\b",
@@ -122,6 +124,18 @@ def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> li
         for identifier, content, metadata in zip(found["ids"], found["documents"],
                                                  found["metadatas"]):
             if identifier not in seen:
+                pinned.append(Document(page_content=content, metadata=metadata))
+                seen.add(identifier)
+    definition = re.fullmatch(r"What (?:is|are) (?:a|an|the) ([\w -]+)\?", question.strip(), re.I)
+    if definition:
+        term = definition.group(1).strip().lower()
+        found = store.get(include=["documents", "metadatas"])
+        for identifier, content, metadata in zip(found["ids"], found["documents"],
+                                                 found["metadatas"]):
+            title = re.sub(r"\s+\d{3}(?:\.\d+)*$", "", metadata.get("section_title", ""))
+            if (title.lower() == term and identifier not in seen and
+                    (not source_filter(question) or
+                     metadata.get("source") == source_filter(question)["source"])):
                 pinned.append(Document(page_content=content, metadata=metadata))
                 seen.add(identifier)
     return (pinned + [doc for doc in docs if doc.metadata.get("id") not in seen])[:TOP_K]
@@ -144,6 +158,14 @@ def remove_refusal_citations(answer: str) -> str:
     if not any(marker in answer.lower() for marker in MISSING_INFO_MARKERS):
         return answer
     return re.sub(r"\s*\([^)]*\bRules?\b[^)]*\)", "", answer, flags=re.I).strip()
+
+
+def missing_answer_citation(answer: str, docs: list[Document]) -> bool:
+    """Require a parenthesized citation on a substantive answer from numbered rules."""
+    if any(marker in answer.lower() for marker in MISSING_INFO_MARKERS):
+        return False
+    return (any(doc.metadata.get("rule_number") for doc in docs) and
+            not any(CITATION_REF_RE.search(group) for group in CITATION_GROUP_RE.findall(answer)))
 
 
 def missing_sideboard_conditions(question: str, answer: str,
@@ -192,19 +214,20 @@ def build_chain():
          "claims, and cite only rule numbers printed in the excerpts."),
     ])
 
-    def retrieve_with_backoff(question: str) -> list[Document]:
+    def retrieve_with_backoff(question: str, event: dict) -> list[Document]:
         kwargs = {"k": TOP_K}
         if source_filter(question):
             kwargs["filter"] = source_filter(question)
         try:
             docs = store.similarity_search(question, **kwargs)
         except RateLimitError:
+            event["rate_limit_retries"] = event.get("rate_limit_retries", 0) + 1
             print("    rate-limited, backing off 65s and retrying once...")
             time.sleep(65)
             docs = store.similarity_search(question, **kwargs)
         return pin_explicit_rules(store, question, docs)
 
-    def generate_with_backoff(chain, inputs: dict):
+    def generate_with_backoff(chain, inputs: dict, event: dict):
         delays = [10, 30, 60]
         for attempt, delay in enumerate([0] + delays):
             if delay:
@@ -213,6 +236,7 @@ def build_chain():
             try:
                 return chain.invoke(inputs)
             except ServerError:
+                event["server_error_retries"] = event.get("server_error_retries", 0) + 1
                 if attempt == len(delays):
                     raise
 
@@ -220,13 +244,13 @@ def build_chain():
         event = {"request_id": uuid4().hex, "status": "error"}
         started = time.monotonic()
         try:
-            docs = retrieve_with_backoff(question)
+            docs = retrieve_with_backoff(question, event)
             event["retrieval_ms"] = round((time.monotonic() - started) * 1000)
             event["source_count"] = len(docs)
             chain = prompt | llm
             generation_started = time.monotonic()
             message = generate_with_backoff(
-                chain, {"context": format_context(docs), "question": question}
+                chain, {"context": format_context(docs), "question": question}, event
             )
             event["generation_ms"] = round((time.monotonic() - generation_started) * 1000)
             usage = message.usage_metadata or {}
@@ -236,11 +260,14 @@ def build_chain():
             invalid = invalid_citation_refs(answer, docs)
             missing_conditions = missing_sideboard_conditions(question, answer, docs)
             missing_triggers = missing_combat_trigger_condition(question, answer, docs)
-            if invalid or missing_conditions or missing_triggers:
+            missing_citation = missing_answer_citation(answer, docs)
+            if invalid or missing_conditions or missing_triggers or missing_citation:
                 event["answer_repair_attempted"] = True
                 issues = []
                 if invalid:
                     issues.append("invalid or unsupported citations: " + ", ".join(invalid))
+                if missing_citation:
+                    issues.append("the substantive answer omitted a parenthesized citation")
                 if missing_conditions:
                     issues.append("sideboarding answer omitted the competition-permission "
                                   "condition or the drawn-game and skipped-first-game "
@@ -252,7 +279,7 @@ def build_chain():
                 repaired = generate_with_backoff(repair_prompt | llm, {
                     "context": format_context(docs), "question": question,
                     "previous_answer": answer, "issues": "; ".join(issues),
-                })
+                }, event)
                 repair_usage = repaired.usage_metadata or {}
                 repair_meta = repaired.response_metadata or {}
                 resolved_models.add(repair_meta.get("model_name") or repair_meta.get("model"))
@@ -260,6 +287,7 @@ def build_chain():
                          for key in ("input_tokens", "output_tokens")}
                 answer = remove_refusal_citations(StrOutputParser().invoke(repaired))
                 if (invalid_citation_refs(answer, docs) or
+                        missing_answer_citation(answer, docs) or
                         missing_sideboard_conditions(question, answer, docs) or
                         missing_combat_trigger_condition(question, answer, docs)):
                     answer = "I cannot verify an answer from the retrieved rules."

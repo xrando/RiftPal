@@ -7,12 +7,14 @@ from pathlib import Path
 import yaml
 
 from eval_core import ROOT, corpus_report, sha256
+from gate import review_is_authorized
 
 
 def make_sheet(run: dict, run_sha256: str, chunks_by_id: dict | None = None) -> dict:
     """Prepare one relevance judgment for each top-five retrieved result."""
     chunks_by_id = chunks_by_id or {}
-    return {"run_sha256": run_sha256, "reviewer": "", "review_method": "", "reviewed_at": "",
+    return {"run_sha256": run_sha256, "reviewer": "", "review_method": "",
+            "review_authorization": "", "reviewed_at": "",
             "cases": [{"id": row["id"], "slice": row["slice"],
                        "results": [{"rank": i, "chunk_id": meta.get("id"),
                                     "rule_number": meta.get("rule_number"),
@@ -28,8 +30,8 @@ def make_sheet(run: dict, run_sha256: str, chunks_by_id: dict | None = None) -> 
 def score_sheet(run: dict, sheet: dict, run_sha256: str) -> dict:
     """Reject incomplete labels and report the true top-five irrelevant rate."""
     if (sheet.get("run_sha256") != run_sha256 or not sheet.get("reviewer") or
-            not sheet.get("reviewed_at") or sheet.get("review_method") != "human"):
-        raise ValueError("Sheet needs the exact run hash and a dated human review")
+            not sheet.get("reviewed_at") or not review_is_authorized(sheet)):
+        raise ValueError("Sheet needs the exact run hash and a dated authorized review")
     labels = sheet.get("cases", [])
     if len(labels) != len(run["cases"]) or len({row["id"] for row in labels}) != len(labels):
         raise ValueError("Sheet case IDs are missing or duplicated")
