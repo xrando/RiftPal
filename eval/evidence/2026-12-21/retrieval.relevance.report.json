@@ -1,0 +1,21 @@
+{
+  "reviewer": "Codex (user delegated)",
+  "reviewed_at": "2026-12-21",
+  "run_sha256": "5508bf469a27f2db9a133c71c97fe9ad2333e9a772f2852731b16f6784339595",
+  "irrelevant_at_5": 0.58,
+  "rated_results": 100,
+  "by_slice": {
+    "core": {
+      "irrelevant_at_5": 0.5166666666666667,
+      "rated_results": 60
+    },
+    "tournament": {
+      "irrelevant_at_5": 0.5666666666666667,
+      "rated_results": 30
+    },
+    "abstention": {
+      "irrelevant_at_5": 1.0,
+      "rated_results": 10
+    }
+  }
+}

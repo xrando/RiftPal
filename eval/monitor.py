@@ -6,6 +6,7 @@ This is a local preview of monitoring; production needs a deployed sink and aler
 
 import json
 import math
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -87,7 +88,8 @@ def inspect(config: dict, events: list[dict], feedback: list[dict], source_age_d
         alerts.append("no_reviewed_feedback")
     elif quality < limits["quality_ok_rate"]:
         alerts.append("quality_regression")
-    return {"owner": owner, "queries": len(events), "errors": len(failures),
+    return {"owner": owner, "escalation_owner": config.get("escalation_owner"),
+            "queries": len(events), "errors": len(failures),
             "error_rate": error_rate, "rate_limit_rate": rate_limit_rate,
             "server_error_rate": server_error_rate,
             "rate_limit_retries": sum(e.get("rate_limit_retries") or 0 for e in events),
@@ -125,10 +127,12 @@ def main() -> None:
     def recent(rows: list[dict]) -> list[dict]:
         return [row for row in rows if row.get("timestamp") and
                 datetime.fromisoformat(row["timestamp"]).timestamp() >= cutoff]
-    report = inspect(config, recent(read_jsonl(DEFAULT_PATH)),
+    metrics_path = Path(os.environ.get("RIFTPAL_METRICS_PATH", str(DEFAULT_PATH)))
+    report = inspect(config, recent(read_jsonl(metrics_path)),
                      recent(read_jsonl(ROOT / "logs/feedback.jsonl")), source_age, complete,
                      index_age, state_valid)
     report["window_hours"] = config["window_hours"]
+    report["metrics_path"] = str(metrics_path)
     print(json.dumps(report, indent=2))
     if report["alerts"]:
         raise SystemExit(1)

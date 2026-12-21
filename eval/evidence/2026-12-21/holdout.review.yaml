@@ -1,0 +1,349 @@
+run_file: eval/runs/20261221T132454375680Z-2186fdcc.json
+run_sha256: f0838d5f968b114a87d4cd1b23df4cd3005869cd2e6d9f1989403f6852aa486d
+reviewer: Codex (user delegated)
+review_method: delegated_ai
+review_authorization: user_delegated
+reviewed_at: '2026-12-21'
+cases:
+- id: holdout-v4-recycle-cost
+  question: If an ability costs "Recycle 1 from your trash", can I activate it with
+    an empty trash?
+  answer: No, you cannot activate it with an empty trash. When Recycling is listed
+    as a Cost, the action must be able to be completed for the cost to be paid (Rule
+    417.3). If you have no cards in your trash, you can't activate the ability, because
+    you can't pay its cost (Rule 417.3).
+  reference_answer: No. Recycling as a cost must be completed, so the ability cannot
+    be activated with no card in the trash.
+  expected_evidence:
+  - core_rules:417
+  expect_abstention: false
+  retrieved_evidence:
+  - core_rules:417
+  - core_rules:385
+  - core_rules:366
+  - core_rules:403
+  - core_rules:423
+  automated_flags:
+    cited_rules:
+    - '417'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: core_rules:417
+    relevant: true
+  - evidence_id: core_rules:385
+    relevant: false
+  - evidence_id: core_rules:366
+    relevant: false
+  - evidence_id: core_rules:403
+    relevant: false
+  - evidence_id: core_rules:423
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 2
+  supported_claim_count: 2
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-deck-registration
+  question: Can I change my registered decklist after handing it to a tournament official?
+  answer: No, once a decklist has been registered and delivered to a competition official,
+    it can’t be changed (Rule 401.3).
+  reference_answer: No. Once a decklist is registered and delivered to a competition
+    official, it cannot be changed.
+  expected_evidence:
+  - tournament_rules:401
+  expect_abstention: false
+  retrieved_evidence:
+  - tournament_rules:401
+  - tournament_rules:403
+  - tournament_rules:703
+  - tournament_rules:105
+  - tournament_rules:414
+  automated_flags:
+    cited_rules:
+    - '401'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: tournament_rules:401
+    relevant: true
+  - evidence_id: tournament_rules:403
+    relevant: false
+  - evidence_id: tournament_rules:703
+    relevant: false
+  - evidence_id: tournament_rules:105
+    relevant: false
+  - evidence_id: tournament_rules:414
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 1
+  supported_claim_count: 1
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-play-first-playoffs
+  question: Who gets to decide whether to play first in the first game of a high OPL
+    playoff match after Swiss?
+  answer: At high OPL, during playoff matches that occur following the end of Swiss
+    rounds, the higher ranked player from the Swiss rounds is automatically the designated
+    player for the first game of each match, and they decide whether they wish to
+    play first or last (Rule 407.1, Rule 407.2.a).
+  reference_answer: The higher ranked player from the Swiss rounds is the designated
+    player and chooses whether to play first or last.
+  expected_evidence:
+  - tournament_rules:407
+  expect_abstention: false
+  retrieved_evidence:
+  - tournament_rules:407
+  - tournament_rules:406
+  - core_rules:118
+  - tournament_rules:408
+  - core_rules:115
+  automated_flags:
+    cited_rules:
+    - '407'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: tournament_rules:407
+    relevant: true
+  - evidence_id: tournament_rules:406
+    relevant: false
+  - evidence_id: core_rules:118
+    relevant: false
+  - evidence_id: tournament_rules:408
+    relevant: false
+  - evidence_id: core_rules:115
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 2
+  supported_claim_count: 2
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-time-expiry
+  question: In a timed Swiss round, the timer ends during a turn. How many more turns
+    are played, and when is the game a draw?
+  answer: "When the time limit for a competition round is reached before a winner\
+    \ is determined, the player whose turn it is finishes their turn, and then three\
+    \ additional turns are played (Rule 408.2, Rule 408.2.a). \n\nThe game is a draw\
+    \ if the game is incomplete at the end of the additional turns and no player has\
+    \ a point lead of two or more (Rule 408.2.b)."
+  reference_answer: The current player finishes their turn, then three additional
+    turns are played. If the game is still incomplete, it is a draw unless a player
+    leads by at least two points.
+  expected_evidence:
+  - tournament_rules:408
+  expect_abstention: false
+  retrieved_evidence:
+  - tournament_rules:408
+  - tournament_rules:206
+  - core_rules:302
+  - tournament_rules:604
+  - core_rules:196
+  automated_flags:
+    cited_rules:
+    - '408'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: tournament_rules:408
+    relevant: true
+  - evidence_id: tournament_rules:206
+    relevant: false
+  - evidence_id: core_rules:302
+    relevant: false
+  - evidence_id: tournament_rules:604
+    relevant: false
+  - evidence_id: core_rules:196
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 2
+  supported_claim_count: 2
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-judge-extension
+  question: A judge call lasts two minutes during a match. Should players get extra
+    time?
+  answer: Yes, time extensions should be granted if the total time of a judge call
+    is more than 1 minute (Rule 412.2).
+  reference_answer: Yes. A time extension should be granted when the total judge call
+    exceeds one minute.
+  expected_evidence:
+  - tournament_rules:412
+  expect_abstention: false
+  retrieved_evidence:
+  - tournament_rules:412
+  - tournament_rules:418
+  - tournament_rules:604
+  - tournament_rules:413
+  - tournament_rules:408
+  automated_flags:
+    cited_rules:
+    - '412'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: tournament_rules:412
+    relevant: true
+  - evidence_id: tournament_rules:418
+    relevant: false
+  - evidence_id: tournament_rules:604
+    relevant: false
+  - evidence_id: tournament_rules:413
+    relevant: false
+  - evidence_id: tournament_rules:408
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 1
+  supported_claim_count: 1
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-bribed-draw
+  question: May both players agree to an intentional draw in exchange for a prize?
+  answer: No. Players can’t agree to concessions or draws in exchange for anything
+    (Rule 410.3).
+  reference_answer: No. Players cannot agree to draws or concessions in exchange for
+    anything.
+  expected_evidence:
+  - tournament_rules:410
+  expect_abstention: false
+  retrieved_evidence:
+  - tournament_rules:410
+  - tournament_rules:704
+  - core_rules:116
+  - tournament_rules:408
+  - tournament_rules:424
+  automated_flags:
+    cited_rules:
+    - '410'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: tournament_rules:410
+    relevant: true
+  - evidence_id: tournament_rules:704
+    relevant: false
+  - evidence_id: core_rules:116
+    relevant: false
+  - evidence_id: tournament_rules:408
+    relevant: false
+  - evidence_id: tournament_rules:424
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 1
+  supported_claim_count: 1
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-unsupported-card
+  question: What is the exact printed text of the card named Future Sight Dragon?
+  answer: The provided context does not contain enough information to answer your
+    question.
+  reference_answer: The supplied rules do not include that card's printed text, so
+    the assistant should abstain.
+  expected_evidence: []
+  expect_abstention: true
+  retrieved_evidence:
+  - core_rules:817
+  - core_rules:724
+  - core_rules:138
+  - core_rules:154
+  - core_rules:001
+  automated_flags:
+    cited_rules: []
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: true
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: core_rules:817
+    relevant: false
+  - evidence_id: core_rules:724
+    relevant: false
+  - evidence_id: core_rules:138
+    relevant: false
+  - evidence_id: core_rules:154
+    relevant: false
+  - evidence_id: core_rules:001
+    relevant: false
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 0
+  supported_claim_count: 0
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.
+- id: holdout-v4-attack-trigger-revision
+  question: An older FAQ suggested an attack trigger could happen again if a unit
+    loses and regains Attacker during one combat. Does the current rule allow a second
+    trigger?
+  answer: No. Attack triggers will only have their condition checked once per combat,
+    despite a unit being able to gain and lose the Attacker designation multiple times
+    in the same combat (Rule 383.4.e.2.a).
+  reference_answer: No. Under current Rule 383.4.e.2.a, an attack trigger's condition
+    is checked only once per combat even if the unit loses and regains the Attacker
+    designation.
+  expected_evidence:
+  - core_rules:383
+  expect_abstention: false
+  retrieved_evidence:
+  - core_rules:725
+  - core_rules:807
+  - core_rules:831
+  - core_rules:466
+  - core_rules:383
+  automated_flags:
+    cited_rules:
+    - '383'
+    citation_ids_valid: true
+    invalid_citation_refs: []
+    refusal_detected: false
+    abstention_signal_ok: true
+  retrieved_relevance:
+  - evidence_id: core_rules:725
+    relevant: false
+  - evidence_id: core_rules:807
+    relevant: false
+  - evidence_id: core_rules:831
+    relevant: false
+  - evidence_id: core_rules:466
+    relevant: false
+  - evidence_id: core_rules:383
+    relevant: true
+  correct: true
+  grounded: true
+  citations_supported: true
+  abstention_correct: true
+  claim_count: 1
+  supported_claim_count: 1
+  notes: Checked current source subrules and the material reference answer; this holdout
+    was not used for tuning.

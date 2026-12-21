@@ -9,13 +9,14 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from chromadb.errors import NotFoundError
 
-from eval_core import aggregate, answer_signals, corpus_report, extraction_report, invalid_evidence_labels, retrieval_score, save_run
+from eval_core import aggregate, answer_signals, corpus_report, extraction_report, invalid_evidence_labels, retrieval_score, save_run, sha256, ROOT
 from gate import evaluate_gate, review_failures, review_report
 from monitor import index_is_complete, inspect
 from telemetry import record_query
 from index import build_index, wait_for_budget
 from import_feedback import import_case
 from relevance import make_sheet, score_sheet
+from promote import validate_promotion
 from review_packet import render_packet
 from rag_chain import (invalid_citation_refs, missing_answer_citation,
                        missing_combat_trigger_condition,
@@ -25,6 +26,26 @@ from rag_chain import (invalid_citation_refs, missing_answer_citation,
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_index_promotion_requires_matching_go_and_complete_candidate(self):
+        from eval_core import corpus_report
+        chunks = [{"id": "a", "text": "current", "source": "core_rules"}]
+        stored = {"ids": ["a"], "documents": ["current"]}
+        digest = corpus_report(chunks, stored)["index_sha256"]
+        run = {"metadata": {"corpus": {"index_sha256": digest}}}
+        decision = {"decision": "go", "failures": [], "candidate_run_sha256": "hash",
+                    "gate_sha256": sha256(ROOT / "eval/gate.py")}
+        validate_promotion(decision, run, "hash", chunks, stored)
+        with self.assertRaises(ValueError):
+            validate_promotion({**decision, "decision": "no-go"}, run, "hash", chunks, stored)
+        with self.assertRaises(ValueError):
+            validate_promotion(decision, run, "other", chunks, stored)
+        with self.assertRaises(ValueError):
+            validate_promotion({**decision, "gate_sha256": "other"}, run, "hash",
+                               chunks, stored)
+        with self.assertRaises(ValueError):
+            validate_promotion(decision, run, "hash", chunks,
+                               {"ids": ["a"], "documents": ["stale"]})
+
     def test_citation_check_rejects_rules_absent_from_excerpts(self):
         from langchain_core.documents import Document
 
@@ -436,6 +457,15 @@ class EvaluationTests(unittest.TestCase):
                       evaluate_gate(run, review, thresholds, "abc", dataset))
         review["review_authorization"] = "user_delegated"
         self.assertEqual(evaluate_gate(run, review, thresholds, "abc", dataset), [])
+        review["cases"][0]["retrieved_relevance"] = [
+            {"evidence_id": "core_rules:001", "relevant": False}]
+        run["cases"][0]["retrieval"]["retrieved"] = ["core_rules:001"]
+        thresholds["maximum"] = {"irrelevant_at_5": 0.0}
+        self.assertTrue(any("irrelevant@5" in item for item in
+                            evaluate_gate(run, review, thresholds, "abc", dataset)))
+        thresholds.pop("maximum")
+        review["cases"][0]["retrieved_relevance"] = []
+        run["cases"][0]["retrieval"]["retrieved"] = []
         review["review_method"] = "human"
         review["cases"].append(review["cases"][0].copy())
         self.assertIn("candidate review case IDs are incomplete, duplicated, or mismatched",

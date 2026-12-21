@@ -1,6 +1,6 @@
 # Local quality alert runbook
 
-The provisional owner for every alert is the project maintainer, as configured in `monitor_config.yaml`. Run `python eval/monitor.py` on a regular schedule in the deployed environment and route its nonzero exit and JSON report to the on-call channel. This repository does not yet configure a production schedule, delivery channel, or rotation.
+RiftPal is a local open source app. Each installation's operator owns its local alerts; the project maintainer owns reproduced project defects. Run `python eval/monitor.py` on a regular local schedule (for example, cron or Task Scheduler) and inspect its JSON report and exit code. Set `RIFTPAL_METRICS_PATH` to the same path used by the app when overriding the default `logs/queries.jsonl`. For hosted evaluation runs, set `RIFTPAL_METRICS_PATH=logs/eval_queries.jsonl` so evaluation traffic does not appear as local usage. A central on-call rotation or outbound alert channel is not part of this deployment model.
 
 | Alert | Response |
 | --- | --- |
@@ -14,4 +14,4 @@ The provisional owner for every alert is the project maintainer, as configured i
 | `no_reviewed_feedback` | Sample recent responses for human review; this alert does not itself indicate bad answers. |
 | `quality_regression` | Review flagged cases against the source PDFs, stop promotion, and create an offline regression case for each confirmed failure. |
 
-Telemetry contains timings, counts, error types, and provider usage. It excludes raw questions, answers, and secrets. Reviewed feedback must be supplied explicitly; use `eval/import_feedback.py` to create a new draft dataset version. A reviewer must approve the new label before it can enter the frozen baseline or a release gate.
+Telemetry contains timings, counts, error types, and provider usage. It excludes raw questions, answers, and secrets. Reviewed feedback must be supplied explicitly; use `eval/import_feedback.py` to create a new draft dataset version. The local operator or an explicitly delegated reviewer must verify the new label against current sources before it can enter a future frozen dataset or release gate. No live user failure is claimed by the evaluation artifacts.

@@ -1,0 +1,1701 @@
+{
+  "metadata": {
+    "created_at": "2026-12-21T13:01:50.546137+00:00",
+    "mode": "full",
+    "dataset_file": "eval/datasets/baseline_v4.yaml",
+    "dataset_version": "v4-approved",
+    "source_version": "2026-12-21-rules-hub",
+    "dataset_sha256": "7a615fe5aa4f60a2c0ac0cb0e5db299cd8090b3b16b0d8e60bdc53733a6fadb5",
+    "git_revision": "cf7558acce550c4bd562138cac04b7be613128d3",
+    "git_dirty": false,
+    "code_sha256": {
+      "eval/run_eval.py": "21c9dfba8e472323551cff0233cea19f676c241935cdeac682ea9ff85dc64168",
+      "eval/eval_core.py": "db53a2516ae55374970e937fd893f07f89e5aa35d8a6528715f5c46410d4c1cb",
+      "src/rag_chain.py": "6951bcdcc4476174fdd549cf3cab6b5b9a268474bb060fb744afb9624e36ed3f",
+      "src/index.py": "b022038f4fb77555374ec85f9411064d555f3cd2350300970f6234adb2219b75",
+      "src/parse.py": "6cd84fe2241aaeca54ce811fc9f12e2bd28525d220d223b3f24a0d0f70569faa",
+      "src/telemetry.py": "57a79b0ca3801bf3aa2c54afb9d3bc0043ce0820ca931971d4eb25744b72d287"
+    },
+    "parser_sha256": "6cd84fe2241aaeca54ce811fc9f12e2bd28525d220d223b3f24a0d0f70569faa",
+    "pricing_sha256": "4196bac61a813e7a642221f7a2a785de06befd88a7f5fbd2a3d0f9a93e55dcac",
+    "source": {
+      "expected_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "actual_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "manifest_sha256": "82fc9020ce6e0c701e79ac7783a5904f1d6ce5e60eba9b3be3a6497a2a119b4d",
+      "missing_manifest_sources": [],
+      "matches": true
+    },
+    "extraction": {
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "expected_by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "empty_ids": [],
+      "duplicate_rule_ids": 0,
+      "complete": true
+    },
+    "corpus": {
+      "expected_count": 488,
+      "indexed_count": 488,
+      "index_sha256": "bd70574926bd955e6a500370af67c33d97b99905bb8c5209d773a45c2bb528f1",
+      "duplicate_chunk_ids": 0,
+      "duplicate_index_ids": 0,
+      "missing_ids": [],
+      "extra_ids": [],
+      "stale_text_ids": [],
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "complete": true
+    },
+    "selected_case_ids": [
+      "mulligan",
+      "combat-sequence",
+      "win-condition",
+      "unit-death",
+      "simultaneous-triggers",
+      "golden-rule",
+      "draw-step",
+      "rune-pool",
+      "domains",
+      "showdown-start",
+      "priority-focus",
+      "deck-size",
+      "sideboard",
+      "banned-cards",
+      "deck-checks",
+      "tiebreakers",
+      "judge-philosophy",
+      "exhausted-standard-move",
+      "refusal-mtg-phasing",
+      "refusal-mtg-planeswalker"
+    ],
+    "is_full_suite": true,
+    "embedding_model": "voyage-3.5",
+    "llm_model": "gemini-flash-lite-latest",
+    "top_k": 5,
+    "prompt_sha256": "ff6887fd0f2cdb3d657c3185dc575465d2a16223f04a1f762bf6cc4a4bae0577",
+    "completed": true,
+    "resolved_llm_models": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "summary": {
+    "cases": 20,
+    "recall_at_5": 1.0,
+    "mean_reciprocal_rank": 0.8148,
+    "unlabeled_at_5_proxy": 0.7333,
+    "irrelevant_at_5": null,
+    "citation_id_valid_rate": 1.0,
+    "abstention_signal_rate": 1.0,
+    "p50_latency_seconds": 1.697,
+    "p95_latency_seconds": 8.08,
+    "input_tokens": 65608,
+    "output_tokens": 3273,
+    "estimated_llm_cost_usd": 0.027865,
+    "estimated_llm_cost_per_answer_usd": 0.001393
+  },
+  "by_slice": {
+    "abstention": {
+      "cases": 2,
+      "recall_at_5": null,
+      "mean_reciprocal_rank": null,
+      "unlabeled_at_5_proxy": null,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.876,
+      "p95_latency_seconds": 6.289,
+      "input_tokens": 3029,
+      "output_tokens": 24,
+      "estimated_llm_cost_usd": 0.000969,
+      "estimated_llm_cost_per_answer_usd": 0.000484
+    },
+    "core": {
+      "cases": 12,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 0.7222,
+      "unlabeled_at_5_proxy": 0.7167,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.656,
+      "p95_latency_seconds": 9.254,
+      "input_tokens": 37510,
+      "output_tokens": 2739,
+      "estimated_llm_cost_usd": 0.0181,
+      "estimated_llm_cost_per_answer_usd": 0.001508
+    },
+    "tournament": {
+      "cases": 6,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.7667,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.382,
+      "p95_latency_seconds": 1.921,
+      "input_tokens": 25069,
+      "output_tokens": 510,
+      "estimated_llm_cost_usd": 0.008796,
+      "estimated_llm_cost_per_answer_usd": 0.001466
+    }
+  },
+  "cases": [
+    {
+      "id": "mulligan",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 8.08,
+      "retrieval": {
+        "expected": [
+          "core_rules:117"
+        ],
+        "retrieved": [
+          "core_rules:117",
+          "tournament_rules:411",
+          "tournament_rules:701",
+          "core_rules:371",
+          "tournament_rules:702"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 7,
+          "id": "core_rules-26",
+          "section_title": "In turn order, players perform their Mulligan",
+          "rule_number": "117.",
+          "source": "core_rules"
+        },
+        {
+          "id": "tournament_rules-446",
+          "section_title": "Deck Checks 411.1",
+          "source": "tournament_rules",
+          "page": 11,
+          "rule_number": "411."
+        },
+        {
+          "source": "tournament_rules",
+          "rule_number": "701.",
+          "page": 31,
+          "id": "tournament_rules-476",
+          "section_title": "General 701.1"
+        },
+        {
+          "source": "core_rules",
+          "page": 63,
+          "section_title": "Some Replacement Effects will begin with “once each turn,” or “N times each turn",
+          "id": "core_rules-187",
+          "rule_number": "371."
+        },
+        {
+          "source": "tournament_rules",
+          "id": "tournament_rules-477",
+          "section_title": "Game Play Errors 702.1",
+          "page": 34,
+          "rule_number": "702."
+        }
+      ],
+      "question": "How does the mulligan work?",
+      "answer": "During turn order, players perform their mulligan by following these steps:\n1. A player may choose up to two cards in their hand and set those cards aside (Rule 117.1).\n2. Then, that player draws as many cards as they set aside (Rule 117.2).\n3. Finally, that player Recycles the cards that were set aside (Rule 117.3).",
+      "usage": {
+        "input_tokens": 7172,
+        "output_tokens": 90
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "117"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "combat-sequence",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 9.254,
+      "retrieval": {
+        "expected": [
+          "core_rules:466",
+          "core_rules:467"
+        ],
+        "retrieved": [
+          "core_rules:466",
+          "core_rules:316",
+          "core_rules:467",
+          "core_rules:462",
+          "core_rules:454"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "466.",
+          "page": 100,
+          "id": "core_rules-282",
+          "source": "core_rules",
+          "section_title": "Step 1: The Combat Showdown Step 466.1"
+        },
+        {
+          "id": "core_rules-132",
+          "source": "core_rules",
+          "rule_number": "316.",
+          "section_title": "Main Phase 316.1",
+          "page": 37
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-283",
+          "rule_number": "467.",
+          "page": 100,
+          "section_title": "Step 2: The Combat Damage Step 467.1"
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-278",
+          "rule_number": "462.",
+          "page": 99,
+          "section_title": "A Combat occurs when a Cleanup occurs, there are no items on the Chain, there is"
+        },
+        {
+          "source": "core_rules",
+          "section_title": "Units may cause Combat when they Move",
+          "id": "core_rules-270",
+          "page": 98,
+          "rule_number": "454."
+        }
+      ],
+      "question": "How does combat work?",
+      "answer": "Combat occurs as a result of Units controlled by opposing players being present at the same Battlefield (Rule 316.7.a). This could be the result of a Standard Move Intrinsic Ability, a Spell, or other Game Effect (Rule 316.7.b). A Combat can only occur between two players (Rule 316.7.d). \n\nA Combat occurs when a Cleanup occurs, there are no items on the Chain, there is a staged Combat at a Battlefield, and no Showdown or Combat is ongoing at any other Battlefield (Rule 462). \n\nCombat includes a Showdown (Rule 316.7.f), and play proceeds following the steps of combat (Rule 316.7.e):\n\n1. **Step 1: The Combat Showdown Step** (Rule 466)\n   - Combat opens either when a Combat and Showdown are staged at the same Battlefield and the turn player initiates the Showdown, or when the turn is in a Showdown Open State and a Combat is staged at that Battlefield (Rule 466.1).\n   - Start of combat effects happen, and if the Combat opened with a Combat Showdown, start of showdown effects happen simultaneously (Rule 466.2.b).\n   - Attacker and Defender are established (Rule 466.2.c):\n     - The Attacker is the player whose unit(s) applied the Contested status to the Battlefield (Rule 466.2.c.1). If a showdown opens as part of combat, this player gains Focus as the showdown begins (Rule 466.2.c.1.a). If a showdown was already ongoing when the combat opens, the player who has Focus maintains their Focus (Rule 466.2.c.1.b).\n     - The Defender is the player who did not apply the Contested status to the Battlefield (Rule 466.2.c.2).\n     - The attacker and defender, along with their units at the Contested Battlefield, gain the Attacker or Defender designation (Rule 466.2.c.3). If a Unit controlled by the Attacker or Defender becomes present at this Battlefield after this moment, it will gain the Attacker or Defender designation during the Cleanup phase following the action that caused it to become present, as appropriate for its controller (Rule 466.2.c.3.a).\n   - If establishing Attacker and Defender causes Triggered Abilities to become Pending, items are added to the Combat Chain (Rule 466.2.d). The Attacking player, who has Focus, places Triggered Abilities on the Chain first, followed by all non-Defender players in Turn Order, followed by the Defending Player (Rule 466.2.d.1).\n   - The State Closes if a Combat Chain was created (Rule 466.2.e); otherwise the Combat Showdown continues, with the State Open as normal (Rule 466.2.e.1). Players proceed with any play on the Chain as normal (Rule 466.2.f).\n\n2. **Step 2: The Combat Damage Step** (Rule 467)\n   - If both Attacking and Defending units remain at this battlefield, Attackers and Defenders resolve Combat Damage at the Battlefield that was attacked, using their current Might (Rule 467.1, Rule 467.2).\n   - Sum the Might of all Attacking Units (Rule 467.2.a).\n   - Sum the Might of all Defending Units (Rule 467.2.b).\n   - Starting with the Attacker, each player assigns an amount of damage equal to their summed Might among the other's Units (Rule 467.2.c).\n   - Assigning Damage is not Dealing Damage (Rule 467.2.c.1). When all Damage is assigned, it will be dealt simultaneously, as these actions are not synonymous (Rule 467.2.c.1.a).\n   - Units must have lethal damage assigned to them in full before damage is assigned to a different Unit (Rule 467.2.c.3), and players must obey all requirements and restrictions on damage assignment if able (Rule 467.2.c.6).\n   - Deal Damage to each unit equal to the amount assigned to it (Rule 467.2.d).\n   - Skip the FEPR process and cancel any outstanding tasks, then proceed to the Resolution Step (Rule 467.3).",
+      "usage": {
+        "input_tokens": 8768,
+        "output_tokens": 1917
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "316",
+          "462",
+          "466",
+          "467"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "win-condition",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.197,
+      "retrieval": {
+        "expected": [
+          "core_rules:194",
+          "core_rules:195"
+        ],
+        "retrieved": [
+          "core_rules:474",
+          "core_rules:196",
+          "core_rules:195",
+          "core_rules:302",
+          "core_rules:194"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 105,
+          "section_title": "When a cleanup occurs and a player has accrued Points greater than or equal to t",
+          "id": "core_rules-290",
+          "rule_number": "474.",
+          "source": "core_rules"
+        },
+        {
+          "id": "core_rules-105",
+          "page": 32,
+          "section_title": "When a player wins the game, the game ends",
+          "source": "core_rules",
+          "rule_number": "196."
+        },
+        {
+          "section_title": "A player also wins the game if an effect instructs them to do so, or if they are",
+          "rule_number": "195.",
+          "page": 32,
+          "source": "core_rules",
+          "id": "core_rules-104"
+        },
+        {
+          "source": "core_rules",
+          "page": 34,
+          "section_title": "Play continues cyclically until one player wins",
+          "id": "core_rules-118",
+          "rule_number": "302."
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-103",
+          "section_title": "Players win Riftbound games primarily through gaining points",
+          "page": 31,
+          "rule_number": "194."
+        }
+      ],
+      "question": "How do I win the game?",
+      "answer": "Players win Riftbound games primarily through gaining points (Rule 194). You can also win the game if an effect instructs you to do so, or if you are the only player remaining in the game (Rule 195). \n\nSpecifically regarding points, when a cleanup occurs, you win the game if you have accrued points greater than or equal to the Victory Score for your Mode of Play, and if you have more points than every opponent (Rules 194.2, 474).",
+      "usage": {
+        "input_tokens": 1207,
+        "output_tokens": 106
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "194",
+          "195",
+          "474"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "unit-death",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.324,
+      "retrieval": {
+        "expected": [
+          "core_rules:429"
+        ],
+        "retrieved": [
+          "core_rules:143",
+          "core_rules:429",
+          "core_rules:142",
+          "core_rules:141",
+          "core_rules:459"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "core_rules-52",
+          "section_title": "Units have multiple Intrinsic Properties unique to them: 143.1",
+          "rule_number": "143.",
+          "page": 17,
+          "source": "core_rules"
+        },
+        {
+          "rule_number": "429.",
+          "source": "core_rules",
+          "id": "core_rules-245",
+          "section_title": "Kill 429.1",
+          "page": 86
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-51",
+          "section_title": "Damage is a marked value that is applied to Units",
+          "page": 17,
+          "rule_number": "142."
+        },
+        {
+          "section_title": "Unit is: 141.1",
+          "rule_number": "141.",
+          "source": "core_rules",
+          "id": "core_rules-50",
+          "page": 16
+        },
+        {
+          "rule_number": "459.",
+          "source": "core_rules",
+          "id": "core_rules-275",
+          "section_title": "Gear can be Recalled",
+          "page": 99
+        }
+      ],
+      "question": "What happens when a unit dies?",
+      "answer": "When a permanent is killed (goes to the trash from the board), it is placed directly in the trash from its place of origin (Rule 429.1, Rule 429.2).",
+      "usage": {
+        "input_tokens": 3149,
+        "output_tokens": 43
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "429"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "simultaneous-triggers",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.512,
+      "retrieval": {
+        "expected": [
+          "core_rules:383"
+        ],
+        "retrieved": [
+          "core_rules:383",
+          "core_rules:373",
+          "core_rules:402",
+          "core_rules:403",
+          "core_rules:303"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "section_title": "Triggered Abilities are repeatable effects that happen when a Condition is met",
+          "rule_number": "383.",
+          "source": "core_rules",
+          "id": "core_rules-199",
+          "page": 66
+        },
+        {
+          "source": "core_rules",
+          "section_title": "If more than one event occurs simultaneously that Replacement Effects could appl",
+          "rule_number": "373.",
+          "page": 64,
+          "id": "core_rules-189"
+        },
+        {
+          "rule_number": "402.",
+          "page": 74,
+          "id": "core_rules-218",
+          "section_title": "1",
+          "source": "core_rules"
+        },
+        {
+          "section_title": "2",
+          "id": "core_rules-219",
+          "page": 74,
+          "source": "core_rules",
+          "rule_number": "403."
+        },
+        {
+          "id": "core_rules-119",
+          "page": 34,
+          "rule_number": "303.",
+          "section_title": "The phases of a turn are rigid, but the actions taken during those steps can be",
+          "source": "core_rules"
+        }
+      ],
+      "question": "What happens if two triggered abilities happen at the same time?",
+      "answer": "If more than one Triggered Ability is triggered simultaneously, the player who controls the abilities selects the order to place them on the Chain (Rule 383.3.d). \n\nIf multiple players separately control Triggered Abilities that are triggered simultaneously, starting with the Turn Player and proceeding in Turn Order, each player orders their Triggered Abilities on the Chain (Rule 383.3.d.1).",
+      "usage": {
+        "input_tokens": 5658,
+        "output_tokens": 86
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "383"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "golden-rule",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 5.195,
+      "retrieval": {
+        "expected": [
+          "core_rules:001"
+        ],
+        "retrieved": [
+          "core_rules:000",
+          "core_rules:001",
+          "core_rules:050",
+          "core_rules:054",
+          "core_rules:410"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "core_rules",
+          "page": 0,
+          "id": "core_rules-1",
+          "rule_number": "000.",
+          "section_title": "Golden and Silver Rules"
+        },
+        {
+          "rule_number": "001.",
+          "source": "core_rules",
+          "page": 0,
+          "section_title": "Golden Rule 002",
+          "id": "core_rules-2"
+        },
+        {
+          "page": 0,
+          "section_title": "Silver Rule 051",
+          "source": "core_rules",
+          "id": "core_rules-3",
+          "rule_number": "050."
+        },
+        {
+          "source": "core_rules",
+          "page": 0,
+          "id": "core_rules-6",
+          "section_title": "“Can’t beats Can” 054.1",
+          "rule_number": "054."
+        },
+        {
+          "rule_number": "410.",
+          "source": "core_rules",
+          "section_title": "A player, unless otherwise specified or prompted, may only perform actions on th",
+          "page": 76,
+          "id": "core_rules-226"
+        }
+      ],
+      "question": "According to the Core Rules, what is the Golden Rule?",
+      "answer": "Card text supersedes rules text, and whenever a card fundamentally contradicts the rules, the card's indication is what is true (Rule 002).",
+      "usage": {
+        "input_tokens": 1814,
+        "output_tokens": 64
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "002"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "draw-step",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 2.404,
+      "retrieval": {
+        "expected": [
+          "core_rules:315"
+        ],
+        "retrieved": [
+          "core_rules:116",
+          "core_rules:315",
+          "core_rules:118",
+          "core_rules:125",
+          "core_rules:414"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "core_rules-25",
+          "page": 7,
+          "rule_number": "116.",
+          "source": "core_rules",
+          "section_title": "Players each draw 4"
+        },
+        {
+          "id": "core_rules-131",
+          "section_title": "Start of Turn 315.1",
+          "rule_number": "315.",
+          "page": 36,
+          "source": "core_rules"
+        },
+        {
+          "section_title": "Begin play with the First Player taking their turn",
+          "rule_number": "118.",
+          "source": "core_rules",
+          "id": "core_rules-27",
+          "page": 7
+        },
+        {
+          "section_title": "Cards",
+          "id": "core_rules-34",
+          "rule_number": "125.",
+          "source": "core_rules",
+          "page": 8
+        },
+        {
+          "rule_number": "414.",
+          "source": "core_rules",
+          "page": 77,
+          "section_title": "Draw 414.1",
+          "id": "core_rules-230"
+        }
+      ],
+      "question": "How many cards do I draw at the start of my turn?",
+      "answer": "During the Draw Phase of your turn, the Turn Player draws 1 (Rule 315.4.b, Rule 414.2.a).",
+      "usage": {
+        "input_tokens": 1370,
+        "output_tokens": 35
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "315",
+          "414"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "rune-pool",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 7.609,
+      "retrieval": {
+        "expected": [
+          "core_rules:164",
+          "core_rules:166"
+        ],
+        "retrieved": [
+          "core_rules:163",
+          "core_rules:162",
+          "core_rules:164",
+          "core_rules:168",
+          "core_rules:166"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "section_title": "Runes produce Energy and Power",
+          "rule_number": "163.",
+          "id": "core_rules-72",
+          "page": 23,
+          "source": "core_rules"
+        },
+        {
+          "page": 23,
+          "source": "core_rules",
+          "rule_number": "162.",
+          "section_title": "Runes produce the resources needed to pay costs",
+          "id": "core_rules-71"
+        },
+        {
+          "rule_number": "164.",
+          "page": 23,
+          "id": "core_rules-73",
+          "section_title": "Basic Runes 164.1",
+          "source": "core_rules"
+        },
+        {
+          "source": "core_rules",
+          "section_title": "All Abilities that include the action \"Add\" are abilities that are adding Energy",
+          "page": 24,
+          "id": "core_rules-77",
+          "rule_number": "168."
+        },
+        {
+          "rule_number": "166.",
+          "id": "core_rules-75",
+          "source": "core_rules",
+          "page": 23,
+          "section_title": "The Rune Pool is a conceptual collection of a player's available Energy and Powe"
+        }
+      ],
+      "question": "How do Runes produce Energy?",
+      "answer": "Basic Runes produce Energy through their Reaction ability by adding [1] when the player activates the ability to exhaust ([E]) the Rune (Rule 164.2, Rule 164.2.a).",
+      "usage": {
+        "input_tokens": 1130,
+        "output_tokens": 46
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "164"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "domains",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 3.116,
+      "retrieval": {
+        "expected": [
+          "core_rules:134"
+        ],
+        "retrieved": [
+          "core_rules:134",
+          "core_rules:163",
+          "core_rules:176",
+          "core_rules:164",
+          "tournament_rules:203"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "134.",
+          "source": "core_rules",
+          "id": "core_rules-43",
+          "section_title": "Domain 134.1",
+          "page": 11
+        },
+        {
+          "section_title": "Runes produce Energy and Power",
+          "id": "core_rules-72",
+          "page": 23,
+          "source": "core_rules",
+          "rule_number": "163."
+        },
+        {
+          "section_title": "Legends may have one or more Domains",
+          "page": 25,
+          "id": "core_rules-85",
+          "source": "core_rules",
+          "rule_number": "176."
+        },
+        {
+          "rule_number": "164.",
+          "source": "core_rules",
+          "id": "core_rules-73",
+          "page": 23,
+          "section_title": "Basic Runes 164.1"
+        },
+        {
+          "rule_number": "203.",
+          "page": 1,
+          "id": "tournament_rules-424",
+          "section_title": "Units of Play: 203.1",
+          "source": "tournament_rules"
+        }
+      ],
+      "question": "What is a Domain?",
+      "answer": "Most cards belong to one or more of six Domains, which are identified by one or more symbols in the lower right corner (Rule 134.1). Each Domain has an associated color, a unique symbol, and a shorthand used to represent that symbol in written text (Rule 134.2).",
+      "usage": {
+        "input_tokens": 1303,
+        "output_tokens": 64
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "134"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "showdown-start",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.335,
+      "retrieval": {
+        "expected": [
+          "core_rules:344"
+        ],
+        "retrieved": [
+          "core_rules:344",
+          "core_rules:466",
+          "core_rules:462",
+          "core_rules:316",
+          "core_rules:347"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "section_title": "A Showdown begins when Control of a Battlefield is Contested during a Cleanup an",
+          "id": "core_rules-160",
+          "rule_number": "344.",
+          "source": "core_rules",
+          "page": 44
+        },
+        {
+          "page": 100,
+          "id": "core_rules-282",
+          "section_title": "Step 1: The Combat Showdown Step 466.1",
+          "source": "core_rules",
+          "rule_number": "466."
+        },
+        {
+          "rule_number": "462.",
+          "page": 99,
+          "source": "core_rules",
+          "section_title": "A Combat occurs when a Cleanup occurs, there are no items on the Chain, there is",
+          "id": "core_rules-278"
+        },
+        {
+          "rule_number": "316.",
+          "source": "core_rules",
+          "section_title": "Main Phase 316.1",
+          "page": 37,
+          "id": "core_rules-132"
+        },
+        {
+          "rule_number": "347.",
+          "id": "core_rules-163",
+          "source": "core_rules",
+          "section_title": "During a Showdown, the player with Focus may do one of the following: 347.1",
+          "page": 44
+        }
+      ],
+      "question": "When does a Showdown begin?",
+      "answer": "A Showdown begins when Control of a Battlefield is Contested during a Cleanup and the turn is in a Neutral Open State (Rule 344).",
+      "usage": {
+        "input_tokens": 2424,
+        "output_tokens": 31
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "344"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "priority-focus",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.656,
+      "retrieval": {
+        "expected": [
+          "core_rules:312",
+          "core_rules:313"
+        ],
+        "retrieved": [
+          "core_rules:311",
+          "core_rules:313",
+          "core_rules:346",
+          "core_rules:312",
+          "core_rules:335"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 35,
+          "section_title": "Priority and Focus",
+          "rule_number": "311.",
+          "id": "core_rules-127",
+          "source": "core_rules"
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-129",
+          "rule_number": "313.",
+          "page": 36,
+          "section_title": "At any given time, up to one player has Focus"
+        },
+        {
+          "section_title": "When the last item on the chain resolves and the turn returns to an Open State d",
+          "page": 44,
+          "source": "core_rules",
+          "id": "core_rules-162",
+          "rule_number": "346."
+        },
+        {
+          "rule_number": "312.",
+          "page": 35,
+          "id": "core_rules-128",
+          "section_title": "At any given time, up to one player has Priority",
+          "source": "core_rules"
+        },
+        {
+          "section_title": "If there are no Outstanding Tasks, no pending Chain Items, no ongoing Showdown o",
+          "page": 42,
+          "id": "core_rules-151",
+          "rule_number": "335.",
+          "source": "core_rules"
+        }
+      ],
+      "question": "What's the difference between Priority and Focus?",
+      "answer": "Priority is the singular exclusive right to take Discretionary Actions (Rule 312.1). \n\nFocus is the permission to take appropriately timed Discretionary Actions when the turn is in a Showdown Open State (Rule 313.1). \n\nAdditionally:\n* Up to one player has Priority at any given time (Rule 312), and up to one player has Focus at any given time (Rule 313).\n* A player who gains Focus also gains Priority (Rule 313.2).\n* A player may not make discretionary actions with Focus unless they also possess Priority (Rule 313.4).\n* A player who passes Priority retains Focus (Rule 313.3).",
+      "usage": {
+        "input_tokens": 1406,
+        "output_tokens": 157
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "312",
+          "313"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "deck-size",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.329,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:402"
+        ],
+        "retrieved": [
+          "tournament_rules:402",
+          "tournament_rules:601",
+          "core_rules:125",
+          "tournament_rules:600",
+          "core_rules:116"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-437",
+          "page": 7,
+          "section_title": "Deck Size 402.1",
+          "rule_number": "402.",
+          "source": "tournament_rules"
+        },
+        {
+          "page": 23,
+          "source": "tournament_rules",
+          "id": "tournament_rules-471",
+          "rule_number": "601.",
+          "section_title": "Constructed 601.1"
+        },
+        {
+          "id": "core_rules-34",
+          "source": "core_rules",
+          "section_title": "Cards",
+          "rule_number": "125.",
+          "page": 8
+        },
+        {
+          "rule_number": "600.",
+          "page": 23,
+          "source": "tournament_rules",
+          "id": "tournament_rules-470",
+          "section_title": "Competition Formats"
+        },
+        {
+          "id": "core_rules-25",
+          "page": 7,
+          "source": "core_rules",
+          "section_title": "Players each draw 4",
+          "rule_number": "116."
+        }
+      ],
+      "question": "How many cards does my deck need for a constructed tournament?",
+      "answer": "In a constructed event, players must use a Main Deck of exactly 40 cards (including a chosen champion), 1 Legend, 12 runes, and exactly 3 battlefields each with a unique name (Rule 402.1). In competitions, a player's Main Deck must be exactly 40 cards (Rule 601.1.b).",
+      "usage": {
+        "input_tokens": 1655,
+        "output_tokens": 79
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "402",
+          "601"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "sideboard",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.697,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:403"
+        ],
+        "retrieved": [
+          "tournament_rules:403",
+          "tournament_rules:406",
+          "tournament_rules:416",
+          "tournament_rules:417",
+          "tournament_rules:601"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "section_title": "Sideboard 403.1",
+          "id": "tournament_rules-438",
+          "page": 7,
+          "source": "tournament_rules",
+          "rule_number": "403."
+        },
+        {
+          "page": 8,
+          "id": "tournament_rules-441",
+          "section_title": "Start of Game Procedure 406.1",
+          "rule_number": "406.",
+          "source": "tournament_rules"
+        },
+        {
+          "id": "tournament_rules-451",
+          "source": "tournament_rules",
+          "rule_number": "416.",
+          "page": 13,
+          "section_title": "Taking Notes 416.1"
+        },
+        {
+          "section_title": "Electronic Devices 417.1",
+          "page": 13,
+          "source": "tournament_rules",
+          "id": "tournament_rules-452",
+          "rule_number": "417."
+        },
+        {
+          "section_title": "Constructed 601.1",
+          "source": "tournament_rules",
+          "rule_number": "601.",
+          "id": "tournament_rules-471",
+          "page": 23
+        }
+      ],
+      "question": "Can I use a sideboard between games in a match?",
+      "answer": "Yes, in certain competitions where sideboards are allowed, players may use sideboard cards to modify their deck in between games of a match (Rule 403.1, Rule 403.4, Rule 406.1.a). However, players may not use sideboard cards in the first game of a match (Rule 403.5), if a match completely skips the first game due to a penalty (Rule 403.9), or if a game ends in a draw (Rule 403.10).",
+      "usage": {
+        "input_tokens": 2983,
+        "output_tokens": 116
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "403",
+          "406"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "banned-cards",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.373,
+      "retrieval": {
+        "expected": [
+          "rules_hub-482",
+          "tournament_rules:601"
+        ],
+        "retrieved": [
+          "rules_hub-482",
+          "tournament_rules:601",
+          "rules_hub-483",
+          "rules_hub-487",
+          "core_rules:762"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "rules_hub",
+          "id": "rules_hub-482"
+        },
+        {
+          "section_title": "Constructed 601.1",
+          "source": "tournament_rules",
+          "id": "tournament_rules-471",
+          "page": 23,
+          "rule_number": "601."
+        },
+        {
+          "id": "rules_hub-483",
+          "source": "rules_hub"
+        },
+        {
+          "id": "rules_hub-487",
+          "source": "rules_hub"
+        },
+        {
+          "id": "core_rules-374",
+          "rule_number": "762.",
+          "section_title": "When instructed to name a card, a player must name a card that is legal in the F",
+          "source": "core_rules",
+          "page": 123
+        }
+      ],
+      "question": "How do I check whether a card is on the banned list for sanctioned Constructed?",
+      "answer": "Riftbound’s list of banned cards can be found on the rules hub (Rule 601.2.d.1).",
+      "usage": {
+        "input_tokens": 2316,
+        "output_tokens": 29
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "601"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "deck-checks",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.904,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:411"
+        ],
+        "retrieved": [
+          "tournament_rules:411",
+          "tournament_rules:703",
+          "tournament_rules:403",
+          "tournament_rules:401",
+          "tournament_rules:406"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 11,
+          "source": "tournament_rules",
+          "section_title": "Deck Checks 411.1",
+          "rule_number": "411.",
+          "id": "tournament_rules-446"
+        },
+        {
+          "section_title": "Tournament Errors 703.1",
+          "page": 41,
+          "id": "tournament_rules-478",
+          "source": "tournament_rules",
+          "rule_number": "703."
+        },
+        {
+          "source": "tournament_rules",
+          "section_title": "Sideboard 403.1",
+          "id": "tournament_rules-438",
+          "page": 7,
+          "rule_number": "403."
+        },
+        {
+          "page": 6,
+          "source": "tournament_rules",
+          "section_title": "Deck Registration 401.1",
+          "id": "tournament_rules-436",
+          "rule_number": "401."
+        },
+        {
+          "source": "tournament_rules",
+          "rule_number": "406.",
+          "id": "tournament_rules-441",
+          "section_title": "Start of Game Procedure 406.1",
+          "page": 8
+        }
+      ],
+      "question": "What happens during a deck check at a tournament?",
+      "answer": "During a deck check at a tournament:\n- Random deck checks should occur at the start of a round, after players have randomized and presented their decks, but before opening hands are drawn, and should verify all elements of the registered decks (Rule 411.3).\n- A deck check can also be performed after the mulligan procedure is complete as long as play has not begun and each player’s hand is preserved (Rule 411.3.a).",
+      "usage": {
+        "input_tokens": 5726,
+        "output_tokens": 98
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "411"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "tiebreakers",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.382,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:409"
+        ],
+        "retrieved": [
+          "tournament_rules:409",
+          "tournament_rules:408",
+          "tournament_rules:404",
+          "tournament_rules:407",
+          "tournament_rules:202"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "409.",
+          "source": "tournament_rules",
+          "section_title": "Tiebreakers 409.1",
+          "page": 11,
+          "id": "tournament_rules-444"
+        },
+        {
+          "source": "tournament_rules",
+          "page": 10,
+          "section_title": "End of Match Procedure 408.1",
+          "rule_number": "408.",
+          "id": "tournament_rules-443"
+        },
+        {
+          "section_title": "Match 404.1",
+          "rule_number": "404.",
+          "id": "tournament_rules-439",
+          "page": 8,
+          "source": "tournament_rules"
+        },
+        {
+          "source": "tournament_rules",
+          "id": "tournament_rules-442",
+          "rule_number": "407.",
+          "section_title": "Play First Rule 407.1",
+          "page": 9
+        },
+        {
+          "id": "tournament_rules-423",
+          "page": 1,
+          "rule_number": "202.",
+          "section_title": "Tournament Modes: 202.1",
+          "source": "tournament_rules"
+        }
+      ],
+      "question": "How are tournament tiebreakers determined?",
+      "answer": "To determine tiebreakers, the following criteria are applied in order:\n1. The player with higher opponents’ mean (average) match win percentage (Rule 409.2.a).\n2. The player with higher game win percentage (Rule 409.2.b).\n3. The player with higher opponents’ mean (average) game win percentage (Rule 409.2.c).\n\nIf two players are still of equal standing after all tiebreakers are applied, the scorekeeper should use a random method to break the tie (Rule 409.3).",
+      "usage": {
+        "input_tokens": 2264,
+        "output_tokens": 125
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "409"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "judge-philosophy",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.921,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:701"
+        ],
+        "retrieved": [
+          "tournament_rules:701",
+          "tournament_rules:702",
+          "tournament_rules:413",
+          "tournament_rules:703",
+          "core_rules:001"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 31,
+          "id": "tournament_rules-476",
+          "section_title": "General 701.1",
+          "rule_number": "701.",
+          "source": "tournament_rules"
+        },
+        {
+          "source": "tournament_rules",
+          "rule_number": "702.",
+          "id": "tournament_rules-477",
+          "page": 34,
+          "section_title": "Game Play Errors 702.1"
+        },
+        {
+          "rule_number": "413.",
+          "section_title": "Appeals 413.1",
+          "id": "tournament_rules-448",
+          "page": 12,
+          "source": "tournament_rules"
+        },
+        {
+          "section_title": "Tournament Errors 703.1",
+          "page": 41,
+          "source": "tournament_rules",
+          "rule_number": "703.",
+          "id": "tournament_rules-478"
+        },
+        {
+          "rule_number": "001.",
+          "page": 0,
+          "source": "core_rules",
+          "section_title": "Golden Rule 002",
+          "id": "core_rules-2"
+        }
+      ],
+      "question": "What is the judge's philosophy on handling rules errors?",
+      "answer": "Errors are assumed to be committed unintentionally (Rule 701.1.a). Judges are neutral arbiters and enforcers of policy and rules, and they should not stop errors from occurring; instead, they deal with errors that have occurred (Rule 701.1.b-c).",
+      "usage": {
+        "input_tokens": 10125,
+        "output_tokens": 63
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "701"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "exhausted-standard-move",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.387,
+      "retrieval": {
+        "expected": [
+          "core_rules:144",
+          "core_rules:415"
+        ],
+        "retrieved": [
+          "core_rules:415",
+          "core_rules:144",
+          "core_rules:203",
+          "core_rules:805",
+          "core_rules:421"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "415.",
+          "id": "core_rules-231",
+          "section_title": "Exhaust 415.1",
+          "source": "core_rules",
+          "page": 77
+        },
+        {
+          "source": "core_rules",
+          "page": 18,
+          "id": "core_rules-53",
+          "rule_number": "144.",
+          "section_title": "Units have the Inherent Ability to perform a Standard Move"
+        },
+        {
+          "source": "core_rules",
+          "section_title": "Costs must be paid in order to get their linked Effect",
+          "id": "core_rules-112",
+          "rule_number": "203.",
+          "page": 32
+        },
+        {
+          "rule_number": "805.",
+          "source": "core_rules",
+          "id": "core_rules-385",
+          "section_title": "Accelerate 805.1",
+          "page": 124
+        },
+        {
+          "id": "core_rules-237",
+          "section_title": "Move 421.1",
+          "rule_number": "421.",
+          "source": "core_rules",
+          "page": 82
+        }
+      ],
+      "question": "Can a unit that is already exhausted pay the exhaust cost for its Standard Move?",
+      "answer": "No. A Game Object that is already exhausted cannot be exhausted again, and if a Game Object is instructed to be exhausted while it is already exhausted, nothing additional happens (Rule 415.1.b, Rule 415.1.c). Furthermore, when exhausting is listed as a cost, the action must be able to be completed for the cost to be paid, and an exhausted unit may not be exhausted again as a cost (Rule 415.4).",
+      "usage": {
+        "input_tokens": 2109,
+        "output_tokens": 100
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "415"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "refusal-mtg-phasing",
+      "slice": "abstention",
+      "split": "baseline",
+      "latency_seconds": 6.289,
+      "retrieval": {
+        "expected": [],
+        "retrieved": [
+          "core_rules:124",
+          "core_rules:346",
+          "core_rules:306",
+          "core_rules:381",
+          "core_rules:335"
+        ],
+        "recall_at_5": null,
+        "reciprocal_rank": null,
+        "unlabeled_at_5": null,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "core_rules-33",
+          "rule_number": "124.",
+          "source": "core_rules",
+          "page": 7,
+          "section_title": "A Game Object that changes zones to or from a Non-Board Zone becomes a new objec"
+        },
+        {
+          "rule_number": "346.",
+          "section_title": "When the last item on the chain resolves and the turn returns to an Open State d",
+          "page": 44,
+          "source": "core_rules",
+          "id": "core_rules-162"
+        },
+        {
+          "rule_number": "306.",
+          "id": "core_rules-122",
+          "page": 34,
+          "source": "core_rules",
+          "section_title": "The Turn Player changes when the current Turn Player reaches the End of all of t"
+        },
+        {
+          "rule_number": "381.",
+          "section_title": "All Activated Abilities can only be activated on the appropriate Player's Turn a",
+          "source": "core_rules",
+          "id": "core_rules-197",
+          "page": 65
+        },
+        {
+          "id": "core_rules-151",
+          "page": 42,
+          "rule_number": "335.",
+          "source": "core_rules",
+          "section_title": "If there are no Outstanding Tasks, no pending Chain Items, no ongoing Showdown o"
+        }
+      ],
+      "question": "How does the phasing mechanic work in this game?",
+      "answer": "The provided context does not contain enough information to define the phasing mechanic.",
+      "usage": {
+        "input_tokens": 1243,
+        "output_tokens": 14
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": true,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "refusal-mtg-planeswalker",
+      "slice": "abstention",
+      "split": "baseline",
+      "latency_seconds": 1.876,
+      "retrieval": {
+        "expected": [],
+        "retrieved": [
+          "core_rules:154",
+          "core_rules:052",
+          "core_rules:161",
+          "core_rules:133",
+          "tournament_rules:420"
+        ],
+        "recall_at_5": null,
+        "reciprocal_rank": null,
+        "unlabeled_at_5": null,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "core_rules",
+          "id": "core_rules-63",
+          "page": 21,
+          "section_title": "Spell is a card type",
+          "rule_number": "154."
+        },
+        {
+          "rule_number": "052.",
+          "page": 0,
+          "source": "core_rules",
+          "id": "core_rules-4",
+          "section_title": "Card, when written in card effects, is shorthand for \"Main Deck card.\" Runes, le"
+        },
+        {
+          "rule_number": "161.",
+          "section_title": "Rune is a Card Type",
+          "page": 22,
+          "id": "core_rules-70",
+          "source": "core_rules"
+        },
+        {
+          "rule_number": "133.",
+          "source": "core_rules",
+          "id": "core_rules-42",
+          "section_title": "Category 133.1",
+          "page": 10
+        },
+        {
+          "rule_number": "420.",
+          "page": 14,
+          "source": "tournament_rules",
+          "id": "tournament_rules-455",
+          "section_title": "Card Language 420.1"
+        }
+      ],
+      "question": "What is the ruling on the planeswalker card type?",
+      "answer": "The context does not contain enough information to answer.",
+      "usage": {
+        "input_tokens": 1786,
+        "output_tokens": 10
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": true,
+        "abstention_signal_ok": true
+      }
+    }
+  ]
+}

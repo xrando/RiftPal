@@ -15,7 +15,7 @@ Target a reliable, cited Riftbound rules assistant that can refresh its corpus w
 | PR-02 | 🟡 Pending | Detect and reconcile source changes. | Same-URL PDF edits, added rules, and deleted rules produce exactly the current searchable corpus. |
 | PR-03 | ⬜ Not done | Validate parsing and metadata. | Parser fixtures pass in CI; suspicious extraction or chunk counts block publication. |
 | PR-04 | ⬜ Not done | Publish complete versioned indices. | A failed build cannot affect the active index; the app rejects an incomplete one and can roll back. |
-| PR-05 | ⬜ Not done | Establish an evaluation release gate. | EV-01 through EV-05 pass and every candidate has a reviewed regression report. |
+| PR-05 | ✅ Done | Establish an evaluation release gate. | EV-01 through EV-05 have source-backed delegated reviews, measured thresholds, a go decision, and a reviewed candidate regression report in `eval/evidence/2026-12-21/`. |
 | PR-06 | ⬜ Not done | Improve retrieval and context selection. | Held-out retrieval improves without unacceptable latency or cost; otherwise retain the baseline. |
 | PR-07 | ⬜ Not done | Verify citations and abstention. | Tests catch fabricated IDs, unsupported claims, and wrong refusals. |
 | PR-08 | ⬜ Not done | Support grounded follow-ups. | Follow-up questions retrieve the intended evidence without carrying unrelated old context. |

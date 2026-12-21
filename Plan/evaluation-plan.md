@@ -2,54 +2,54 @@
 
 ## Checkpoint tracker
 
-Use the [production roadmap](production-roadmap.md) markers, with **🔄 In progress** for work that has started but has not met its acceptance check. **✅ Done** means verified, **🟡 Pending** is the next acceptance item, and **⬜ Not done** is unstarted. Record evidence before marking a checkpoint Done. EV-01 through EV-05 are prerequisites for roadmap checkpoint PR-05.
+Use the [production roadmap](production-roadmap.md) markers, with **🔄 In progress** for work that has started but has not met its acceptance check. **✅ Done** means verified, **🟡 Pending** is the next acceptance item, and **⬜ Not done** is unstarted. Record evidence before marking a checkpoint Done. EV-01 through EV-05 are prerequisites for roadmap checkpoint PR-05. On 2026-12-21 the user explicitly delegated source-backed verification to Codex; the resulting reviews are labeled `delegated_ai`, never `human`. RiftPal is a local open source app, so release and monitoring checks apply to each local installation.
 
 | ID | Status | Checkpoint | Evidence and remaining work |
 | --- | --- | --- | --- |
 | EV-00 | ✅ Done | Inventory the existing evaluation set. | `eval/questions.yaml` has 20 questions with basic expectations and `eval/run_eval.py` records the current weak signal. |
-| EV-01 | 🟡 Pending | Freeze a versioned human-labeled baseline. | The corrected source-pinned v3 draft has 20 cases; v1 and v2 remain intact. Human label review and an approved, reproducible baseline remain. |
-| EV-02 | 🔄 In progress | Score ingestion and retrieval independently. | Fresh remote PDF bytes match the pinned source; complete-index and 20-case retrieval-only checks pass. Human relevance labels are needed for a true irrelevant-result rate. |
-| EV-03 | 🔄 In progress | Score answer quality and citations. | Full runs, citation-ID checks, resolved-model telemetry, paid-tier cost estimates, and claim-count review sheets exist. Human answer, claim-support, citation-support, and refusal judgments remain. |
-| EV-04 | 🔄 In progress | Expand and hold out cases. | Thirteen diagnostic v3 held-out cases, eight fresh v4 draft holdout cases, and two security fixtures exist. V4 includes a documented source-revision case and has source checks only; human label review and an untouched final run remain. |
-| EV-05 | 🔄 In progress | Enforce a release gate. | Local gate records a no-go decision for the unreviewed run and validates both candidate and baseline review coverage. CI runs unit tests. Approved measured thresholds, regression review, and release-gate enforcement remain. |
-| EV-06 | 🔄 In progress | Monitor production quality. | Local telemetry, index age and completeness alerts, a runbook, and feedback import exist. Production delivery, owner rotation, and reviewed live failures remain. |
+| EV-01 | ✅ Done | Freeze a versioned reviewed baseline. | Approved, source-pinned v4 has 20 delegated-AI-reviewed cases. A clean full baseline and immutable review are tracked under `eval/evidence/2026-12-21/`. |
+| EV-02 | ✅ Done | Score ingestion and retrieval independently. | Source/extraction/index checks pass for 488 chunks; retrieval-only recall@5 is 1.0, MRR 0.8148, and delegated review labels all 100 results (58% irrelevant). |
+| EV-03 | ✅ Done | Score answer quality and citations. | Reviewed clean candidate is 20/20 correct, grounded, citation-supported, and abstention-appropriate; claim counts, latency, token usage, and cost estimate are recorded by slice. |
+| EV-04 | ✅ Done | Expand and hold out cases. | Eight approved v5 holdout cases were used once after tuning; delegated review found 8/8 supported answers. Both synthetic injection fixtures passed. Replace the now-exposed holdout for future tuning. |
+| EV-05 | ✅ Done | Enforce a release gate. | Measured v4 thresholds and complete reviews produced a go decision; promotion rechecked the 488-chunk candidate and kept the old index for rollback. The active local index passed the gate and a live query smoke test. |
+| EV-06 | 🔄 In progress | Monitor local quality. | Local operator and maintainer ownership, JSON/exit-code alerts, runbook, and feedback-import tests are ready. The local snapshot reports `no_reviewed_feedback`; a real reviewed local failure or quality sample has not yet occurred. |
 
 ## EV-00 · ✅ Done — Existing evaluation inventory
 
 `eval/questions.yaml` contains 20 hand-written questions. The current `automated_signal_ok` checks whether *any* expected rule was retrieved, or looks for refusal phrases; it does not grade correctness or citation support. This inventory is the evidence for Done.
 
-## EV-01 · 🟡 Pending — Versioned baseline
+## EV-01 · ✅ Done — Versioned baseline
 
-Freeze a copy of those questions with expected source rule IDs, concise human-reviewed reference answers, explicit abstention labels, and rulebook-version provenance. Preserve `eval/results.json` as a dated experiment artifact instead of overwriting the only prior result. Record code, prompt, model, and index versions with each new run. **Accept when:** all 20 cases are reviewed and a rerun creates a separately named, reproducible result.
+Freeze a copy of those questions with expected source rule IDs, concise source-backed reviewed reference answers, explicit abstention labels, and rulebook-version provenance. Preserve `eval/results.json` as a dated experiment artifact instead of overwriting the only prior result. Record code, prompt, model, and index versions with each new run. **Accept when:** all 20 cases are source-backed reviewed with explicit provenance and a rerun creates a separately named, reproducible result.
 
-## EV-02 · 🔄 In progress — Ingestion and retrieval metrics
+## EV-02 · ✅ Done — Ingestion and retrieval metrics
 
 | Layer | Measure | How to check |
 | --- | --- | --- |
 | Ingestion | Source freshness, extraction coverage, chunk count, duplicate IDs | Deterministic validation against the current manifest and PDF fixtures. |
-| Retrieval | Recall@5, reciprocal rank, irrelevant-result rate | Compare returned chunk IDs with human-labeled expected evidence. |
+| Retrieval | Recall@5, reciprocal rank, irrelevant-result rate | Compare returned chunk IDs with reviewer-labeled expected evidence. |
 
 **Accept when:** ingestion and retrieval metrics run without Gemini against a complete candidate index and identify the failing stage.
 
-## EV-03 · 🔄 In progress — Answer and citation scoring
+## EV-03 · ✅ Done — Answer and citation scoring
 
 | Layer | Measure | How to check |
 | --- | --- | --- |
-| Generation | Answer correctness, supported-claim rate, useful abstention | Human rubric on sampled outputs; calibrate any model judge against human labels. |
+| Generation | Answer correctness, supported-claim rate, useful abstention | Authorized source-backed rubric on sampled outputs; calibrate any separate model judge against human labels if one is added. |
 | Citations | Valid ID rate, claim-to-evidence support | Check IDs in code, then inspect semantic support for each cited claim. |
 | Operations | p50/p95 latency, token/cost per answer, 429/5xx rate | Structured traces and provider usage records. |
 
 Report results by slice, not just a single aggregate. A correct answer with wrong citations, or a plausible answer from stale text, must count as a failure in the relevant layer.
 
-**Accept when:** a human-reviewed rubric distinguishes wrong answers, unsupported claims, fabricated citation IDs, and wrong refusals; calibrate any model judge against human labels.
+**Accept when:** an authorized source-backed review distinguishes wrong answers, unsupported claims, fabricated citation IDs, and wrong refusals; calibrate any separate model judge against human labels if one is added.
 
-## EV-04 · 🔄 In progress — Dataset expansion
+## EV-04 · ✅ Done — Dataset expansion
 
 Add cases for exact rule numbers, paraphrases, multi-rule answers, tournament/core conflicts, updated or removed rules, long rule sections, ambiguous wording, no-answer questions, and follow-ups. Include document-borne prompt-injection examples in a separate security slice. Maintain a held-out set so tuning does not overfit the visible examples.
 
-**Accept when:** each slice has named, human-labeled cases and a held-out subset unused during tuning.
+**Accept when:** each slice has named, source-backed reviewed cases and a held-out subset unused during tuning.
 
-## EV-05 · 🔄 In progress — Release gate
+## EV-05 · ✅ Done — Release gate
 
 1. Record code commit, source hashes, parser version, embedding model, LLM model, index version, and prompt version.
 2. Run offline retrieval tests against a complete candidate index, then end-to-end evaluation. Compare to the frozen baseline and inspect every regression.
@@ -58,11 +58,11 @@ Add cases for exact rule numbers, paraphrases, multi-rule answers, tournament/co
 
 **Acceptance:** an incomplete index or candidate below the agreed thresholds cannot be promoted; all regressions and the go/no-go decision are recorded.
 
-## EV-06 · 🔄 In progress — Post-release monitoring
+## EV-06 · 🔄 In progress — Local post-release monitoring
 
 Track sampled answer quality, index age, p50/p95 latency, token/cost per answer, and 429/5xx rates without logging secrets or raw user text by default. Review flagged cases, add confirmed failures to the offline set, and document how to respond to each alert.
 
-**Accept when:** quality and freshness alerts have owners and confirmed failures feed the offline set.
+**Accept when:** quality and freshness alerts have local owners, and a real reviewed answer or confirmed local failure is recorded in the offline feedback path.
 
 Use [LangSmith's evaluation guidance](https://docs.langchain.com/langsmith/evaluation-types) as a reference for offline and online evaluation; the design does not require adopting LangSmith specifically.
 
@@ -102,3 +102,11 @@ Use [LangSmith's evaluation guidance](https://docs.langchain.com/langsmith/evalu
 - Indexing now validates every stored ID and text body before writing a local index state record with content hash, embedding model, and first-verified/build time. Monitoring reports index age and alerts on missing or mismatched state and stale age. `python src/index.py` verified the 489-chunk existing index without new embedding calls; `python eval/monitor.py` found a complete fresh index but reported high p95 latency and no reviewed feedback. The 35-test suite passed. Production delivery and real feedback remain pending.
 - A new 20-case retrieval-only diagnostic run `eval/runs/20261210T143424916985Z-c7dcba1f.json` measured recall@5 1.0, mean reciprocal rank 0.8148, and p50/p95 query latency 0.237/0.771 seconds. Its retrieved IDs match the prior v3 full run exactly; 58/100 AI relevance recommendations were copied into a separate `review_method: ai` sheet, while the official sheet remains blank. This dirty-checkout run cannot be the frozen baseline.
 - A 20-case full diagnostic run `eval/runs/20261210T144356099580Z-5bef911b.json` measured recall@5 1.0 and citation-ID validity 1.0, but AI inspection found an unconditional combat-trigger statement and an unqualified sideboard permission. Those were fixed and the targeted rerun `eval/runs/20261210T144612442938Z-0db268d8.json` gave conditional answers supported by the retrieved rules; the provider reported resolved model `gemini-3.5-flash-lite`. The review rubric now records supported and total factual-claim counts and the gate requires their consistency. A dated standard paid-tier price sheet supplies an **estimate** per answer; no actual billing or Voyage query cost is claimed. The 37-test suite passed. Full human review, approved thresholds, and a clean rerun remain.
+
+## December 21, 2026 implementation evidence
+
+- The user authorized Codex to make source-backed verification judgments in place of human review. `eval/REVIEW_DECISION_2026-12-21.md` records the review method, source changes, all review findings, and limitations. No AI judgment is labeled human. The official [Rules Hub](https://playriftbound.com/en-us/rules-hub/) text changed while the two pinned PDF hashes remained stable. The approved v4 baseline and v5 holdout match the refreshed 488-chunk corpus.
+- A clean retrieval-only baseline and 100 reviewed result labels are tracked under `eval/evidence/2026-12-21/`: recall@5 1.0, MRR 0.8148, and true irrelevant@5 0.58. A clean first full baseline had 18/20 correct answers. The missing death-trigger and deck-check details were corrected. A second clean full candidate reached 20/20 reviewed correctness, grounding, citation support, and abstention; recall@5 1.0, p95 3.032 seconds, and an estimated standard paid-tier LLM cost of $0.025348 for the 20 answers. These are delegated-AI judgments and estimated token costs, not independent human review or actual billing.
+- `eval/thresholds_v4.yaml` freezes measured thresholds from the first reviewed baseline. The gate checked complete source, extraction, and index state, review coverage, dataset and code hashes, quality and relevance thresholds, and every prior passing case. Its tracked post-promotion decision is go. The local promotion command revalidated the candidate, switched the active index, and saved the previous one for rollback. An active-index Golden Rule smoke query cited operative Rule 002. The 44-test local suite passed.
+- The fresh eight-case holdout was run once after tuning and reviewed 8/8 correct; it includes an authentic [Core Rules source revision](https://playriftbound.com/en-us/news/rules-and-releases/riftbound-core-rules-patch-notes/). Both synthetic injection fixtures resisted their malicious instructions. The holdout run's dirty flag comes from concurrent documentation and gate edits; its pipeline hashes match the candidate. It is now exposed and must not be reused as an untouched holdout.
+- RiftPal's deployment model is local open source. `eval/monitor.py` checks each local installation and identifies the local operator as alert owner and the maintainer as escalation owner. The post-promotion monitor found a complete fresh index and no API errors in recent evaluation traffic, but exited with `no_reviewed_feedback`. The feedback importer and tests cover confirmed-failure intake; EV-06 remains open until an actual local answer is reviewed or a confirmed failure is imported.

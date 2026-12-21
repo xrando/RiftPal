@@ -1,0 +1,26 @@
+{
+  "owner": "local operator",
+  "escalation_owner": "project maintainer",
+  "queries": 51,
+  "errors": 0,
+  "error_rate": 0.0,
+  "rate_limit_rate": 0.0,
+  "server_error_rate": 0.0,
+  "rate_limit_retries": 0,
+  "server_error_retries": 0,
+  "p50_ms": 1607,
+  "p95_ms": 8079,
+  "input_tokens": 171198,
+  "output_tokens": 6269,
+  "cost_usd": null,
+  "reviewed_feedback": 0,
+  "quality_ok_rate": null,
+  "source_age_days": 14.0,
+  "index_complete": true,
+  "index_age_days": 0.02,
+  "alerts": [
+    "no_reviewed_feedback"
+  ],
+  "window_hours": 24,
+  "metrics_path": "/home/xrando/Projects/RiftPal/logs/queries.jsonl"
+}

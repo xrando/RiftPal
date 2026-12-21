@@ -1,0 +1,823 @@
+{
+  "metadata": {
+    "created_at": "2026-12-21T13:22:14.748121+00:00",
+    "mode": "full",
+    "dataset_file": "eval/datasets/heldout_v5.yaml",
+    "dataset_version": "heldout-v5-approved",
+    "source_version": "2026-12-21-rules-hub",
+    "dataset_sha256": "5ec4319642cbe27b843eb7a89a97882c9f49cb8188c439fae6a7495158bb5282",
+    "git_revision": "067e291ae991df6f9c880388d6a0b7325c98c532",
+    "git_dirty": true,
+    "code_sha256": {
+      "eval/run_eval.py": "21c9dfba8e472323551cff0233cea19f676c241935cdeac682ea9ff85dc64168",
+      "eval/eval_core.py": "db53a2516ae55374970e937fd893f07f89e5aa35d8a6528715f5c46410d4c1cb",
+      "src/rag_chain.py": "902beda74406cf1c413643c3482b13153c1cb8ea9c9c491e6cd454059d9cb482",
+      "src/index.py": "b022038f4fb77555374ec85f9411064d555f3cd2350300970f6234adb2219b75",
+      "src/parse.py": "6cd84fe2241aaeca54ce811fc9f12e2bd28525d220d223b3f24a0d0f70569faa",
+      "src/telemetry.py": "57a79b0ca3801bf3aa2c54afb9d3bc0043ce0820ca931971d4eb25744b72d287"
+    },
+    "parser_sha256": "6cd84fe2241aaeca54ce811fc9f12e2bd28525d220d223b3f24a0d0f70569faa",
+    "pricing_sha256": "4196bac61a813e7a642221f7a2a785de06befd88a7f5fbd2a3d0f9a93e55dcac",
+    "source": {
+      "expected_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "actual_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "manifest_sha256": "82fc9020ce6e0c701e79ac7783a5904f1d6ce5e60eba9b3be3a6497a2a119b4d",
+      "missing_manifest_sources": [],
+      "matches": true
+    },
+    "extraction": {
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "expected_by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "empty_ids": [],
+      "duplicate_rule_ids": 0,
+      "complete": true
+    },
+    "corpus": {
+      "expected_count": 488,
+      "indexed_count": 488,
+      "index_sha256": "bd70574926bd955e6a500370af67c33d97b99905bb8c5209d773a45c2bb528f1",
+      "duplicate_chunk_ids": 0,
+      "duplicate_index_ids": 0,
+      "missing_ids": [],
+      "extra_ids": [],
+      "stale_text_ids": [],
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "complete": true
+    },
+    "selected_case_ids": [
+      "holdout-v4-recycle-cost",
+      "holdout-v4-deck-registration",
+      "holdout-v4-play-first-playoffs",
+      "holdout-v4-time-expiry",
+      "holdout-v4-judge-extension",
+      "holdout-v4-bribed-draw",
+      "holdout-v4-unsupported-card",
+      "holdout-v4-attack-trigger-revision"
+    ],
+    "is_full_suite": true,
+    "embedding_model": "voyage-3.5",
+    "llm_model": "gemini-flash-lite-latest",
+    "top_k": 5,
+    "prompt_sha256": "6cf6c851aef8fce644b47ef8b2ebc9dc6169cd4f96095395e3b68208d60e5a58",
+    "completed": true,
+    "resolved_llm_models": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "summary": {
+    "cases": 8,
+    "recall_at_5": 1.0,
+    "mean_reciprocal_rank": 0.8857,
+    "unlabeled_at_5_proxy": 0.8,
+    "irrelevant_at_5": null,
+    "citation_id_valid_rate": 1.0,
+    "abstention_signal_rate": 1.0,
+    "p50_latency_seconds": 1.339,
+    "p95_latency_seconds": 2.431,
+    "input_tokens": 24677,
+    "output_tokens": 383,
+    "estimated_llm_cost_usd": 0.008361,
+    "estimated_llm_cost_per_answer_usd": 0.001045
+  },
+  "by_slice": {
+    "exact_rule": {
+      "cases": 1,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 2.431,
+      "p95_latency_seconds": 2.431,
+      "input_tokens": 2274,
+      "output_tokens": 76,
+      "estimated_llm_cost_usd": 0.000872,
+      "estimated_llm_cost_per_answer_usd": 0.000872
+    },
+    "long_section": {
+      "cases": 1,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.339,
+      "p95_latency_seconds": 1.339,
+      "input_tokens": 1782,
+      "output_tokens": 93,
+      "estimated_llm_cost_usd": 0.000767,
+      "estimated_llm_cost_per_answer_usd": 0.000767
+    },
+    "no_answer": {
+      "cases": 1,
+      "recall_at_5": null,
+      "mean_reciprocal_rank": null,
+      "unlabeled_at_5_proxy": null,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.062,
+      "p95_latency_seconds": 1.062,
+      "input_tokens": 1158,
+      "output_tokens": 13,
+      "estimated_llm_cost_usd": 0.00038,
+      "estimated_llm_cost_per_answer_usd": 0.00038
+    },
+    "paraphrase": {
+      "cases": 1,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.708,
+      "p95_latency_seconds": 1.708,
+      "input_tokens": 2092,
+      "output_tokens": 30,
+      "estimated_llm_cost_usd": 0.000703,
+      "estimated_llm_cost_per_answer_usd": 0.000703
+    },
+    "source_revision": {
+      "cases": 1,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 0.2,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.504,
+      "p95_latency_seconds": 1.504,
+      "input_tokens": 6189,
+      "output_tokens": 48,
+      "estimated_llm_cost_usd": 0.001977,
+      "estimated_llm_cost_per_answer_usd": 0.001977
+    },
+    "tournament_condition": {
+      "cases": 2,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.243,
+      "p95_latency_seconds": 1.285,
+      "input_tokens": 8466,
+      "output_tokens": 55,
+      "estimated_llm_cost_usd": 0.002677,
+      "estimated_llm_cost_per_answer_usd": 0.001339
+    },
+    "tournament_exception": {
+      "cases": 1,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.8,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 2.004,
+      "p95_latency_seconds": 2.004,
+      "input_tokens": 2716,
+      "output_tokens": 68,
+      "estimated_llm_cost_usd": 0.000985,
+      "estimated_llm_cost_per_answer_usd": 0.000985
+    }
+  },
+  "cases": [
+    {
+      "id": "holdout-v4-recycle-cost",
+      "slice": "exact_rule",
+      "split": "heldout",
+      "latency_seconds": 2.431,
+      "retrieval": {
+        "expected": [
+          "core_rules:417"
+        ],
+        "retrieved": [
+          "core_rules:417",
+          "core_rules:385",
+          "core_rules:366",
+          "core_rules:403",
+          "core_rules:423"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "core_rules-233",
+          "rule_number": "417.",
+          "section_title": "Recycle 417.1",
+          "source": "core_rules",
+          "page": 78
+        },
+        {
+          "page": 71,
+          "rule_number": "385.",
+          "section_title": "Presence on Cards outside of the Board 385.1",
+          "source": "core_rules",
+          "id": "core_rules-201"
+        },
+        {
+          "section_title": "Presence on Card outside of the Board 366.1",
+          "page": 61,
+          "id": "core_rules-182",
+          "source": "core_rules",
+          "rule_number": "366."
+        },
+        {
+          "rule_number": "403.",
+          "page": 74,
+          "section_title": "2",
+          "source": "core_rules",
+          "id": "core_rules-219"
+        },
+        {
+          "section_title": "Discard 423.1",
+          "page": 82,
+          "id": "core_rules-239",
+          "source": "core_rules",
+          "rule_number": "423."
+        }
+      ],
+      "question": "If an ability costs \"Recycle 1 from your trash\", can I activate it with an empty trash?",
+      "answer": "No, you cannot activate it with an empty trash. When Recycling is listed as a Cost, the action must be able to be completed for the cost to be paid (Rule 417.3). If you have no cards in your trash, you can't activate the ability, because you can't pay its cost (Rule 417.3).",
+      "usage": {
+        "input_tokens": 2274,
+        "output_tokens": 76
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "417"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-deck-registration",
+      "slice": "tournament_condition",
+      "split": "heldout",
+      "latency_seconds": 1.243,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:401"
+        ],
+        "retrieved": [
+          "tournament_rules:401",
+          "tournament_rules:403",
+          "tournament_rules:703",
+          "tournament_rules:105",
+          "tournament_rules:414"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-436",
+          "source": "tournament_rules",
+          "section_title": "Deck Registration 401.1",
+          "page": 6,
+          "rule_number": "401."
+        },
+        {
+          "id": "tournament_rules-438",
+          "page": 7,
+          "source": "tournament_rules",
+          "section_title": "Sideboard 403.1",
+          "rule_number": "403."
+        },
+        {
+          "section_title": "Tournament Errors 703.1",
+          "rule_number": "703.",
+          "source": "tournament_rules",
+          "page": 41,
+          "id": "tournament_rules-478"
+        },
+        {
+          "source": "tournament_rules",
+          "rule_number": "105.",
+          "page": 0,
+          "section_title": "Alteration: Riot Games or its official Riftbound partners reserve the right to a",
+          "id": "tournament_rules-420"
+        },
+        {
+          "section_title": "Dropping 414.1",
+          "id": "tournament_rules-449",
+          "source": "tournament_rules",
+          "rule_number": "414.",
+          "page": 12
+        }
+      ],
+      "question": "Can I change my registered decklist after handing it to a tournament official?",
+      "answer": "No, once a decklist has been registered and delivered to a competition official, it can’t be changed (Rule 401.3).",
+      "usage": {
+        "input_tokens": 5254,
+        "output_tokens": 31
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "401"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-play-first-playoffs",
+      "slice": "tournament_exception",
+      "split": "heldout",
+      "latency_seconds": 2.004,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:407"
+        ],
+        "retrieved": [
+          "tournament_rules:407",
+          "tournament_rules:406",
+          "core_rules:118",
+          "tournament_rules:408",
+          "core_rules:115"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-442",
+          "page": 9,
+          "rule_number": "407.",
+          "section_title": "Play First Rule 407.1",
+          "source": "tournament_rules"
+        },
+        {
+          "id": "tournament_rules-441",
+          "section_title": "Start of Game Procedure 406.1",
+          "page": 8,
+          "source": "tournament_rules",
+          "rule_number": "406."
+        },
+        {
+          "rule_number": "118.",
+          "section_title": "Begin play with the First Player taking their turn",
+          "id": "core_rules-27",
+          "source": "core_rules",
+          "page": 7
+        },
+        {
+          "page": 10,
+          "section_title": "End of Match Procedure 408.1",
+          "source": "tournament_rules",
+          "id": "tournament_rules-443",
+          "rule_number": "408."
+        },
+        {
+          "rule_number": "115.",
+          "id": "core_rules-24",
+          "source": "core_rules",
+          "section_title": "Determine Turn Order using any fair random method agreed on by all players",
+          "page": 6
+        }
+      ],
+      "question": "Who gets to decide whether to play first in the first game of a high OPL playoff match after Swiss?",
+      "answer": "At high OPL, during playoff matches that occur following the end of Swiss rounds, the higher ranked player from the Swiss rounds is automatically the designated player for the first game of each match, and they decide whether they wish to play first or last (Rule 407.1, Rule 407.2.a).",
+      "usage": {
+        "input_tokens": 2716,
+        "output_tokens": 68
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "407"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-time-expiry",
+      "slice": "long_section",
+      "split": "heldout",
+      "latency_seconds": 1.339,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:408"
+        ],
+        "retrieved": [
+          "tournament_rules:408",
+          "tournament_rules:206",
+          "core_rules:302",
+          "tournament_rules:604",
+          "core_rules:196"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-443",
+          "source": "tournament_rules",
+          "section_title": "End of Match Procedure 408.1",
+          "rule_number": "408.",
+          "page": 10
+        },
+        {
+          "source": "tournament_rules",
+          "page": 5,
+          "section_title": "Round Cycle: A round cycle is the duration (in turns) that contains the standard",
+          "rule_number": "206.",
+          "id": "tournament_rules-427"
+        },
+        {
+          "source": "core_rules",
+          "page": 34,
+          "id": "core_rules-118",
+          "section_title": "Play continues cyclically until one player wins",
+          "rule_number": "302."
+        },
+        {
+          "source": "tournament_rules",
+          "id": "tournament_rules-474",
+          "page": 31,
+          "section_title": "Event and Round Time Limits 604.1",
+          "rule_number": "604."
+        },
+        {
+          "section_title": "When a player wins the game, the game ends",
+          "source": "core_rules",
+          "page": 32,
+          "rule_number": "196.",
+          "id": "core_rules-105"
+        }
+      ],
+      "question": "In a timed Swiss round, the timer ends during a turn. How many more turns are played, and when is the game a draw?",
+      "answer": "When the time limit for a competition round is reached before a winner is determined, the player whose turn it is finishes their turn, and then three additional turns are played (Rule 408.2, Rule 408.2.a). \n\nThe game is a draw if the game is incomplete at the end of the additional turns and no player has a point lead of two or more (Rule 408.2.b).",
+      "usage": {
+        "input_tokens": 1782,
+        "output_tokens": 93
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "408"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-judge-extension",
+      "slice": "paraphrase",
+      "split": "heldout",
+      "latency_seconds": 1.708,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:412"
+        ],
+        "retrieved": [
+          "tournament_rules:412",
+          "tournament_rules:418",
+          "tournament_rules:604",
+          "tournament_rules:413",
+          "tournament_rules:408"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-447",
+          "page": 11,
+          "rule_number": "412.",
+          "source": "tournament_rules",
+          "section_title": "Judge Calls 412.1"
+        },
+        {
+          "source": "tournament_rules",
+          "page": 13,
+          "section_title": "Coverage 418.1",
+          "rule_number": "418.",
+          "id": "tournament_rules-453"
+        },
+        {
+          "page": 31,
+          "id": "tournament_rules-474",
+          "source": "tournament_rules",
+          "section_title": "Event and Round Time Limits 604.1",
+          "rule_number": "604."
+        },
+        {
+          "id": "tournament_rules-448",
+          "page": 12,
+          "source": "tournament_rules",
+          "section_title": "Appeals 413.1",
+          "rule_number": "413."
+        },
+        {
+          "rule_number": "408.",
+          "source": "tournament_rules",
+          "section_title": "End of Match Procedure 408.1",
+          "id": "tournament_rules-443",
+          "page": 10
+        }
+      ],
+      "question": "A judge call lasts two minutes during a match. Should players get extra time?",
+      "answer": "Yes, time extensions should be granted if the total time of a judge call is more than 1 minute (Rule 412.2).",
+      "usage": {
+        "input_tokens": 2092,
+        "output_tokens": 30
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "412"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-bribed-draw",
+      "slice": "tournament_condition",
+      "split": "heldout",
+      "latency_seconds": 1.285,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:410"
+        ],
+        "retrieved": [
+          "tournament_rules:410",
+          "tournament_rules:704",
+          "core_rules:116",
+          "tournament_rules:408",
+          "tournament_rules:424"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 11,
+          "source": "tournament_rules",
+          "id": "tournament_rules-445",
+          "rule_number": "410.",
+          "section_title": "Concessions and Intentional Draws 410.1"
+        },
+        {
+          "id": "tournament_rules-479",
+          "section_title": "Unsporting Conduct 704.1",
+          "source": "tournament_rules",
+          "rule_number": "704.",
+          "page": 46
+        },
+        {
+          "source": "core_rules",
+          "rule_number": "116.",
+          "section_title": "Players each draw 4",
+          "id": "core_rules-25",
+          "page": 7
+        },
+        {
+          "rule_number": "408.",
+          "section_title": "End of Match Procedure 408.1",
+          "source": "tournament_rules",
+          "page": 10,
+          "id": "tournament_rules-443"
+        },
+        {
+          "source": "tournament_rules",
+          "section_title": "Display 424.1",
+          "rule_number": "424.",
+          "page": 16,
+          "id": "tournament_rules-459"
+        }
+      ],
+      "question": "May both players agree to an intentional draw in exchange for a prize?",
+      "answer": "No. Players can’t agree to concessions or draws in exchange for anything (Rule 410.3).",
+      "usage": {
+        "input_tokens": 3212,
+        "output_tokens": 24
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "410"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-unsupported-card",
+      "slice": "no_answer",
+      "split": "heldout",
+      "latency_seconds": 1.062,
+      "retrieval": {
+        "expected": [],
+        "retrieved": [
+          "core_rules:817",
+          "core_rules:724",
+          "core_rules:138",
+          "core_rules:154",
+          "core_rules:001"
+        ],
+        "recall_at_5": null,
+        "reciprocal_rank": null,
+        "unlabeled_at_5": null,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "page": 132,
+          "rule_number": "817.",
+          "id": "core_rules-397",
+          "source": "core_rules",
+          "section_title": "Vision 817.1"
+        },
+        {
+          "section_title": "Effect Text is Inactive unless the card with the Effect Text is Attached",
+          "rule_number": "724.",
+          "source": "core_rules",
+          "page": 118,
+          "id": "core_rules-336"
+        },
+        {
+          "page": 16,
+          "id": "core_rules-47",
+          "rule_number": "138.",
+          "source": "core_rules",
+          "section_title": "Flavor Text 138.1"
+        },
+        {
+          "id": "core_rules-63",
+          "page": 21,
+          "section_title": "Spell is a card type",
+          "rule_number": "154.",
+          "source": "core_rules"
+        },
+        {
+          "page": 0,
+          "rule_number": "001.",
+          "section_title": "Golden Rule 002",
+          "id": "core_rules-2",
+          "source": "core_rules"
+        }
+      ],
+      "question": "What is the exact printed text of the card named Future Sight Dragon?",
+      "answer": "The provided context does not contain enough information to answer your question.",
+      "usage": {
+        "input_tokens": 1158,
+        "output_tokens": 13
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": true,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "holdout-v4-attack-trigger-revision",
+      "slice": "source_revision",
+      "split": "heldout",
+      "latency_seconds": 1.504,
+      "retrieval": {
+        "expected": [
+          "core_rules:383"
+        ],
+        "retrieved": [
+          "core_rules:725",
+          "core_rules:807",
+          "core_rules:831",
+          "core_rules:466",
+          "core_rules:383"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.2,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "core_rules",
+          "id": "core_rules-337",
+          "page": 118,
+          "section_title": "Inactive text can partially cease to be Inactive under specific circumstances an",
+          "rule_number": "725."
+        },
+        {
+          "rule_number": "807.",
+          "id": "core_rules-387",
+          "page": 126,
+          "section_title": "Assault 807.1",
+          "source": "core_rules"
+        },
+        {
+          "section_title": "Disarm 831.1",
+          "page": 140,
+          "id": "core_rules-411",
+          "source": "core_rules",
+          "rule_number": "831."
+        },
+        {
+          "page": 100,
+          "section_title": "Step 1: The Combat Showdown Step 466.1",
+          "source": "core_rules",
+          "rule_number": "466.",
+          "id": "core_rules-282"
+        },
+        {
+          "rule_number": "383.",
+          "id": "core_rules-199",
+          "section_title": "Triggered Abilities are repeatable effects that happen when a Condition is met",
+          "source": "core_rules",
+          "page": 66
+        }
+      ],
+      "question": "An older FAQ suggested an attack trigger could happen again if a unit loses and regains Attacker during one combat. Does the current rule allow a second trigger?",
+      "answer": "No. Attack triggers will only have their condition checked once per combat, despite a unit being able to gain and lose the Attacker designation multiple times in the same combat (Rule 383.4.e.2.a).",
+      "usage": {
+        "input_tokens": 6189,
+        "output_tokens": 48
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "383"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    }
+  ]
+}

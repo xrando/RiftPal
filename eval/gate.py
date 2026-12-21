@@ -7,7 +7,6 @@ import argparse
 import hashlib
 import json
 import math
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -187,6 +186,17 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
     if (type(retrieval_min) not in (int, float) or not 0 <= retrieval_min <= 1 or
             recall is None or recall < retrieval_min):
         failures.append(f"recall@5 {recall} below or missing threshold {retrieval_min}")
+    irrelevant_max = thresholds.get("maximum", {}).get("irrelevant_at_5")
+    if irrelevant_max is not None:
+        labels = [item.get("relevant") for case in review.get("cases", [])
+                  for item in case.get("retrieved_relevance", [])]
+        if (type(irrelevant_max) not in (int, float) or not 0 <= irrelevant_max <= 1 or
+                not labels or any(type(value) is not bool for value in labels)):
+            failures.append("irrelevant@5 threshold or relevance reviews missing or invalid")
+        else:
+            rate = sum(not value for value in labels) / len(labels)
+            if rate > irrelevant_max + 1e-9:
+                failures.append(f"irrelevant@5 {rate:.3f} above {irrelevant_max:.3f}")
     if len(run["cases"]) != len(dataset["cases"]):
         failures.append("run does not cover every dataset case")
     if set(meta.get("selected_case_ids", [])) != {case["id"] for case in dataset["cases"]}:
@@ -263,6 +273,7 @@ def main() -> None:
     decision = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "decision": "no-go" if failures else "go",
+        "gate_sha256": sha256(ROOT / "eval/gate.py"),
         "candidate_run_sha256": sha256(args.run),
         "candidate_review_sha256": sha256(args.review),
         "thresholds_sha256": sha256(args.thresholds),

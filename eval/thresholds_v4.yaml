@@ -1,0 +1,17 @@
+# Approved from the first clean, fully reviewed v4 baseline on 2026-12-21.
+# Quality judgments are user-delegated Codex reviews, not independent human labels.
+status: approved
+dataset_version: v4-approved
+approval_method: delegated_ai
+review_authorization: user_delegated
+approved_at: '2026-12-21'
+baseline_run_sha256: 9ebbd2146f6a87ba503adf32698b1d4e04c867322fc1f7fc89f721bf53811a2e
+minimum:
+  recall_at_5: 1.0
+  correct: 0.9
+  grounded: 1.0
+  supported_claim_rate: 1.0
+  citations_supported: 1.0
+  abstention_correct: 1.0
+maximum:
+  irrelevant_at_5: 0.58

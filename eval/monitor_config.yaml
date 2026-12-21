@@ -1,5 +1,6 @@
-# Local preview. Production alert delivery and an owner rotation are not configured.
-owner: project maintainer
+# Each local installation is operated by its user; confirmed project defects go to the maintainer.
+owner: local operator
+escalation_owner: project maintainer
 window_hours: 24
 limits:
   source_age_days: 30
