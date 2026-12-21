@@ -120,7 +120,9 @@ def evaluate_gate(run: dict, review: dict, thresholds: dict, run_sha256: str,
                                        current_source.get("manifest_sha256") != meta["source"].get("manifest_sha256")):
         failures.append("source changed since the run")
     if current_corpus is not None and (not current_corpus["complete"] or
-                                       current_corpus["index_sha256"] != meta["corpus"]["index_sha256"]):
+                                       current_corpus["index_sha256"] != meta["corpus"]["index_sha256"] or
+                                       current_corpus.get("metadata_sha256") !=
+                                       meta["corpus"].get("metadata_sha256")):
         failures.append("index changed or became incomplete since the run")
     if current_config is not None and any(meta.get(key) != value for key, value in current_config.items()):
         failures.append("code, parser, prompt, or model changed since the run")
@@ -226,7 +228,7 @@ def main() -> None:
     from chromadb import PersistentClient
     from rag_chain import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, LLM_MODEL, SYSTEM_PROMPT
     chunks = json.loads((ROOT / "data/processed/chunks.json").read_text(encoding="utf-8"))
-    stored = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME).get(include=["documents"])
+    stored = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME).get(include=["documents", "metadatas"])
     current_corpus = corpus_report(chunks, stored)
     current_config = {
         "parser_sha256": sha256(ROOT / "src/parse.py"),

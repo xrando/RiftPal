@@ -26,7 +26,8 @@ def validate_promotion(decision: dict, run: dict, run_hash: str,
         raise ValueError("release gate code changed since the go decision")
     expected = (run.get("metadata", {}).get("corpus") or {}).get("index_sha256")
     current = corpus_report(chunks, stored)
-    if not current["complete"] or current["index_sha256"] != expected:
+    if (not current["complete"] or current["index_sha256"] != expected or
+            current.get("metadata_sha256") != run["metadata"]["corpus"].get("metadata_sha256")):
         raise ValueError("candidate index is incomplete or changed since the go decision")
 
 
@@ -51,7 +52,7 @@ def main() -> None:
     path.insert(0, str(ROOT / "src"))
     from rag_chain import COLLECTION_NAME
     collection = PersistentClient(path=str(args.candidate_index)).get_collection(COLLECTION_NAME)
-    stored = collection.get(include=["documents"])
+    stored = collection.get(include=["documents", "metadatas"])
     validate_promotion(decision, run, sha256(args.candidate_run), chunks, stored)
     active = args.active_index.resolve()
     candidate = args.candidate_index.resolve()

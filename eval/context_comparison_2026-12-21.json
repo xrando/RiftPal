@@ -1,0 +1,18 @@
+{
+  "run_sha256": "5508bf469a27f2db9a133c71c97fe9ad2333e9a772f2852731b16f6784339595",
+  "max_context_chars": 20000,
+  "baseline": {
+    "recall_at_5": 1.0,
+    "mean_reciprocal_rank": 0.8148,
+    "irrelevant_rate": 0.58,
+    "selected_results": 100,
+    "p95_context_chars": 24627
+  },
+  "candidate": {
+    "recall_at_5": 1.0,
+    "mean_reciprocal_rank": 0.9074,
+    "irrelevant_rate": 0.5745,
+    "selected_results": 94,
+    "p95_context_chars": 19816
+  }
+}

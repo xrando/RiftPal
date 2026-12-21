@@ -6,8 +6,11 @@ page for whatever it currently links to.
 """
 
 import json
+import hashlib
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -51,17 +54,39 @@ def discover_pdf_links(html: str) -> dict[str, str]:
     return found
 
 
-def download(url: str, dest: Path) -> None:
+def download(url: str) -> bytes:
+    """Fetch a PDF even when its URL has not changed."""
     resp = requests.get(url, headers=HEADERS, timeout=60)
     resp.raise_for_status()
-    dest.write_bytes(resp.content)
+    if not resp.content.startswith(b"%PDF-"):
+        raise ValueError(f"Downloaded document is not a PDF: {url}")
+    return resp.content
 
 
-def save_hub_text(html: str, dest: Path) -> None:
+def hub_text(html: str) -> str:
+    """Extract visible Rules Hub text for versioned source checks."""
     soup = BeautifulSoup(html, "html.parser")
     main = soup.find("main") or soup.body or soup
-    text = main.get_text("\n", strip=True)
-    dest.write_text(text, encoding="utf-8")
+    return main.get_text("\n", strip=True)
+
+
+def replace_if_changed(dest: Path, payload: bytes) -> bool:
+    """Atomically replace a source only when its bytes have changed."""
+    if dest.exists() and dest.read_bytes() == payload:
+        return False
+    temporary = dest.with_suffix(dest.suffix + ".tmp")
+    temporary.write_bytes(payload)
+    os.replace(temporary, dest)
+    return True
+
+
+def source_record(url: str, dest: Path, payload: bytes, previous: dict,
+                  checked_at: str, changed: bool) -> dict:
+    """Record content identity separately from the latest freshness check."""
+    return {"url": url, "filename": dest.name,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "fetched_at": checked_at if changed else previous.get("fetched_at", checked_at),
+            "checked_at": checked_at}
 
 
 def main() -> None:
@@ -70,29 +95,30 @@ def main() -> None:
     print(f"Fetching {RULES_HUB_URL} ...")
     html = fetch_hub_html()
 
-    save_hub_text(html, DATA_RAW / "rules_hub.txt")
-    print("Saved data/raw/rules_hub.txt")
-
     pdf_links = discover_pdf_links(html)
-
     manifest_path = DATA_RAW / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    checked_at = datetime.now(timezone.utc).isoformat()
+
+    hub_dest = DATA_RAW / "rules_hub.txt"
+    hub_payload = hub_text(html).encode("utf-8")
+    hub_changed = replace_if_changed(hub_dest, hub_payload)
+    manifest["rules_hub"] = source_record(RULES_HUB_URL, hub_dest, hub_payload,
+                                          manifest.get("rules_hub", {}), checked_at, hub_changed)
+    print(f"rules_hub: {'updated' if hub_changed else 'unchanged'}")
 
     for key, url in pdf_links.items():
+        url = urljoin(RULES_HUB_URL, url)
         dest = DATA_RAW / f"{key}.pdf"
         previous = manifest.get(key, {})
-        if previous.get("url") == url and dest.exists():
-            print(f"{key}: unchanged ({url}), skipping download")
-            continue
-        print(f"{key}: downloading {url}")
-        download(url, dest)
-        manifest[key] = {
-            "url": url,
-            "filename": dest.name,
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
-        }
+        payload = download(url)
+        changed = replace_if_changed(dest, payload)
+        manifest[key] = source_record(url, dest, payload, previous, checked_at, changed)
+        print(f"{key}: {'updated' if changed else 'unchanged'} ({url})")
 
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    temporary = manifest_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, manifest_path)
     print(f"Manifest saved to {manifest_path}")
 
 

@@ -36,7 +36,7 @@ def read_jsonl(path: Path) -> list[dict]:
 def index_report(client, collection_name: str, chunks: list[dict]) -> dict | None:
     """Return index content health, or None when the collection is absent."""
     try:
-        stored = client.get_collection(collection_name).get(include=["documents"])
+        stored = client.get_collection(collection_name).get(include=["documents", "metadatas"])
     except NotFoundError:
         return None
     return corpus_report(chunks, stored)
@@ -119,6 +119,7 @@ def main() -> None:
     complete = bool(current_index and current_index["complete"])
     state = json.loads(INDEX_STATE_PATH.read_text()) if INDEX_STATE_PATH.exists() else {}
     state_valid = bool(current_index and state.get("index_sha256") == current_index["index_sha256"] and
+                       state.get("metadata_sha256") == current_index.get("metadata_sha256") and
                        state.get("collection") == COLLECTION_NAME and
                        state.get("embedding_model") == EMBEDDING_MODEL and state.get("built_at"))
     index_age = ((datetime.now(timezone.utc) - datetime.fromisoformat(state["built_at"])).total_seconds() / 86400

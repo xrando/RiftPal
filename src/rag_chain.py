@@ -22,6 +22,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_voyageai import VoyageAIEmbeddings
 from voyageai.error import RateLimitError
 from telemetry import record_query
+from readiness import assert_ready
 
 load_dotenv()
 
@@ -31,6 +32,10 @@ COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
 LLM_MODEL = "gemini-flash-lite-latest"
 TOP_K = 5
+MAX_CONTEXT_CHARS = 20_000
+QUERY_STOPWORDS = frozenset("the a an is are do does how what when where who can i my of to in on "
+                            "for from at with and or if you your it its this that rule rules card cards "
+                            "game player players".split())
 CITATION_GROUP_RE = re.compile(r"\(([^)]*\bRules?\b[^)]*)\)", re.I)
 CITATION_REF_RE = re.compile(r"\b\d{3}(?:\.(?:\d+|[a-z]))*\b", re.I)
 MISSING_INFO_MARKERS = ("does not contain", "do not contain", "not covered",
@@ -147,6 +152,37 @@ def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> li
     return (pinned + [doc for doc in docs if doc.metadata.get("id") not in seen])[:TOP_K]
 
 
+def query_terms(value: str) -> set[str]:
+    """Extract distinct meaningful terms for a small local rerank."""
+    return {word for word in re.findall(r"[a-z]{3,}", value.lower())
+            if word not in QUERY_STOPWORDS}
+
+
+def select_context(question: str, docs: list[Document],
+                   max_chars: int = MAX_CONTEXT_CHARS) -> list[Document]:
+    """Rerank retrieved chunks and keep a bounded, source-backed context."""
+    terms = query_terms(question)
+    named_rules = {match.group(1) for match in re.finditer(
+        r"\brule\s+(\d{3})(?:\.\d+)*\b", question, re.I)}
+    scored = []
+    for rank, doc in enumerate(docs):
+        title = query_terms(doc.metadata.get("section_title") or "")
+        body = query_terms(doc.page_content[:1000])
+        rule = (doc.metadata.get("rule_number") or "").rstrip(".")
+        pin_bonus = 100 if rule in named_rules else 0
+        score = pin_bonus + len(terms & title) + len(terms & body) - rank * 0.01
+        scored.append((score, doc))
+    ordered = [doc for _, doc in sorted(scored, key=lambda item: -item[0])]
+    selected = []
+    used = 0
+    for doc in ordered:
+        size = len(doc.page_content)
+        if used + size <= max_chars or not selected:
+            selected.append(doc)
+            used += size
+    return selected
+
+
 def invalid_citation_refs(answer: str, docs: list[Document]) -> list[str]:
     """Find cited rule numbers absent from the retrieved excerpts."""
     refs = {ref for group in CITATION_GROUP_RE.findall(answer)
@@ -227,6 +263,7 @@ def missing_deck_check_extension(question: str, answer: str,
 
 
 def build_chain():
+    assert_ready(CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL)
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
     store = Chroma(
         collection_name=COLLECTION_NAME,
@@ -256,7 +293,7 @@ def build_chain():
             print("    rate-limited, backing off 65s and retrying once...")
             time.sleep(65)
             docs = store.similarity_search(question, **kwargs)
-        return pin_explicit_rules(store, question, docs)
+        return select_context(question, pin_explicit_rules(store, question, docs))
 
     def generate_with_backoff(chain, inputs: dict, event: dict):
         delays = [10, 30, 60]

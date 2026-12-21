@@ -5,6 +5,7 @@ __pycache__/
 chroma_db/
 chroma_db_candidate/
 chroma_db_backup_*/
+chroma_db_displaced_*/
 data/raw/*.pdf
 eval/runs/
 logs/

@@ -70,27 +70,46 @@ def extraction_report(dataset: dict, chunks: list[dict]) -> dict:
 
 
 def source_report(dataset: dict, root: Path = ROOT) -> dict:
+    """Compare source bytes and stable manifest identity, excluding check times."""
     files = {name: root / "data" / "raw" / name for name in dataset["source_sha256"]}
     actual = {name: sha256(path) if path.exists() else None for name, path in files.items()}
     manifest_path = root / "data/raw/manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    missing_manifest = sorted(name for name in ("core_rules", "tournament_rules")
+    missing_manifest = sorted(name for name in ("core_rules", "tournament_rules", "rules_hub")
                               if name not in manifest or manifest[name].get("filename") not in files)
+    mismatched_manifest = sorted(name for name, row in manifest.items()
+                                 if row.get("filename") in actual and row.get("sha256") and
+                                 row["sha256"] != actual[row["filename"]])
+    identity = {name: {key: row.get(key) for key in ("url", "filename", "sha256")}
+                for name, row in sorted(manifest.items())}
+    manifest_identity_sha256 = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     return {"expected_sha256": dataset["source_sha256"], "actual_sha256": actual,
-            "manifest_sha256": sha256(manifest_path) if manifest_path.exists() else None,
+            "manifest_sha256": manifest_identity_sha256 if manifest_path.exists() else None,
             "missing_manifest_sources": missing_manifest,
-            "matches": actual == dataset["source_sha256"] and not missing_manifest}
+            "mismatched_manifest_sources": mismatched_manifest,
+            "matches": actual == dataset["source_sha256"] and not missing_manifest and
+            not mismatched_manifest}
 
 
 def corpus_report(chunks: list[dict], stored: dict) -> dict:
-    """Check indexed IDs and text against the processed corpus, without an LLM."""
+    """Check indexed IDs, text, and supplied metadata without an LLM."""
     expected = {chunk["id"]: chunk["text"] for chunk in chunks}
     got = dict(zip(stored["ids"], stored["documents"]))
+    metadata_keys = ("id", "source", "rule_number", "section_title", "page",
+                     "content_sha256", "versioned_id", "source_url",
+                     "source_sha256", "parser_version")
+    expected_metadata = {chunk["id"]: {key: chunk[key] for key in metadata_keys
+                                       if chunk.get(key) is not None} for chunk in chunks}
+    got_metadata = (dict(zip(stored["ids"], stored["metadatas"]))
+                    if stored.get("metadatas") is not None else None)
     duplicate_chunk_ids = len(chunks) - len(expected)
     duplicate_index_ids = len(stored["ids"]) - len(got)
     missing = sorted(expected.keys() - got.keys())
     extra = sorted(got.keys() - expected.keys())
     changed = sorted(key for key in expected.keys() & got.keys() if expected[key] != got[key])
+    changed_metadata = (sorted(key for key in expected.keys() & got.keys()
+                               if expected_metadata[key] != got_metadata.get(key))
+                        if got_metadata is not None else [])
     digest = hashlib.sha256()
     for key in sorted(got):
         digest.update(key.encode("utf-8"))
@@ -100,12 +119,17 @@ def corpus_report(chunks: list[dict], stored: dict) -> dict:
     by_source = {}
     for chunk in chunks:
         by_source[chunk["source"]] = by_source.get(chunk["source"], 0) + 1
+    metadata_sha256 = (hashlib.sha256(json.dumps(got_metadata, sort_keys=True).encode()).hexdigest()
+                       if got_metadata is not None else None)
     return {"expected_count": len(chunks), "indexed_count": len(got),
             "index_sha256": digest.hexdigest(),
+            "metadata_sha256": metadata_sha256,
             "duplicate_chunk_ids": duplicate_chunk_ids,
             "duplicate_index_ids": duplicate_index_ids, "missing_ids": missing,
-            "extra_ids": extra, "stale_text_ids": changed, "by_source": by_source,
-            "complete": not (duplicate_chunk_ids or duplicate_index_ids or missing or extra or changed)}
+            "extra_ids": extra, "stale_text_ids": changed,
+            "stale_metadata_ids": changed_metadata, "by_source": by_source,
+            "complete": not (duplicate_chunk_ids or duplicate_index_ids or missing or extra or
+                             changed or changed_metadata)}
 
 
 def invalid_evidence_labels(dataset: dict, chunks: list[dict]) -> list[str]:

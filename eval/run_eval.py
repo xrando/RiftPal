@@ -63,7 +63,7 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         from rag_chain import CHROMA_DIR, COLLECTION_NAME
 
         collection = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME)
-        corpus = corpus_report(chunks, collection.get(include=["documents"]))
+        corpus = corpus_report(chunks, collection.get(include=["documents", "metadatas"]))
         if not corpus["complete"] and not args.allow_incomplete:
             raise ValueError(f"Index incomplete/stale: {corpus['indexed_count']}/{corpus['expected_count']} chunks, "
                              f"{len(corpus['stale_text_ids'])} stale; run python src/index.py")
@@ -101,7 +101,8 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         from langchain_chroma import Chroma
         from langchain_voyageai import VoyageAIEmbeddings
         from voyageai.error import RateLimitError
-        from rag_chain import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, TOP_K, pin_explicit_rules, source_filter
+        from rag_chain import (CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, TOP_K,
+                               pin_explicit_rules, select_context, source_filter)
 
         load_dotenv(ROOT / ".env")
         store = Chroma(collection_name=COLLECTION_NAME,
@@ -116,7 +117,8 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
             except RateLimitError:
                 time.sleep(65)
                 docs = store.similarity_search(question, **kwargs)
-            return {"sources": pin_explicit_rules(store, question, docs)}
+            return {"sources": select_context(question,
+                                               pin_explicit_rules(store, question, docs))}
     elif args.mode == "full":
         from rag_chain import build_chain
 

@@ -21,7 +21,7 @@ from review_packet import render_packet
 from rag_chain import (invalid_citation_refs, missing_answer_citation,
                        missing_combat_trigger_condition,
                        missing_death_trigger_order, missing_deck_check_extension,
-                       missing_sideboard_conditions, pin_explicit_rules,
+                       missing_sideboard_conditions, pin_explicit_rules, select_context,
                        remove_refusal_citations, source_filter)
 
 
@@ -136,6 +136,17 @@ class EvaluationTests(unittest.TestCase):
         store.get.assert_called_once_with(where={"rule_number": "117."},
                                           include=["documents", "metadatas"])
 
+    def test_context_budget_preserves_named_rule_and_skips_long_noise(self):
+        from langchain_core.documents import Document
+        docs = [Document(page_content="Unrelated " * 1000,
+                         metadata={"id": "noise", "rule_number": "999."}),
+                Document(page_content="117. Mulligan: draw and recycle.",
+                         metadata={"id": "rule", "rule_number": "117.",
+                                   "section_title": "Mulligan"})]
+        selected = select_context("What does Rule 117 say about mulligan?", docs,
+                                  max_chars=100)
+        self.assertEqual([doc.metadata["id"] for doc in selected], ["rule"])
+
     def test_definition_question_pins_exact_section(self):
         from langchain_core.documents import Document
 
@@ -193,18 +204,25 @@ class EvaluationTests(unittest.TestCase):
         from langchain_core.documents import Document
 
         docs = [Document(page_content="current", metadata={"id": "a", "source": "core_rules"})]
-        store = Mock()
-        store.get.side_effect = [{"ids": ["a"], "documents": ["stale"]},
-                                 {"ids": ["a"], "documents": ["stale"]}]
+        collection = Mock()
+        collection.get.side_effect = [{"ids": ["a"], "documents": ["stale"],
+                                       "metadatas": [docs[0].metadata]},
+                                      {"ids": ["a"], "documents": ["stale"],
+                                       "metadatas": [docs[0].metadata]}]
+        client = Mock()
+        client.get_or_create_collection.return_value = collection
         with tempfile.TemporaryDirectory() as directory, \
-             patch("index.Chroma", return_value=store), \
+             patch("index.PersistentClient", return_value=client), \
+             patch("index.Chroma"), \
              patch("index.VoyageAIEmbeddings"), \
              patch("index.INDEX_STATE_PATH", Path(directory) / "index_state.json"):
             with self.assertRaisesRegex(ValueError, "Index validation failed"):
                 build_index(docs)
             self.assertFalse((Path(directory) / "index_state.json").exists())
-            store.get.side_effect = [{"ids": ["a"], "documents": ["current"]},
-                                     {"ids": ["a"], "documents": ["current"]}]
+            collection.get.side_effect = [{"ids": ["a"], "documents": ["current"],
+                                           "metadatas": [docs[0].metadata]},
+                                          {"ids": ["a"], "documents": ["current"],
+                                           "metadatas": [docs[0].metadata]}]
             build_index(docs)
             state = json.loads((Path(directory) / "index_state.json").read_text())
             self.assertEqual(state["chunk_count"], 1)
@@ -214,18 +232,23 @@ class EvaluationTests(unittest.TestCase):
         from langchain_core.documents import Document
 
         docs = [Document(page_content="new", metadata={"id": "a", "source": "core_rules"})]
-        store = Mock()
-        store.get.side_effect = [{"ids": ["a", "old"], "documents": ["stale", "removed"]},
-                                 {"ids": ["a"], "documents": ["new"]}]
+        collection = Mock()
+        collection.get.side_effect = [
+            {"ids": ["a", "old"], "documents": ["stale", "removed"],
+             "metadatas": [docs[0].metadata, {"id": "old", "source": "core_rules"}]},
+            {"ids": ["a"], "documents": ["new"], "metadatas": [docs[0].metadata]}]
+        client = Mock()
+        client.get_or_create_collection.return_value = collection
         embeddings = Mock()
         embeddings.embed_documents.return_value = [[0.1, 0.2]]
         with tempfile.TemporaryDirectory() as directory, \
-             patch("index.Chroma", return_value=store), \
+             patch("index.PersistentClient", return_value=client), \
+             patch("index.Chroma"), \
              patch("index.VoyageAIEmbeddings", return_value=embeddings), \
              patch("index.INDEX_STATE_PATH", Path(directory) / "index_state.json"):
             build_index(docs)
-        store._collection.upsert.assert_called_once()
-        store.delete.assert_called_once_with(ids=["old"])
+        collection.upsert.assert_called_once()
+        collection.delete.assert_called_once_with(ids=["old"])
 
     def test_retrieval_metrics_use_source_qualified_rules(self):
         case = {"expected_evidence": ["tournament_rules:402"]}
