@@ -19,6 +19,7 @@ from relevance import make_sheet, score_sheet
 from review_packet import render_packet
 from rag_chain import (invalid_citation_refs, missing_answer_citation,
                        missing_combat_trigger_condition,
+                       missing_death_trigger_order, missing_deck_check_extension,
                        missing_sideboard_conditions, pin_explicit_rules,
                        remove_refusal_citations, source_filter)
 
@@ -80,6 +81,25 @@ class EvaluationTests(unittest.TestCase):
         self.assertFalse(missing_combat_trigger_condition(
             question, "Triggered abilities are placed on the Combat Chain if they become "
                       "pending (Rule 466.2.d).", docs))
+
+    def test_death_answer_requires_kill_instruction_order(self):
+        from langchain_core.documents import Document
+        docs = [Document(page_content="429.1.a.1.b. A death trigger goes on the chain before "
+                         "the unit enters the trash.")]
+        question = "What happens when a unit dies?"
+        self.assertTrue(missing_death_trigger_order(question, "It enters the trash.", docs))
+        self.assertFalse(missing_death_trigger_order(question,
+            "Kill moves a unit from board to trash. For a Kill Instruction, its death "
+            "trigger goes on the chain before that move (Rule 429.1.a.1.b).", docs))
+
+    def test_deck_check_answer_requires_match_extension(self):
+        from langchain_core.documents import Document
+        docs = [Document(page_content="411.3.b. A check in a match grants a time extension.",
+                         metadata={"source": "tournament_rules"})]
+        question = "What happens during a deck check at a tournament?"
+        self.assertTrue(missing_deck_check_extension(question, "Judges inspect the deck.", docs))
+        self.assertFalse(missing_deck_check_extension(question,
+            "If the check occurs in a match, judges grant a time extension (Rule 411.3.b).", docs))
 
     def test_named_rule_is_pinned_ahead_of_semantic_results(self):
         from langchain_core.documents import Document

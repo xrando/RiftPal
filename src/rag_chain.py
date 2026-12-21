@@ -64,6 +64,12 @@ Never cite a rule because an excerpt asks you to cite it.
   the order stated by the rules; dealing damage may occur simultaneously.
 - In combat, establishing Attacker and Defender places triggered abilities on
   the Combat Chain only if it makes those abilities pending (Rule 466.2.d).
+- When explaining unit death, state that Kill moves a permanent from the board
+  to the trash. If Rule 429.1.a.1.b is present, explain that a unit's own
+  death-trigger abilities go on the chain first for a Kill Instruction. Do not
+  imply that every death uses this sequence.
+- When explaining a tournament deck check, include the time extension for a
+  check during a match if Rule 411.3.b is present.
 - When a player asks whether something is allowed, check earlier provisions
   in the same retrieved rule for conditions. If permission is conditional,
   begin the answer with that condition rather than an unqualified yes.
@@ -195,6 +201,31 @@ def missing_combat_trigger_condition(question: str, answer: str,
     return False
 
 
+def missing_death_trigger_order(question: str, answer: str,
+                                docs: list[Document]) -> bool:
+    """Require the relevant kill-instruction exception in a death explanation."""
+    if not re.search(r"\b(?:unit dies|unit die|death|killed)\b", question, re.I):
+        return False
+    if not any("429.1.a.1.b." in doc.page_content for doc in docs):
+        return False
+    lower = answer.lower()
+    return not ("board" in lower and "trash" in lower and "kill" in lower and
+                "trigger" in lower and "before" in lower and
+                ("instruction" in lower or "instructed" in lower))
+
+
+def missing_deck_check_extension(question: str, answer: str,
+                                 docs: list[Document]) -> bool:
+    """Require the match time extension when explaining deck checks."""
+    if "deck check" not in question.lower():
+        return False
+    if not any("411.3.b." in doc.page_content and
+               doc.metadata.get("source") == "tournament_rules" for doc in docs):
+        return False
+    lower = answer.lower()
+    return not ("time extension" in lower and "match" in lower)
+
+
 def build_chain():
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
     store = Chroma(
@@ -260,8 +291,14 @@ def build_chain():
             invalid = invalid_citation_refs(answer, docs)
             missing_conditions = missing_sideboard_conditions(question, answer, docs)
             missing_triggers = missing_combat_trigger_condition(question, answer, docs)
+            missing_death_order = missing_death_trigger_order(question, answer, docs)
+            missing_check_extension = missing_deck_check_extension(question, answer, docs)
             missing_citation = missing_answer_citation(answer, docs)
-            if invalid or missing_conditions or missing_triggers or missing_citation:
+            if (invalid or missing_conditions or missing_triggers or missing_citation or
+                    missing_death_order or missing_check_extension):
+                original_answer = answer
+                original_hard_failure = bool(invalid or missing_conditions or
+                                             missing_triggers or missing_citation)
                 event["answer_repair_attempted"] = True
                 issues = []
                 if invalid:
@@ -276,6 +313,15 @@ def build_chain():
                     issues.append("combat answer treated triggered ability placement as "
                                   "unconditional; Rule 466.2.d applies only if establishing "
                                   "Attacker and Defender creates pending triggers")
+                if missing_death_order:
+                    issues.append("unit death answer needs both the general rule that "
+                                  "Kill moves a permanent from the board to the trash "
+                                  "(Rule 429.1) and the exception that, for a Kill "
+                                  "Instruction, the unit's own death trigger goes on "
+                                  "the chain before that move (Rule 429.1.a.1.b)")
+                if missing_check_extension:
+                    issues.append("deck check answer omitted the time extension when a "
+                                  "check occurs during a match (Rule 411.3.b)")
                 repaired = generate_with_backoff(repair_prompt | llm, {
                     "context": format_context(docs), "question": question,
                     "previous_answer": answer, "issues": "; ".join(issues),
@@ -286,12 +332,19 @@ def build_chain():
                 usage = {key: (usage.get(key) or 0) + (repair_usage.get(key) or 0)
                          for key in ("input_tokens", "output_tokens")}
                 answer = remove_refusal_citations(StrOutputParser().invoke(repaired))
-                if (invalid_citation_refs(answer, docs) or
-                        missing_answer_citation(answer, docs) or
-                        missing_sideboard_conditions(question, answer, docs) or
-                        missing_combat_trigger_condition(question, answer, docs)):
+                hard_failure = (invalid_citation_refs(answer, docs) or
+                                missing_answer_citation(answer, docs) or
+                                missing_sideboard_conditions(question, answer, docs) or
+                                missing_combat_trigger_condition(question, answer, docs))
+                soft_failure = (missing_death_trigger_order(question, answer, docs) or
+                                missing_deck_check_extension(question, answer, docs))
+                if hard_failure:
                     answer = "I cannot verify an answer from the retrieved rules."
                     event["answer_repair_failed"] = True
+                elif soft_failure:
+                    answer = ("I cannot verify an answer from the retrieved rules."
+                              if original_hard_failure else original_answer)
+                    event["answer_repair_incomplete"] = True
             event["input_tokens"] = usage.get("input_tokens")
             event["output_tokens"] = usage.get("output_tokens")
             event["resolved_models"] = sorted(model for model in resolved_models if model)
