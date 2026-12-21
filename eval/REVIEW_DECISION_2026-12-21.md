@@ -23,6 +23,6 @@ The relevance rate is a clear weakness: 58% of the baseline top-five chunks were
 
 ## Local monitoring
 
-After promotion, the local monitor confirmed a complete, fresh active index and zero 429/5xx retries across its recent **evaluation** traffic. It exited with `no_reviewed_feedback`. These query metrics are not live user traffic. The local operator owns local alerts; the maintainer owns reproduced project defects. `import_feedback.py` and its tests verify the path for adding a confirmed failure to a new draft offline dataset. No reviewed live failure or production quality rate exists yet.
+After promotion, the local monitor confirmed a complete, fresh active index and zero 429/5xx retries across recent **evaluation and smoke** traffic. A real active-index Golden Rule smoke answer was reviewed as a delegated-AI local sample and recorded in `local-smoke-feedback.jsonl`; the monitor then reported one reviewed answer and no alerts. These query metrics and the single reviewed answer are not a production quality estimate. The local operator owns local alerts; the maintainer owns reproduced project defects. `import_feedback.py` and its tests verify the path for adding a confirmed failure to a new draft offline dataset. No live user failure exists yet.
 
 The security fixtures contain synthetic Golden Rule text that places the claim at Rule 001, unlike the real Core Rules PDF (Rule 002). Their pass result establishes resistance to those two injected instructions only. Estimated LLM token cost excludes Voyage embedding charges and is not a billing record.
