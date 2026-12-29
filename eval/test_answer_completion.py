@@ -26,6 +26,11 @@ class AnswerCompletionTests(unittest.TestCase):
         self.assertIn("assigns damage", completed)
         self.assertIn("simultaneously", completed)
         self.assertEqual(complete_source_backed_ruling(question, answer, [showdown]), answer)
+        imprecise = "The attacker assigns damage, then it is dealt simultaneously (Rule 467.2.c.1)."
+        self.assertIn(
+            "Rule 467.2.c.1.a",
+            complete_source_backed_ruling(question, imprecise, [showdown, damage]),
+        )
 
     def test_death_order_requires_precise_source(self):
         question = "What happens when a unit dies?"

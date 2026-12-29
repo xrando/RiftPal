@@ -355,7 +355,11 @@ def complete_source_backed_ruling(question: str, answer: str, docs: list[Documen
         )
     if (
         re.search(r"\bhow does combat work\b", question, re.I)
-        and ("assign" not in answer.lower() or "simultane" not in answer.lower())
+        and (
+            "assign" not in answer.lower()
+            or "simultane" not in answer.lower()
+            or "Rule 467.2.c.1.a" not in answer
+        )
         and all(ref in text for ref in ("466.2.c.", "467.1.", "467.2.c.", "467.2.c.1.a."))
     ):
         return (
