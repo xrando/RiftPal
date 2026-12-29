@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-12-29T13:58:24.439163+00:00",
+  "decision": "no-go",
+  "gate_sha256": "d449b365fd1a4e0c51110035296b4ad2d2d4e7909eff010434ee11bd762414ad",
+  "candidate_run_sha256": "e51cd95fa3449f33631be55c7fe94afbe172afe9c282b02fdf6034e560fa9c40",
+  "candidate_review_sha256": "b2f17a176e45fdf3400f62003e30aeafeb7f3c9133d959abece73cf24c371e88",
+  "thresholds_sha256": "54194b9ae78ff07b192bbeaf70ae454a77c4fc4aea3f06907c9cb69d01c329fd",
+  "baseline_run_sha256": "9ebbd2146f6a87ba503adf32698b1d4e04c867322fc1f7fc89f721bf53811a2e",
+  "baseline_review_sha256": "888f6417508bb5381a85c10c9d61040e61ffece6fd38056c899927631b03b89a",
+  "by_slice": {
+    "abstention": {
+      "cases": 2,
+      "correct": 1.0,
+      "grounded": 1.0,
+      "citations_supported": 1.0,
+      "abstention_correct": 1.0,
+      "supported_claim_rate": null,
+      "reviewed_irrelevant_rate": 1.0,
+      "p50_latency_seconds": 1.34,
+      "p95_latency_seconds": 10.302
+    },
+    "core": {
+      "cases": 12,
+      "correct": 0.9166666666666666,
+      "grounded": 1.0,
+      "citations_supported": 1.0,
+      "abstention_correct": 1.0,
+      "supported_claim_rate": 1.0,
+      "reviewed_irrelevant_rate": 0.5087719298245614,
+      "p50_latency_seconds": 5.762,
+      "p95_latency_seconds": 22.636
+    },
+    "tournament": {
+      "cases": 6,
+      "correct": 0.8333333333333334,
+      "grounded": 1.0,
+      "citations_supported": 1.0,
+      "abstention_correct": 1.0,
+      "supported_claim_rate": 1.0,
+      "reviewed_irrelevant_rate": 0.5555555555555556,
+      "p50_latency_seconds": 1.51,
+      "p95_latency_seconds": 9.716
+    }
+  },
+  "failures": [
+    "banned-cards regressed from the reviewed baseline"
+  ]
+}

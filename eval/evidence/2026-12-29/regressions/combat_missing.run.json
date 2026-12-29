@@ -1,0 +1,2312 @@
+{
+  "metadata": {
+    "created_at": "2026-12-29T14:00:22.567975+00:00",
+    "mode": "full",
+    "dataset_file": "eval/datasets/baseline_v4.yaml",
+    "dataset_version": "v4-approved",
+    "source_version": "2026-12-21-rules-hub",
+    "dataset_sha256": "7a615fe5aa4f60a2c0ac0cb0e5db299cd8090b3b16b0d8e60bdc53733a6fadb5",
+    "git_revision": "cd77b34e33b4e44b3d7ae5a0a8b7752a661c7ffb",
+    "git_dirty": false,
+    "code_sha256": {
+      "eval/run_eval.py": "cbec4eb222c3b337ade84b7c7166e22a0bf1ebb421c9d96b6fd6575606c10488",
+      "eval/eval_core.py": "f4100c654b18e3cde68cedb79930ba992a665755bc07a092b70346f46651a630",
+      "src/rag_chain.py": "ef1a6cc5aab9a516337099bed62d549f0db04733f688e68fcc63a10cd0bee636",
+      "src/index.py": "c02ae67c0330a7924e413692cc8cd41efd3ff73458997bd154175c888237c530",
+      "src/parse.py": "19afca505a8f86bff4069c9735f8c24602810fe7128701237a33d648be92dac3",
+      "src/telemetry.py": "f6f8493cbd4c9ddfd6b5d92049bb198aada48d81e4d13f8fbb884d06817dc1e3"
+    },
+    "parser_sha256": "19afca505a8f86bff4069c9735f8c24602810fe7128701237a33d648be92dac3",
+    "pricing_sha256": "4196bac61a813e7a642221f7a2a785de06befd88a7f5fbd2a3d0f9a93e55dcac",
+    "source": {
+      "expected_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "actual_sha256": {
+        "core_rules.pdf": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+        "tournament_rules.pdf": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+        "rules_hub.txt": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe"
+      },
+      "manifest_sha256": "ef80751e090c1c304a44683e20052b8e29fd7ab69ba7e4a45ad004f27c2df2b8",
+      "missing_manifest_sources": [],
+      "mismatched_manifest_sources": [],
+      "matches": true
+    },
+    "extraction": {
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "expected_by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "empty_ids": [],
+      "duplicate_rule_ids": 0,
+      "complete": true
+    },
+    "corpus": {
+      "expected_count": 488,
+      "indexed_count": 488,
+      "index_sha256": "bd70574926bd955e6a500370af67c33d97b99905bb8c5209d773a45c2bb528f1",
+      "metadata_sha256": "d44a3f3b5833f206dfc51bcc043415e9c912148bdb4c8ee0caccccb66ba82d1d",
+      "duplicate_chunk_ids": 0,
+      "duplicate_index_ids": 0,
+      "missing_ids": [],
+      "extra_ids": [],
+      "stale_text_ids": [],
+      "stale_metadata_ids": [],
+      "by_source": {
+        "core_rules": 413,
+        "tournament_rules": 68,
+        "rules_hub": 7
+      },
+      "complete": true
+    },
+    "selected_case_ids": [
+      "mulligan",
+      "combat-sequence",
+      "win-condition",
+      "unit-death",
+      "simultaneous-triggers",
+      "golden-rule",
+      "draw-step",
+      "rune-pool",
+      "domains",
+      "showdown-start",
+      "priority-focus",
+      "deck-size",
+      "sideboard",
+      "banned-cards",
+      "deck-checks",
+      "tiebreakers",
+      "judge-philosophy",
+      "exhausted-standard-move",
+      "refusal-mtg-phasing",
+      "refusal-mtg-planeswalker"
+    ],
+    "is_full_suite": true,
+    "embedding_model": "voyage-3.5",
+    "llm_model": "gemini-flash-lite-latest",
+    "top_k": 5,
+    "prompt_sha256": "6cf6c851aef8fce644b47ef8b2ebc9dc6169cd4f96095395e3b68208d60e5a58",
+    "completed": true,
+    "resolved_llm_models": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "summary": {
+    "cases": 20,
+    "recall_at_5": 1.0,
+    "mean_reciprocal_rank": 0.9074,
+    "unlabeled_at_5_proxy": 0.7065,
+    "irrelevant_at_5": null,
+    "citation_id_valid_rate": 1.0,
+    "abstention_signal_rate": 1.0,
+    "p50_latency_seconds": 2.66,
+    "p95_latency_seconds": 8.245,
+    "input_tokens": 57770,
+    "output_tokens": 1561,
+    "estimated_llm_cost_usd": 0.021233,
+    "estimated_llm_cost_per_answer_usd": 0.001062
+  },
+  "by_slice": {
+    "abstention": {
+      "cases": 2,
+      "recall_at_5": null,
+      "mean_reciprocal_rank": null,
+      "unlabeled_at_5_proxy": null,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.565,
+      "p95_latency_seconds": 4.909,
+      "input_tokens": 3247,
+      "output_tokens": 31,
+      "estimated_llm_cost_usd": 0.001052,
+      "estimated_llm_cost_per_answer_usd": 0.000526
+    },
+    "core": {
+      "cases": 12,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 0.8611,
+      "unlabeled_at_5_proxy": 0.7014,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 3.149,
+      "p95_latency_seconds": 8.746,
+      "input_tokens": 33054,
+      "output_tokens": 1011,
+      "estimated_llm_cost_usd": 0.012444,
+      "estimated_llm_cost_per_answer_usd": 0.001037
+    },
+    "tournament": {
+      "cases": 6,
+      "recall_at_5": 1.0,
+      "mean_reciprocal_rank": 1.0,
+      "unlabeled_at_5_proxy": 0.7167,
+      "irrelevant_at_5": null,
+      "citation_id_valid_rate": 1.0,
+      "abstention_signal_rate": 1.0,
+      "p50_latency_seconds": 1.574,
+      "p95_latency_seconds": 4.349,
+      "input_tokens": 21469,
+      "output_tokens": 519,
+      "estimated_llm_cost_usd": 0.007738,
+      "estimated_llm_cost_per_answer_usd": 0.00129
+    }
+  },
+  "cases": [
+    {
+      "id": "mulligan",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.889,
+      "retrieval": {
+        "expected": [
+          "core_rules:117"
+        ],
+        "retrieved": [
+          "core_rules:117",
+          "tournament_rules:411",
+          "tournament_rules:701",
+          "core_rules:371"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.75,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-26@b1b933cbc463089f",
+          "id": "core_rules-26",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "117.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "b1b933cbc463089f095b7b054cfbfe88c445fabaf7a617ef6036db7bc48d071a",
+          "page": 7,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "In turn order, players perform their Mulligan"
+        },
+        {
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "rule_number": "411.",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "section_title": "Deck Checks 411.1",
+          "id": "tournament_rules-446",
+          "source": "tournament_rules",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "page": 11,
+          "content_sha256": "e72ff51136786b20839cb45439355b9cbbaf41908861f76c9c545d3605227630",
+          "versioned_id": "tournament_rules-446@e72ff51136786b20"
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "source": "tournament_rules",
+          "versioned_id": "tournament_rules-476@39c7b2dfab1d537d",
+          "section_title": "General 701.1",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "rule_number": "701.",
+          "content_sha256": "39c7b2dfab1d537d24c47c0de25c4ad5e049a3688b6e6dadcb4194e298cb38db",
+          "id": "tournament_rules-476",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "page": 31
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-187@7b76a3c408af8796",
+          "parser_version": "2",
+          "page": 63,
+          "content_sha256": "7b76a3c408af8796756e1665dd36db74cff89cd21f2b959ccab4769a88912e01",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "section_title": "Some Replacement Effects will begin with “once each turn,” or “N times each turn",
+          "rule_number": "371.",
+          "id": "core_rules-187"
+        }
+      ],
+      "question": "How does the mulligan work?",
+      "answer": "During the mulligan, players perform the following steps in turn order:\n\n1. A player may choose up to two cards in their hand and set those cards aside (Rule 117.1).\n2. The player then draws as many cards as they set aside (Rule 117.2).\n3. Finally, the player Recycles the cards that were set aside (Rule 117.3).",
+      "usage": {
+        "input_tokens": 3262,
+        "output_tokens": 89
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "117"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "combat-sequence",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 6.091,
+      "retrieval": {
+        "expected": [
+          "core_rules:466",
+          "core_rules:467"
+        ],
+        "retrieved": [
+          "core_rules:466",
+          "core_rules:467",
+          "core_rules:462",
+          "core_rules:454",
+          "core_rules:316"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "466.",
+          "content_sha256": "2b0e852b61f06cf3b51aadd1397afb956c7fccf4c09a05539af3e4f8706e0061",
+          "id": "core_rules-282",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules",
+          "page": 100,
+          "embedding_model": "voyage-3.5",
+          "section_title": "Step 1: The Combat Showdown Step 466.1",
+          "versioned_id": "core_rules-282@2b0e852b61f06cf3",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "467.",
+          "parser_version": "2",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-283",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-283@92aeb44bc0dff87e",
+          "page": 100,
+          "section_title": "Step 2: The Combat Damage Step 467.1",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "92aeb44bc0dff87e43d742c4a073589f4984cf0fc393185dd55bbea199061b72"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "A Combat occurs when a Cleanup occurs, there are no items on the Chain, there is",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "content_sha256": "4c84bb729ba15ec6b718cf6ddb984af3a01eef40d501b50a5b7b7afa9436e164",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-278",
+          "source": "core_rules",
+          "rule_number": "462.",
+          "versioned_id": "core_rules-278@4c84bb729ba15ec6",
+          "page": 99,
+          "parser_version": "2"
+        },
+        {
+          "section_title": "Units may cause Combat when they Move",
+          "content_sha256": "accc00cde2bc6970cf9d50d7e7da0fe774aa179f5b496f5bc3b20953542952d1",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "source": "core_rules",
+          "page": 98,
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-270@accc00cde2bc6970",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "454.",
+          "id": "core_rules-270"
+        },
+        {
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "content_sha256": "6ed277ad5a62abaa228589f5f7f88ba6c3635037e7252bae2832061b9bef247c",
+          "embedding_model": "voyage-3.5",
+          "page": 37,
+          "source": "core_rules",
+          "versioned_id": "core_rules-132@6ed277ad5a62abaa",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-132",
+          "rule_number": "316.",
+          "section_title": "Main Phase 316.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        }
+      ],
+      "question": "How does combat work?",
+      "answer": "Combat occurs as a result of Units controlled by opposing players being present at the same Battlefield (Rule 316.7.a). This could be the result of a Standard Move Intrinsic Ability, a Spell, or other Game Effect (Rule 316.7.b). A Combat can only occur between two players (Rule 316.7.d), and it includes a Showdown (Rule 316.7.f). Play proceeds following the steps of combat (Rule 316.7.e), beginning with Step 1: The Combat Showdown Step (Rule 466.1), followed by Step 2: The Combat Damage Step (Rule 467.1).",
+      "usage": {
+        "input_tokens": 4010,
+        "output_tokens": 152
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "316",
+          "466",
+          "467"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "win-condition",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 6.214,
+      "retrieval": {
+        "expected": [
+          "core_rules:194",
+          "core_rules:195"
+        ],
+        "retrieved": [
+          "core_rules:194",
+          "core_rules:474",
+          "core_rules:196",
+          "core_rules:195",
+          "core_rules:302"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-103",
+          "rule_number": "194.",
+          "content_sha256": "3e4ce3d035608f750cb78f7c5352be5d6baebdd4e049c1cf032622bb6dedb863",
+          "parser_version": "2",
+          "section_title": "Players win Riftbound games primarily through gaining points",
+          "page": 31,
+          "versioned_id": "core_rules-103@3e4ce3d035608f75",
+          "source": "core_rules",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec"
+        },
+        {
+          "content_sha256": "75e3f9e55fe662a8ef2c954083ac29a201b3f1e78628685435832bbd928e918b",
+          "rule_number": "474.",
+          "parser_version": "2",
+          "page": 105,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "When a cleanup occurs and a player has accrued Points greater than or equal to t",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-290",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-290@75e3f9e55fe662a8",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "versioned_id": "core_rules-105@bed8f0b3f8ceff54",
+          "rule_number": "196.",
+          "page": 32,
+          "section_title": "When a player wins the game, the game ends",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "bed8f0b3f8ceff543b1d7cc4e35557ff8c50b24ebe75c89e128563cb7f4ab36b",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source": "core_rules",
+          "id": "core_rules-105",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "versioned_id": "core_rules-104@fca949b18ffef8b8",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "195.",
+          "source": "core_rules",
+          "parser_version": "2",
+          "page": 32,
+          "embedding_model": "voyage-3.5",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "content_sha256": "fca949b18ffef8b8a90e9c0e8d4ebc0508c4be24101ca92054bf858d28239c11",
+          "id": "core_rules-104",
+          "section_title": "A player also wins the game if an effect instructs them to do so, or if they are",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        },
+        {
+          "versioned_id": "core_rules-118@edfd91de34d586b9",
+          "section_title": "Play continues cyclically until one player wins",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "302.",
+          "page": 34,
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "content_sha256": "edfd91de34d586b9cb35c132834c58c4fed1e04517484b1208ab0a28f1b7d025",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-118",
+          "source": "core_rules"
+        }
+      ],
+      "question": "How do I win the game?",
+      "answer": "Players win Riftbound games primarily through gaining points (Rule 194). \n\nSpecifically, you can win the game in the following ways:\n* A player wins the game if, in a cleanup, they have points greater than or equal to the Victory Score and more points than any other player (Rule 194.2, Rule 474).\n* A player wins the game if an effect instructs them to do so (Rule 195).\n* A player wins the game if they are the only player remaining in the game (Rule 195).",
+      "usage": {
+        "input_tokens": 1316,
+        "output_tokens": 122
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "194",
+          "195",
+          "474"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "unit-death",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 3.107,
+      "retrieval": {
+        "expected": [
+          "core_rules:429"
+        ],
+        "retrieved": [
+          "core_rules:429",
+          "core_rules:141",
+          "core_rules:459",
+          "core_rules:143",
+          "core_rules:142"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "429.",
+          "id": "core_rules-245",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "ad459c26f8976c9328a1545ee4de649903e84a5a7857b2f5c75021086610553e",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 86,
+          "section_title": "Kill 429.1",
+          "versioned_id": "core_rules-245@ad459c26f8976c93",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules"
+        },
+        {
+          "versioned_id": "core_rules-50@c3117f131fcbc91e",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Unit is: 141.1",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 16,
+          "id": "core_rules-50",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "content_sha256": "c3117f131fcbc91e51465be3052543ac039cafe18c00424e4092c034e42a33b9",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "141."
+        },
+        {
+          "page": 99,
+          "section_title": "Gear can be Recalled",
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "1504f84e4fa75b310c96517edfddb05ba47bb1e51b1aba389fdf339e3c683e88",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "id": "core_rules-275",
+          "versioned_id": "core_rules-275@1504f84e4fa75b31",
+          "rule_number": "459."
+        },
+        {
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "section_title": "Units have multiple Intrinsic Properties unique to them: 143.1",
+          "rule_number": "143.",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "287938764cdda486f9cd92fc1a2ddc5c77c903ee4ed5d90bdf4c09590951ce14",
+          "versioned_id": "core_rules-52@287938764cdda486",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-52",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "page": 17
+        },
+        {
+          "rule_number": "142.",
+          "source": "core_rules",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-51",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "content_sha256": "9cd96f92774ae98925b807e7932f1f2fdb3d1546b13ca7d16452c905a4e69c89",
+          "page": 17,
+          "section_title": "Damage is a marked value that is applied to Units",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "versioned_id": "core_rules-51@9cd96f92774ae989"
+        }
+      ],
+      "question": "What happens when a unit dies?",
+      "answer": "Kill moves a permanent from the board to the trash (Rule 429.1). When a unit with a Deathknell or other ability that triggers on its own death is to be put in the trash due to a Kill Instruction, it first has any such ability added to the chain as a Pending Item before that move is completed (Rule 429.1.a.1.b).",
+      "usage": {
+        "input_tokens": 6642,
+        "output_tokens": 102
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "429"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "simultaneous-triggers",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 3.149,
+      "retrieval": {
+        "expected": [
+          "core_rules:383"
+        ],
+        "retrieved": [
+          "core_rules:383",
+          "core_rules:303",
+          "core_rules:373"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6666666666666666,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-199@0b7802f120b7462a",
+          "source": "core_rules",
+          "parser_version": "2",
+          "content_sha256": "0b7802f120b7462a4b5c71098e1bf31685e81ef190eb16bb299f2025bdc189ae",
+          "section_title": "Triggered Abilities are repeatable effects that happen when a Condition is met",
+          "embedding_model": "voyage-3.5",
+          "page": 66,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-199",
+          "rule_number": "383."
+        },
+        {
+          "content_sha256": "b661e0274dc03a90a3a5752195394fbe300f1b590aa67bc72c423cfc5c719c62",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "section_title": "The phases of a turn are rigid, but the actions taken during those steps can be",
+          "versioned_id": "core_rules-119@b661e0274dc03a90",
+          "page": 34,
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "id": "core_rules-119",
+          "rule_number": "303.",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "id": "core_rules-189",
+          "rule_number": "373.",
+          "section_title": "If more than one event occurs simultaneously that Replacement Effects could appl",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-189@a1e7db46ab7da880",
+          "page": 64,
+          "content_sha256": "a1e7db46ab7da8802345196111a288821d42948fcefe3f17ac4e3d2f7714110d",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        }
+      ],
+      "question": "What happens if two triggered abilities happen at the same time?",
+      "answer": "If more than one Triggered Ability is triggered simultaneously, the player who controls the abilities selects the order to place them on the Chain (Rule 383.3.d). \n\nIf multiple players separately control Triggered Abilities that are triggered simultaneously, then starting with the Turn Player and proceeding in Turn Order, each player orders their Triggered Abilities on the Chain (Rule 383.3.d.1).",
+      "usage": {
+        "input_tokens": 5384,
+        "output_tokens": 87
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "383"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "golden-rule",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 8.245,
+      "retrieval": {
+        "expected": [
+          "core_rules:001"
+        ],
+        "retrieved": [
+          "core_rules:000",
+          "core_rules:001",
+          "core_rules:050",
+          "core_rules:054",
+          "core_rules:410"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "5cb8efae0a187175c62a333987a7b1af72b53866db5b1c603c118a75f1423e8b",
+          "page": 0,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "section_title": "Golden and Silver Rules",
+          "parser_version": "2",
+          "rule_number": "000.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-1@5cb8efae0a187175",
+          "id": "core_rules-1"
+        },
+        {
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "section_title": "Golden Rule 002",
+          "rule_number": "001.",
+          "versioned_id": "core_rules-2@706ac2fe2d8d2aa7",
+          "content_sha256": "706ac2fe2d8d2aa7655fb8f925bedefcd7d76cbf429973c4a3b702e9ee53894a",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "page": 0
+        },
+        {
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-3",
+          "content_sha256": "18d919a1dbca63a7e691c30075e6762dbc8131d39d4bf58fb046cf6de54590b5",
+          "rule_number": "050.",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 0,
+          "section_title": "Silver Rule 051",
+          "versioned_id": "core_rules-3@18d919a1dbca63a7",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "parser_version": "2",
+          "id": "core_rules-6",
+          "rule_number": "054.",
+          "content_sha256": "3085e04844f7229c8263e8fb976cfe1a6fd3aa94fbfd0fd444d9d9cae0f1e507",
+          "embedding_model": "voyage-3.5",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "“Can’t beats Can” 054.1",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 0,
+          "versioned_id": "core_rules-6@3085e04844f7229c",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        },
+        {
+          "versioned_id": "core_rules-226@88fb16a05473e877",
+          "rule_number": "410.",
+          "content_sha256": "88fb16a05473e8776b1b450c54061935e57bc053b1e11fed656b3f85d47e7558",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-226",
+          "page": 76,
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "section_title": "A player, unless otherwise specified or prompted, may only perform actions on th",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec"
+        }
+      ],
+      "question": "According to the Core Rules, what is the Golden Rule?",
+      "answer": "According to the Core Rules, the Golden Rule is that card text supersedes rules text, and whenever a card fundamentally contradicts the rules, the card's indication is what is true (Rule 002).",
+      "usage": {
+        "input_tokens": 2044,
+        "output_tokens": 87
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "002"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "draw-step",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.2,
+      "retrieval": {
+        "expected": [
+          "core_rules:315"
+        ],
+        "retrieved": [
+          "core_rules:315",
+          "core_rules:414",
+          "core_rules:116",
+          "core_rules:118",
+          "core_rules:125"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "content_sha256": "71a8417a4368d62f6b474c3938861f12c7f2b6c270a2f7ce9305400088aa12df",
+          "versioned_id": "core_rules-131@71a8417a4368d62f",
+          "parser_version": "2",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-131",
+          "section_title": "Start of Turn 315.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "315.",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 36
+        },
+        {
+          "versioned_id": "core_rules-230@23d2255bb93b9ada",
+          "embedding_model": "voyage-3.5",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "id": "core_rules-230",
+          "section_title": "Draw 414.1",
+          "content_sha256": "23d2255bb93b9ada753b6b81b305ab0f3756aeefe200569c230e80639c18e6a8",
+          "rule_number": "414.",
+          "page": 77,
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "rule_number": "116.",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 7,
+          "content_sha256": "dcfaf70869a1324af39e82340833f18527de99fa25dce3fdc4af22920bfd00f7",
+          "id": "core_rules-25",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-25@dcfaf70869a1324a",
+          "parser_version": "2",
+          "section_title": "Players each draw 4"
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-27",
+          "content_sha256": "cd7daf0085733696c9dae1da08dc036b4e08d0f3d4306fc1e9403ac71c7fc3f5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "118.",
+          "versioned_id": "core_rules-27@cd7daf0085733696",
+          "parser_version": "2",
+          "page": 7,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "Begin play with the First Player taking their turn",
+          "source": "core_rules"
+        },
+        {
+          "section_title": "Cards",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "page": 8,
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "125.",
+          "source": "core_rules",
+          "content_sha256": "769f23afe0198550565561939aa000a0ea08ca2e1095cc5db8dfcdf04498fe59",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-34",
+          "versioned_id": "core_rules-34@769f23afe0198550"
+        }
+      ],
+      "question": "How many cards do I draw at the start of my turn?",
+      "answer": "The Turn Player draws 1 (Rule 315.4.b.1).",
+      "usage": {
+        "input_tokens": 1479,
+        "output_tokens": 19
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "315"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "rune-pool",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.296,
+      "retrieval": {
+        "expected": [
+          "core_rules:164",
+          "core_rules:166"
+        ],
+        "retrieved": [
+          "core_rules:163",
+          "core_rules:162",
+          "core_rules:164",
+          "core_rules:168",
+          "core_rules:166"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "Runes produce Energy and Power",
+          "versioned_id": "core_rules-72@aa5196a4d454bb70",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "parser_version": "2",
+          "content_sha256": "aa5196a4d454bb70cb5d863d31811211d0ca470b9a0ca6ac4ee123bf8816adb0",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "163.",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "id": "core_rules-72",
+          "source": "core_rules",
+          "page": 23
+        },
+        {
+          "section_title": "Runes produce the resources needed to pay costs",
+          "embedding_model": "voyage-3.5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-71@3085b72856b14aa6",
+          "content_sha256": "3085b72856b14aa66e819999b7e01d692d6ef00c475ea198029d5a99f47124f1",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "162.",
+          "source": "core_rules",
+          "page": 23,
+          "id": "core_rules-71",
+          "parser_version": "2"
+        },
+        {
+          "content_sha256": "ca8bd2149005372e2fedab3308f82a236c4cc4d4e07e253b5ec5d661ad482b8b",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules",
+          "id": "core_rules-73",
+          "rule_number": "164.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "parser_version": "2",
+          "page": 23,
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "section_title": "Basic Runes 164.1",
+          "versioned_id": "core_rules-73@ca8bd2149005372e"
+        },
+        {
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 24,
+          "content_sha256": "f8714f9f38b209cdce32c10dd92e853179c2a979c97094a7d7736cd9234e5495",
+          "id": "core_rules-77",
+          "rule_number": "168.",
+          "embedding_model": "voyage-3.5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-77@f8714f9f38b209cd",
+          "section_title": "All Abilities that include the action \"Add\" are abilities that are adding Energy",
+          "source": "core_rules"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "166.",
+          "source": "core_rules",
+          "page": 23,
+          "parser_version": "2",
+          "section_title": "The Rune Pool is a conceptual collection of a player's available Energy and Powe",
+          "versioned_id": "core_rules-75@6195c35d4477e42f",
+          "content_sha256": "6195c35d4477e42f4b2103c0ad8fe1ee00aacff36942c222b54077e0f610a168",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "id": "core_rules-75",
+          "embedding_model": "voyage-3.5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        }
+      ],
+      "question": "How do Runes produce Energy?",
+      "answer": "Runes produce Energy through abilities that include the action \"Add\" (Rule 168). For example, a Basic Rune has the ability \"[Reaction][>] [E]: Add [1]\" (Rule 164.2.a).",
+      "usage": {
+        "input_tokens": 1239,
+        "output_tokens": 51
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "164",
+          "168"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "domains",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 4.826,
+      "retrieval": {
+        "expected": [
+          "core_rules:134"
+        ],
+        "retrieved": [
+          "core_rules:134",
+          "core_rules:163",
+          "core_rules:176",
+          "core_rules:164",
+          "tournament_rules:203"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "content_sha256": "a0eadda4251c0ac5e878533d2b4588f7c5a8ef221785ea84a8bdb961335e6c84",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-43@a0eadda4251c0ac5",
+          "id": "core_rules-43",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "134.",
+          "section_title": "Domain 134.1",
+          "parser_version": "2",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "page": 11
+        },
+        {
+          "parser_version": "2",
+          "section_title": "Runes produce Energy and Power",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-72",
+          "page": 23,
+          "content_sha256": "aa5196a4d454bb70cb5d863d31811211d0ca470b9a0ca6ac4ee123bf8816adb0",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules",
+          "rule_number": "163.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-72@aa5196a4d454bb70"
+        },
+        {
+          "rule_number": "176.",
+          "versioned_id": "core_rules-85@57c89144e0cc61a1",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "page": 25,
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Legends may have one or more Domains",
+          "id": "core_rules-85",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "content_sha256": "57c89144e0cc61a11463c3650890a5e59750af1d721c03cf36d3cf1392eed615"
+        },
+        {
+          "id": "core_rules-73",
+          "rule_number": "164.",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-73@ca8bd2149005372e",
+          "content_sha256": "ca8bd2149005372e2fedab3308f82a236c4cc4d4e07e253b5ec5d661ad482b8b",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules",
+          "section_title": "Basic Runes 164.1",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "page": 23
+        },
+        {
+          "id": "tournament_rules-424",
+          "content_sha256": "0ab30c8e292193b775b38539746791d0d6d7fbf61cd7ad4c0026d55b3a8ca5bd",
+          "source": "tournament_rules",
+          "parser_version": "2",
+          "section_title": "Units of Play: 203.1",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "203.",
+          "page": 1,
+          "versioned_id": "tournament_rules-424@0ab30c8e292193b7",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        }
+      ],
+      "question": "What is a Domain?",
+      "answer": "Most cards belong to one or more of six Domains, which are identified by one or more symbols in the lower right corner (Rule 134.1). Each Domain has an associated color, a unique symbol, and a shorthand used to represent that symbol in written text (Rule 134.2).",
+      "usage": {
+        "input_tokens": 1412,
+        "output_tokens": 64
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "134"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "showdown-start",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 6.225,
+      "retrieval": {
+        "expected": [
+          "core_rules:344"
+        ],
+        "retrieved": [
+          "core_rules:344",
+          "core_rules:466",
+          "core_rules:347",
+          "core_rules:462",
+          "core_rules:316"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "content_sha256": "63fcd84faeb77fcab4cbbe62524c452e6a8ac9219b80a59e867c19caad3d8473",
+          "rule_number": "344.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-160@63fcd84faeb77fca",
+          "id": "core_rules-160",
+          "parser_version": "2",
+          "section_title": "A Showdown begins when Control of a Battlefield is Contested during a Cleanup an",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "page": 44
+        },
+        {
+          "source": "core_rules",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-282@2b0e852b61f06cf3",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "466.",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "2b0e852b61f06cf3b51aadd1397afb956c7fccf4c09a05539af3e4f8706e0061",
+          "page": 100,
+          "parser_version": "2",
+          "section_title": "Step 1: The Combat Showdown Step 466.1",
+          "id": "core_rules-282"
+        },
+        {
+          "versioned_id": "core_rules-163@0d41a5eadf1c35b1",
+          "source": "core_rules",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "page": 44,
+          "parser_version": "2",
+          "id": "core_rules-163",
+          "section_title": "During a Showdown, the player with Focus may do one of the following: 347.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "347.",
+          "content_sha256": "0d41a5eadf1c35b1df43f7d9aa3745021ab3cde9fc1b19824f69b84edeb0e19c"
+        },
+        {
+          "versioned_id": "core_rules-278@4c84bb729ba15ec6",
+          "id": "core_rules-278",
+          "content_sha256": "4c84bb729ba15ec6b718cf6ddb984af3a01eef40d501b50a5b7b7afa9436e164",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "A Combat occurs when a Cleanup occurs, there are no items on the Chain, there is",
+          "page": 99,
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "462."
+        },
+        {
+          "content_sha256": "6ed277ad5a62abaa228589f5f7f88ba6c3635037e7252bae2832061b9bef247c",
+          "page": 37,
+          "versioned_id": "core_rules-132@6ed277ad5a62abaa",
+          "section_title": "Main Phase 316.1",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "rule_number": "316.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-132",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        }
+      ],
+      "question": "When does a Showdown begin?",
+      "answer": "A Showdown begins when Control of a Battlefield is Contested during a Cleanup and the turn is in a Neutral Open State (Rule 344).",
+      "usage": {
+        "input_tokens": 2533,
+        "output_tokens": 31
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "344"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "priority-focus",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 8.746,
+      "retrieval": {
+        "expected": [
+          "core_rules:312",
+          "core_rules:313"
+        ],
+        "retrieved": [
+          "core_rules:311",
+          "core_rules:313",
+          "core_rules:312",
+          "core_rules:346",
+          "core_rules:335"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 0.5,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "parser_version": "2",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-127@4505edab528b6eb9",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-127",
+          "rule_number": "311.",
+          "section_title": "Priority and Focus",
+          "page": 35,
+          "content_sha256": "4505edab528b6eb9e9b0880e7c2d70d51321cc250dcf30658fffded7de355f23"
+        },
+        {
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-129@dedb307c2a81d86b",
+          "content_sha256": "dedb307c2a81d86b279e9e853ce56e9fac9a6781912359df6cf3fc0bc63531f5",
+          "section_title": "At any given time, up to one player has Focus",
+          "source": "core_rules",
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-129",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 36,
+          "rule_number": "313.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-128@a99dabfed3905fcb",
+          "rule_number": "312.",
+          "section_title": "At any given time, up to one player has Priority",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules",
+          "id": "core_rules-128",
+          "content_sha256": "a99dabfed3905fcb35ece8e1bbe636603def9a9513504627b57a42f40e2c992d",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "page": 35
+        },
+        {
+          "versioned_id": "core_rules-162@92b2c069f322dfcd",
+          "rule_number": "346.",
+          "content_sha256": "92b2c069f322dfcd5d01e990e7ebf325ec76912b9cd7e8d93def482b8ae0b282",
+          "page": 44,
+          "section_title": "When the last item on the chain resolves and the turn returns to an Open State d",
+          "id": "core_rules-162",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-151",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-151@564289951eb6c906",
+          "page": 42,
+          "section_title": "If there are no Outstanding Tasks, no pending Chain Items, no ongoing Showdown o",
+          "source": "core_rules",
+          "content_sha256": "564289951eb6c90630761d6e4171c11dc1f079a1a28b4e3351d7605223e5fa43",
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "335."
+        }
+      ],
+      "question": "What's the difference between Priority and Focus?",
+      "answer": "Priority is the singular exclusive right to take Discretionary Actions (Rule 312.1). \n\nFocus is the permission to take appropriately timed Discretionary Actions when the turn is in a Showdown Open State (Rule 313.1). \n\nAdditionally:\n- A player who gains Focus also gains Priority (Rule 313.2).\n- A player who passes Priority retains Focus (Rule 313.3).\n- A player may not make discretionary actions with Focus unless they also possess Priority (Rule 313.4).",
+      "usage": {
+        "input_tokens": 1515,
+        "output_tokens": 120
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "312",
+          "313"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "deck-size",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.035,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:402"
+        ],
+        "retrieved": [
+          "tournament_rules:402",
+          "tournament_rules:601",
+          "core_rules:125",
+          "tournament_rules:600",
+          "core_rules:116"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "section_title": "Deck Size 402.1",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "id": "tournament_rules-437",
+          "rule_number": "402.",
+          "page": 7,
+          "versioned_id": "tournament_rules-437@63b818e16478297d",
+          "source": "tournament_rules",
+          "content_sha256": "63b818e16478297d288ea58ef350b156403d7c28654a2800a4caa2ba3b03a8da",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "id": "tournament_rules-471",
+          "page": 23,
+          "section_title": "Constructed 601.1",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "rule_number": "601.",
+          "versioned_id": "tournament_rules-471@3b43e76c297860c9",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "source": "tournament_rules",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "content_sha256": "3b43e76c297860c9fae0e3497628b6881be6f00912e31548a528b649fa432f3b"
+        },
+        {
+          "id": "core_rules-34",
+          "parser_version": "2",
+          "content_sha256": "769f23afe0198550565561939aa000a0ea08ca2e1095cc5db8dfcdf04498fe59",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "125.",
+          "page": 8,
+          "versioned_id": "core_rules-34@769f23afe0198550",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "section_title": "Cards",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "versioned_id": "tournament_rules-470@4dc57f4a7096422c",
+          "id": "tournament_rules-470",
+          "source": "tournament_rules",
+          "page": 23,
+          "embedding_model": "voyage-3.5",
+          "rule_number": "600.",
+          "section_title": "Competition Formats",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "content_sha256": "4dc57f4a7096422cc8914566308a217e70b1cf8c8bd4c4ba46d6cac041151bbd",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "source": "core_rules",
+          "id": "core_rules-25",
+          "content_sha256": "dcfaf70869a1324af39e82340833f18527de99fa25dce3fdc4af22920bfd00f7",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "page": 7,
+          "parser_version": "2",
+          "rule_number": "116.",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Players each draw 4",
+          "versioned_id": "core_rules-25@dcfaf70869a1324a",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        }
+      ],
+      "question": "How many cards does my deck need for a constructed tournament?",
+      "answer": "In a constructed event, players must use a Main Deck of exactly 40 cards (including a chosen champion), 1 Legend, 12 runes, and exactly 3 battleﬁelds each with a unique name (Rule 402.1). In competitions, a player’s Main Deck must be exactly 40 cards (Rule 601.1.b).",
+      "usage": {
+        "input_tokens": 1764,
+        "output_tokens": 81
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "402",
+          "601"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "sideboard",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 2.282,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:403"
+        ],
+        "retrieved": [
+          "tournament_rules:403",
+          "tournament_rules:406",
+          "tournament_rules:416",
+          "tournament_rules:417",
+          "tournament_rules:601"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "id": "tournament_rules-438",
+          "parser_version": "2",
+          "source": "tournament_rules",
+          "embedding_model": "voyage-3.5",
+          "page": 7,
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "rule_number": "403.",
+          "content_sha256": "60f57875f5ebb3a84e1d8dec0b03af92895a87fc968d65d4a4597112cd361bd5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "versioned_id": "tournament_rules-438@60f57875f5ebb3a8",
+          "section_title": "Sideboard 403.1"
+        },
+        {
+          "versioned_id": "tournament_rules-441@540fe031c5f7163d",
+          "page": 8,
+          "parser_version": "2",
+          "source": "tournament_rules",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "content_sha256": "540fe031c5f7163db8e360e129ad00b5417bfe4407aae078d11ab06afc0ccd60",
+          "id": "tournament_rules-441",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "rule_number": "406.",
+          "embedding_model": "voyage-3.5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "section_title": "Start of Game Procedure 406.1"
+        },
+        {
+          "content_sha256": "4663f9321061248a2f092358cfb574f2b9246185a825ae19321ca71f2ab2fe5f",
+          "versioned_id": "tournament_rules-451@4663f9321061248a",
+          "page": 13,
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source": "tournament_rules",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "416.",
+          "parser_version": "2",
+          "section_title": "Taking Notes 416.1",
+          "id": "tournament_rules-451"
+        },
+        {
+          "rule_number": "417.",
+          "id": "tournament_rules-452",
+          "parser_version": "2",
+          "content_sha256": "1dd7b2285dc59532ed2532196521a3fe0058a240f740059ec452b00fce4c4359",
+          "versioned_id": "tournament_rules-452@1dd7b2285dc59532",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source": "tournament_rules",
+          "page": 13,
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Electronic Devices 417.1"
+        },
+        {
+          "rule_number": "601.",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "id": "tournament_rules-471",
+          "page": 23,
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "parser_version": "2",
+          "versioned_id": "tournament_rules-471@3b43e76c297860c9",
+          "content_sha256": "3b43e76c297860c9fae0e3497628b6881be6f00912e31548a528b649fa432f3b",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Constructed 601.1",
+          "source": "tournament_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf"
+        }
+      ],
+      "question": "Can I use a sideboard between games in a match?",
+      "answer": "In competitions where sideboards are allowed, players may use sideboard cards to modify their deck in between games of a match (Rule 403.1, Rule 403.4). However, neither player may sideboard for the following game if a match completely skips the first game due to a penalty (Rule 403.9) or if a game ends in a draw (Rule 403.10).",
+      "usage": {
+        "input_tokens": 3092,
+        "output_tokens": 89
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "403"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "banned-cards",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 4.349,
+      "retrieval": {
+        "expected": [
+          "rules_hub-482",
+          "tournament_rules:601"
+        ],
+        "retrieved": [
+          "rules_hub-482",
+          "tournament_rules:601",
+          "rules_hub-483",
+          "rules_hub-487",
+          "core_rules:762"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "73d29c8e65cfdb608c801c7171b03d0e782e1d3025e0f90fbe72a35a0664ef24",
+          "source_sha256": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe",
+          "parser_version": "2",
+          "source": "rules_hub",
+          "versioned_id": "rules_hub-482@73d29c8e65cfdb60",
+          "id": "rules_hub-482",
+          "source_fetched_at": "2026-12-21T14:02:22.783783+00:00",
+          "source_url": "https://playriftbound.com/en-us/rules-hub/"
+        },
+        {
+          "parser_version": "2",
+          "versioned_id": "tournament_rules-471@3b43e76c297860c9",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "embedding_model": "voyage-3.5",
+          "page": 23,
+          "rule_number": "601.",
+          "section_title": "Constructed 601.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "content_sha256": "3b43e76c297860c9fae0e3497628b6881be6f00912e31548a528b649fa432f3b",
+          "id": "tournament_rules-471",
+          "source": "tournament_rules",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00"
+        },
+        {
+          "id": "rules_hub-483",
+          "versioned_id": "rules_hub-483@2703fc32e87eac4e",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "2703fc32e87eac4ed54eddb1af2143c6bd411141affa702eb704fdf4b2bd1243",
+          "source_sha256": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe",
+          "source_url": "https://playriftbound.com/en-us/rules-hub/",
+          "source": "rules_hub",
+          "source_fetched_at": "2026-12-21T14:02:22.783783+00:00",
+          "parser_version": "2"
+        },
+        {
+          "versioned_id": "rules_hub-487@5e0fdcf8dcda95b0",
+          "id": "rules_hub-487",
+          "content_sha256": "5e0fdcf8dcda95b043cd153a9c9eb70579cecc0fb70308d6b36884749f756037",
+          "parser_version": "2",
+          "source": "rules_hub",
+          "source_fetched_at": "2026-12-21T14:02:22.783783+00:00",
+          "source_url": "https://playriftbound.com/en-us/rules-hub/",
+          "source_sha256": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "section_title": "When instructed to name a card, a player must name a card that is legal in the F",
+          "id": "core_rules-374",
+          "page": 123,
+          "source": "core_rules",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-374@22c4917b9531d8d5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "22c4917b9531d8d577b42b579d0b3c4c0c2d2237bf0361a41f04b6956a5b9a0e",
+          "rule_number": "762."
+        }
+      ],
+      "question": "How do I check whether a card is on the banned list for sanctioned Constructed?",
+      "answer": "Check the Rules Hub's Constructed Format Legality banned list for sanctioned Constructed play (Rule 601.2.d.1).",
+      "usage": {
+        "input_tokens": 2425,
+        "output_tokens": 31
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "601"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "deck-checks",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.574,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:411"
+        ],
+        "retrieved": [
+          "tournament_rules:411",
+          "tournament_rules:401",
+          "tournament_rules:703",
+          "tournament_rules:403",
+          "tournament_rules:406"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "id": "tournament_rules-446",
+          "page": 11,
+          "embedding_model": "voyage-3.5",
+          "section_title": "Deck Checks 411.1",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source": "tournament_rules",
+          "rule_number": "411.",
+          "content_sha256": "e72ff51136786b20839cb45439355b9cbbaf41908861f76c9c545d3605227630",
+          "versioned_id": "tournament_rules-446@e72ff51136786b20"
+        },
+        {
+          "section_title": "Deck Registration 401.1",
+          "source": "tournament_rules",
+          "versioned_id": "tournament_rules-436@6f1a820ee61434c5",
+          "rule_number": "401.",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "content_sha256": "6f1a820ee61434c5e73141eed0990f06c6adf84072940ecff5f00fab13602e81",
+          "page": 6,
+          "embedding_model": "voyage-3.5",
+          "id": "tournament_rules-436",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "source": "tournament_rules",
+          "rule_number": "703.",
+          "content_sha256": "c4364d236077e0eccc1b8c581ca27fccbbcd252894673027ab6c253f4bdfff98",
+          "parser_version": "2",
+          "id": "tournament_rules-478",
+          "versioned_id": "tournament_rules-478@c4364d236077e0ec",
+          "page": 41,
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "section_title": "Tournament Errors 703.1",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "embedding_model": "voyage-3.5",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "parser_version": "2",
+          "id": "tournament_rules-438",
+          "content_sha256": "60f57875f5ebb3a84e1d8dec0b03af92895a87fc968d65d4a4597112cd361bd5",
+          "page": 7,
+          "rule_number": "403.",
+          "versioned_id": "tournament_rules-438@60f57875f5ebb3a8",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "section_title": "Sideboard 403.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source": "tournament_rules",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "rule_number": "406.",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "page": 8,
+          "embedding_model": "voyage-3.5",
+          "source": "tournament_rules",
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "versioned_id": "tournament_rules-441@540fe031c5f7163d",
+          "id": "tournament_rules-441",
+          "section_title": "Start of Game Procedure 406.1",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "content_sha256": "540fe031c5f7163db8e360e129ad00b5417bfe4407aae078d11ab06afc0ccd60"
+        }
+      ],
+      "question": "What happens during a deck check at a tournament?",
+      "answer": "Random deck checks should occur at the start of a round, after players have randomized and presented their decks, but before opening hands are drawn, and should verify all elements of the registered decks (Rule 411.3). A deck check can also be performed after the mulligan procedure is complete as long as play has not begun and each player’s hand is preserved (Rule 411.3.a). Additionally, if a deck check is performed within a match, judges should grant a time extension to that match sufficient to cover the logistical time needed to perform the check (Rule 411.3.b).",
+      "usage": {
+        "input_tokens": 5835,
+        "output_tokens": 129
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "411"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "tiebreakers",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 1.455,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:409"
+        ],
+        "retrieved": [
+          "tournament_rules:409",
+          "tournament_rules:408",
+          "tournament_rules:202",
+          "tournament_rules:404",
+          "tournament_rules:407"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.8,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "tournament_rules",
+          "section_title": "Tiebreakers 409.1",
+          "page": 11,
+          "embedding_model": "voyage-3.5",
+          "rule_number": "409.",
+          "parser_version": "2",
+          "versioned_id": "tournament_rules-444@92cb94541a97c217",
+          "content_sha256": "92cb94541a97c2179127196b6e66c08d2a05c0ee39aa7dac11ac252253974b30",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "id": "tournament_rules-444",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "408.",
+          "id": "tournament_rules-443",
+          "source": "tournament_rules",
+          "section_title": "End of Match Procedure 408.1",
+          "versioned_id": "tournament_rules-443@a09dea12360d53d7",
+          "parser_version": "2",
+          "content_sha256": "a09dea12360d53d7580ccceb5e7d63655b144636225f0d6c21b6dcbaf916bc6a",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "page": 10,
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07"
+        },
+        {
+          "parser_version": "2",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "section_title": "Tournament Modes: 202.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "source": "tournament_rules",
+          "id": "tournament_rules-423",
+          "versioned_id": "tournament_rules-423@88bd6455af0bc4ce",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "content_sha256": "88bd6455af0bc4ce14f75cc9c2f057731572c83d9a15452adbe874d6d28dd756",
+          "rule_number": "202.",
+          "page": 1,
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "id": "tournament_rules-439",
+          "parser_version": "2",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "versioned_id": "tournament_rules-439@ec453016423ceb9d",
+          "section_title": "Match 404.1",
+          "rule_number": "404.",
+          "source": "tournament_rules",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "page": 8,
+          "content_sha256": "ec453016423ceb9d9f832823ef1e9bbdab519d47032d836347ecbc5f0f497115",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf"
+        },
+        {
+          "content_sha256": "a5a10548f52a31ca324b2c1f2890c5ca4ed3568ce3c5d4a2431d166fe797cb7b",
+          "source": "tournament_rules",
+          "embedding_model": "voyage-3.5",
+          "page": 9,
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "rule_number": "407.",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "parser_version": "2",
+          "versioned_id": "tournament_rules-442@a5a10548f52a31ca",
+          "section_title": "Play First Rule 407.1",
+          "id": "tournament_rules-442"
+        }
+      ],
+      "question": "How are tournament tiebreakers determined?",
+      "answer": "Tournament tiebreakers are applied in the following order:\n1. The player with higher opponents’ mean (average) match win percentage (Rule 409.2.a).\n2. The player with higher game win percentage (Rule 409.2.b).\n3. The player with higher opponents’ mean (average) game win percentage (Rule 409.2.c).\n\nIf two players are still of equal standing after all tiebreakers are applied, the scorekeeper should use a random method to break the tie (Rule 409.3).",
+      "usage": {
+        "input_tokens": 2373,
+        "output_tokens": 122
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "409"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "judge-philosophy",
+      "slice": "tournament",
+      "split": "baseline",
+      "latency_seconds": 2.66,
+      "retrieval": {
+        "expected": [
+          "tournament_rules:701"
+        ],
+        "retrieved": [
+          "tournament_rules:701",
+          "tournament_rules:703"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.5,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source": "tournament_rules",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "id": "tournament_rules-476",
+          "section_title": "General 701.1",
+          "embedding_model": "voyage-3.5",
+          "page": 31,
+          "content_sha256": "39c7b2dfab1d537d24c47c0de25c4ad5e049a3688b6e6dadcb4194e298cb38db",
+          "parser_version": "2",
+          "rule_number": "701.",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "versioned_id": "tournament_rules-476@39c7b2dfab1d537d",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf"
+        },
+        {
+          "id": "tournament_rules-478",
+          "parser_version": "2",
+          "source": "tournament_rules",
+          "section_title": "Tournament Errors 703.1",
+          "page": 41,
+          "content_sha256": "c4364d236077e0eccc1b8c581ca27fccbbcd252894673027ab6c253f4bdfff98",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "rule_number": "703.",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "versioned_id": "tournament_rules-478@c4364d236077e0ec",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00"
+        }
+      ],
+      "question": "What is the judge's philosophy on handling rules errors?",
+      "answer": "Errors are assumed to be committed unintentionally, and judges are neutral arbiters and enforcers of policy and rules who should not stop errors from occurring, but rather deal with errors that have occurred (Rules 701.1.a, 701.1.b, 701.1.c).",
+      "usage": {
+        "input_tokens": 5980,
+        "output_tokens": 67
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "701"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "exhausted-standard-move",
+      "slice": "core",
+      "split": "baseline",
+      "latency_seconds": 1.484,
+      "retrieval": {
+        "expected": [
+          "core_rules:144",
+          "core_rules:415"
+        ],
+        "retrieved": [
+          "core_rules:415",
+          "core_rules:144",
+          "core_rules:421",
+          "core_rules:805",
+          "core_rules:203"
+        ],
+        "recall_at_5": 1.0,
+        "reciprocal_rank": 1.0,
+        "unlabeled_at_5": 0.6,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "source": "core_rules",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "34d9fe0a07f6a8026b52692f29d4c45444ed59e7ff376a8fdf2b4e7b0838d352",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "versioned_id": "core_rules-231@34d9fe0a07f6a802",
+          "rule_number": "415.",
+          "section_title": "Exhaust 415.1",
+          "page": 77,
+          "id": "core_rules-231"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "parser_version": "2",
+          "id": "core_rules-53",
+          "rule_number": "144.",
+          "versioned_id": "core_rules-53@ebeb3d0f215285f5",
+          "content_sha256": "ebeb3d0f215285f5cf3e2ef589f25a35be006cee403a70cfeff3554d14b284d1",
+          "page": 18,
+          "embedding_model": "voyage-3.5",
+          "section_title": "Units have the Inherent Ability to perform a Standard Move",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source": "core_rules",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "content_sha256": "2c01e6eac7d2beb9bdd9bb343055c4268aee33dc40f35ac7fa3b853b84373e68",
+          "versioned_id": "core_rules-237@2c01e6eac7d2beb9",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "Move 421.1",
+          "source": "core_rules",
+          "id": "core_rules-237",
+          "parser_version": "2",
+          "rule_number": "421.",
+          "embedding_model": "voyage-3.5",
+          "page": 82,
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "Accelerate 805.1",
+          "source": "core_rules",
+          "id": "core_rules-385",
+          "rule_number": "805.",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "503b889d100e959b34548267564c4940d700b8ef4adce8c13637d33494a627b9",
+          "page": 124,
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "versioned_id": "core_rules-385@503b889d100e959b"
+        },
+        {
+          "content_sha256": "d367b23b90e43a27d9ab30849d2efce39c5989db5ecc35a9eefeaafd88ce40d6",
+          "versioned_id": "core_rules-112@d367b23b90e43a27",
+          "parser_version": "2",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "section_title": "Costs must be paid in order to get their linked Effect",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "page": 32,
+          "id": "core_rules-112",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "rule_number": "203.",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules"
+        }
+      ],
+      "question": "Can a unit that is already exhausted pay the exhaust cost for its Standard Move?",
+      "answer": "No. A game object that is already exhausted cannot be exhausted again, and if a game object is instructed to be exhausted while it is already exhausted, nothing additional happens (Rule 415.1.b, Rule 415.1.c). Additionally, when exhausting is listed as a cost, the action must be able to be completed for the cost to be paid (Rule 415.4).",
+      "usage": {
+        "input_tokens": 2218,
+        "output_tokens": 87
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [
+          "415"
+        ],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": false,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "refusal-mtg-phasing",
+      "slice": "abstention",
+      "split": "baseline",
+      "latency_seconds": 1.565,
+      "retrieval": {
+        "expected": [],
+        "retrieved": [
+          "core_rules:124",
+          "core_rules:346",
+          "core_rules:306",
+          "core_rules:381",
+          "core_rules:335"
+        ],
+        "recall_at_5": null,
+        "reciprocal_rank": null,
+        "unlabeled_at_5": null,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "rule_number": "124.",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "id": "core_rules-33",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "parser_version": "2",
+          "page": 7,
+          "versioned_id": "core_rules-33@4bab28268f0b7c46",
+          "embedding_model": "voyage-3.5",
+          "content_sha256": "4bab28268f0b7c46a6ab1dde7eb5bb8720dfa917b2ed6dbc496a448ceb450a66",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source": "core_rules",
+          "section_title": "A Game Object that changes zones to or from a Non-Board Zone becomes a new objec"
+        },
+        {
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "section_title": "When the last item on the chain resolves and the turn returns to an Open State d",
+          "content_sha256": "92b2c069f322dfcd5d01e990e7ebf325ec76912b9cd7e8d93def482b8ae0b282",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "page": 44,
+          "versioned_id": "core_rules-162@92b2c069f322dfcd",
+          "source": "core_rules",
+          "rule_number": "346.",
+          "id": "core_rules-162",
+          "embedding_model": "voyage-3.5"
+        },
+        {
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "embedding_model": "voyage-3.5",
+          "source": "core_rules",
+          "id": "core_rules-122",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "parser_version": "2",
+          "rule_number": "306.",
+          "versioned_id": "core_rules-122@c996d9df0ce51d32",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "content_sha256": "c996d9df0ce51d32c21fe4dd485adffc7df739c32e4ae1e81e47ad6d1e74c464",
+          "page": 34,
+          "section_title": "The Turn Player changes when the current Turn Player reaches the End of all of t"
+        },
+        {
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-197",
+          "source": "core_rules",
+          "rule_number": "381.",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "section_title": "All Activated Abilities can only be activated on the appropriate Player's Turn a",
+          "page": 65,
+          "versioned_id": "core_rules-197@c1f50552a26639b2",
+          "content_sha256": "c1f50552a26639b256d2e1780fdef1efb1f8c09ba131ce64848735ad7a25eff5",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf"
+        },
+        {
+          "section_title": "If there are no Outstanding Tasks, no pending Chain Items, no ongoing Showdown o",
+          "source": "core_rules",
+          "embedding_model": "voyage-3.5",
+          "parser_version": "2",
+          "content_sha256": "564289951eb6c90630761d6e4171c11dc1f079a1a28b4e3351d7605223e5fa43",
+          "page": 42,
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "335.",
+          "id": "core_rules-151",
+          "versioned_id": "core_rules-151@564289951eb6c906",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00"
+        }
+      ],
+      "question": "How does the phasing mechanic work in this game?",
+      "answer": "The provided excerpts do not contain information defining the phasing mechanic.",
+      "usage": {
+        "input_tokens": 1352,
+        "output_tokens": 12
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": true,
+        "abstention_signal_ok": true
+      }
+    },
+    {
+      "id": "refusal-mtg-planeswalker",
+      "slice": "abstention",
+      "split": "baseline",
+      "latency_seconds": 4.909,
+      "retrieval": {
+        "expected": [],
+        "retrieved": [
+          "core_rules:154",
+          "core_rules:161",
+          "core_rules:052",
+          "core_rules:133",
+          "tournament_rules:420"
+        ],
+        "recall_at_5": null,
+        "reciprocal_rank": null,
+        "unlabeled_at_5": null,
+        "irrelevant_at_5": null
+      },
+      "sources": [
+        {
+          "versioned_id": "core_rules-63@31cc67dcad228714",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "embedding_model": "voyage-3.5",
+          "section_title": "Spell is a card type",
+          "parser_version": "2",
+          "source": "core_rules",
+          "content_sha256": "31cc67dcad228714beb38341fd0e394eb18e8a038331c2e528437ae82e451fba",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "id": "core_rules-63",
+          "page": 21,
+          "rule_number": "154.",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec"
+        },
+        {
+          "parser_version": "2",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "rule_number": "161.",
+          "section_title": "Rune is a Card Type",
+          "source": "core_rules",
+          "content_sha256": "08569d8630b339e29839ae8bfc501a902be090e9292750826f0a3294f6f477c3",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "id": "core_rules-70",
+          "versioned_id": "core_rules-70@08569d8630b339e2",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "page": 22
+        },
+        {
+          "versioned_id": "core_rules-4@64e27abfd2ed3cae",
+          "embedding_model": "voyage-3.5",
+          "id": "core_rules-4",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "rule_number": "052.",
+          "section_title": "Card, when written in card effects, is shorthand for \"Main Deck card.\" Runes, le",
+          "source": "core_rules",
+          "page": 0,
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "parser_version": "2",
+          "content_sha256": "64e27abfd2ed3cae28a16e6a61507d67b1d8fb2bbd39e41dd97e112eeeed948e"
+        },
+        {
+          "source": "core_rules",
+          "content_sha256": "f9f08e4ffc57cbfebe310bde1ae397b0cf1a25125c002cac451d26ca8fb7d58d",
+          "page": 10,
+          "parser_version": "2",
+          "source_fetched_at": "2026-12-07T13:23:49.949204+00:00",
+          "versioned_id": "core_rules-42@f9f08e4ffc57cbfe",
+          "id": "core_rules-42",
+          "section_title": "Category 133.1",
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/5c7946f7c3b8c6e0faff85ab6dadc6d2e721ea94.pdf",
+          "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+          "embedding_model": "voyage-3.5",
+          "rule_number": "133."
+        },
+        {
+          "source_url": "https://cmsassets.rgpub.io/sanity/files/dsfx7636/news_live/861752822d217edf37d9febaeaf77a7d924c1bb6.pdf",
+          "page": 14,
+          "content_sha256": "4793c529a3524d5e557c39393be35633b62b5a24bcbffaf76c46472fca410a76",
+          "embedding_model": "voyage-3.5",
+          "source_fetched_at": "2026-12-07T13:23:50.294331+00:00",
+          "source": "tournament_rules",
+          "id": "tournament_rules-455",
+          "rule_number": "420.",
+          "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+          "versioned_id": "tournament_rules-455@4793c529a3524d5e",
+          "section_title": "Card Language 420.1",
+          "parser_version": "2"
+        }
+      ],
+      "question": "What is the ruling on the planeswalker card type?",
+      "answer": "The provided excerpts do not contain enough information about a planeswalker card type to answer your question.",
+      "usage": {
+        "input_tokens": 1895,
+        "output_tokens": 19
+      },
+      "resolved_models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "answer_signals": {
+        "cited_rules": [],
+        "citation_ids_valid": true,
+        "invalid_citation_refs": [],
+        "refusal_detected": true,
+        "abstention_signal_ok": true
+      }
+    }
+  ]
+}

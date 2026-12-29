@@ -19,9 +19,9 @@ Target a reliable, cited Riftbound rules assistant that can refresh its corpus w
 | PR-06 | ✅ Done | Improve retrieval and context selection. | [PR-06 comparison](pr-06-context-selection.md): held-out MRR rose from 0.8857 to 0.9286 at unchanged recall, with fewer context characters and no added provider calls. |
 | PR-07 | ✅ Done | Verify citations and abstention. | [PR-07 checks](pr-07-citations-abstention.md): fabricated IDs, unsupported reviewed claims, and wrong refusals are caught by tests and the release gate. |
 | PR-08 | ✅ Done | Support grounded follow-ups. | [PR-08 smoke review](pr-08-followups.md): two hosted follow-ups retrieved and cited the intended rules; a unit test excludes older questions and prior answers. |
-| PR-09 | 🟡 Pending | Make builds reproducible. | [PR-09 progress](pr-09-build-readiness.md): a clean local commit passed 73 tests and the audit baseline gate; GitHub CI and unresolved dependency advisories remain. |
-| PR-10 | 🟡 Pending | Prepare shared deployment and recovery. | [PR-10 Compose smoke](pr-10-shared-index.md): two healthy replicas share 488 chunks; isolated backup and restore passed. Public security and a target rollout remain. |
-| PR-11 | 🟡 Pending | Add operations and security controls. | [PR-11 progress](pr-11-operations-security.md): local token limits, rotation, outage response, cost metrics, and alert log pass; public controls and reviewed feedback remain. |
+| PR-09 | ✅ Done | Make builds reproducible. | [PR-09 verification](pr-09-build-readiness.md): clean branch `680a20a` passed 73 tests, the audit baseline gate, Docker build, and [GitHub Actions run 52534479257](https://github.com/xrando/RiftPal/actions/runs/52534479257). |
+| PR-10 | ✅ Done | Prepare shared deployment and recovery. | [PR-10 rollout](pr-10-shared-index.md): go-approved 488-chunk candidate promoted on Compose; two replicas, backup, restore drill, and cited smoke answer verified. |
+| PR-11 | 🟡 Pending | Add operations and security controls. | [PR-11 progress](pr-11-operations-security.md): local token limits, rotation, outage response, cost metrics, alert log, and reviewed smoke feedback pass; public controls remain. |
 | PR-12 | 🟡 Pending | Build a manual-query desktop overlay MVP. | [PR-12 smoke](pr-12-overlay.md): hosted answer flow and Wayland controls pass; an active RiftAtlas practice check remains. |
 | PR-13 | 🟡 Pending | Explore opt-in board-state and action analysis. | [PR-13 status](pr-13-board-state.md): scoring harness and draft public screenshots exist; human labels and measured results remain. |
 
