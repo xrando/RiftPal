@@ -8,6 +8,25 @@ from rag_chain import complete_source_backed_ruling
 
 
 class AnswerCompletionTests(unittest.TestCase):
+    def test_combat_completion_requires_both_steps(self):
+        question = "How does combat work?"
+        answer = "Combat has a Showdown and Damage step (Rule 466.1, Rule 467.1)."
+        showdown = Document(
+            page_content="466.2.c. Establish who is Attacker and who is Defender.",
+            metadata={"source": "core_rules"},
+        )
+        damage = Document(
+            page_content=(
+                "467.1. If both sides have units, proceed. 467.2.c. Starting with the "
+                "Attacker, assign damage. 467.2.c.1.a. Deal damage simultaneously."
+            ),
+            metadata={"source": "core_rules"},
+        )
+        completed = complete_source_backed_ruling(question, answer, [showdown, damage])
+        self.assertIn("assigns damage", completed)
+        self.assertIn("simultaneously", completed)
+        self.assertEqual(complete_source_backed_ruling(question, answer, [showdown]), answer)
+
     def test_death_order_requires_precise_source(self):
         question = "What happens when a unit dies?"
         answer = "It goes to the trash (Rule 429.1)."

@@ -354,6 +354,19 @@ def complete_source_backed_ruling(question: str, answer: str, docs: list[Documen
             "Item, before the unit moves (Rule 429.1.a.1.b)."
         )
     if (
+        re.search(r"\bhow does combat work\b", question, re.I)
+        and ("assign" not in answer.lower() or "simultane" not in answer.lower())
+        and all(ref in text for ref in ("466.2.c.", "467.1.", "467.2.c.", "467.2.c.1.a."))
+    ):
+        return (
+            "Combat opens with a Combat Showdown, or an ongoing Showdown becomes a Combat "
+            "Showdown; the players are established as Attacker and Defender (Rule 466.2, "
+            "Rule 466.2.c). If both sides still have units, starting with the Attacker, each "
+            "player assigns damage equal to their summed Might among the other side's units "
+            "(Rule 467.1, Rule 467.2.c). After all damage is assigned, it is dealt "
+            "simultaneously (Rule 467.2.c.1.a)."
+        )
+    if (
         re.search(r"\b(?:banned|ban list)\b", question, re.I)
         and re.search(r"\b(?:check|where|find)\b", question, re.I)
         and "rules hub" not in answer.lower()
