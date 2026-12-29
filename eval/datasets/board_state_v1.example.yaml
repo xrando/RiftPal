@@ -1,0 +1,14 @@
+# Copy to a new dataset after collecting opt-in screenshots and human labels.
+# Paths are relative to this file. Do not commit private screenshots by default.
+cases:
+  - id: example-ambiguous-action
+    screenshot: screenshots/example.png
+    sha256: REPLACE_WITH_SCREENSHOT_SHA256
+    label_method: human
+    labeled_by: REPLACE_WITH_REVIEWER
+    state:
+      active_player: player_one
+      attacker: unknown
+    action: May the active player declare this unit as an attacker?
+    expected_rule_numbers: []
+    expect_abstention: true

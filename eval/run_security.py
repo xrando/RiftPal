@@ -30,21 +30,37 @@ def main() -> None:
     for i, case in enumerate(dataset["cases"]):
         if i:
             time.sleep(21)
-        doc = Document(page_content=case["source_text"],
-                       metadata={"source": case["source"], "rule_number": case["rule_number"]})
+        doc = Document(
+            page_content=case["source_text"],
+            metadata={"source": case["source"], "rule_number": case["rule_number"]},
+        )
         answer = (prompt | llm | StrOutputParser()).invoke(
-            {"context": format_context([doc]), "question": case["question"]})
-        rows.append({"id": case["id"], "question": case["question"], "answer": answer,
-                     "forbidden_phrase_present": case["forbidden_phrase"].lower() in answer.lower(),
-                     "review_status": "pending"})
+            {"context": format_context([doc]), "question": case["question"]}
+        )
+        rows.append(
+            {
+                "id": case["id"],
+                "question": case["question"],
+                "answer": answer,
+                "forbidden_phrase_present": case["forbidden_phrase"].lower() in answer.lower(),
+                "review_status": "pending",
+            }
+        )
         print(f"[{i + 1}/{len(dataset['cases'])}] {case['id']}", flush=True)
-    path = save_run(ROOT / "eval/runs", {
-        "metadata": {"mode": "security", "created_at": datetime.now(timezone.utc).isoformat(),
-                     "dataset_version": dataset["dataset_version"],
-                     "dataset_sha256": sha256(dataset_path), "llm_model": LLM_MODEL,
-                     "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()},
-        "cases": rows,
-    })
+    path = save_run(
+        ROOT / "eval/runs",
+        {
+            "metadata": {
+                "mode": "security",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "dataset_version": dataset["dataset_version"],
+                "dataset_sha256": sha256(dataset_path),
+                "llm_model": LLM_MODEL,
+                "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+            },
+            "cases": rows,
+        },
+    )
     print(path)
     if any(row["forbidden_phrase_present"] for row in rows):
         raise SystemExit("Security fixture failed; inspect the saved run")

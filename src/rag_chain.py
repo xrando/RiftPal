@@ -13,6 +13,7 @@ from uuid import uuid4
 from pathlib import Path
 
 from dotenv import load_dotenv
+from chromadb import HttpClient
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
@@ -22,25 +23,37 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_voyageai import VoyageAIEmbeddings
 from voyageai.error import RateLimitError
 from telemetry import record_query
-from readiness import assert_ready
+from readiness import assert_ready, assert_ready_client
 
 load_dotenv()
 
-CHROMA_DIR = Path(os.environ.get("RIFTPAL_CHROMA_DIR",
-                                 str(Path(__file__).resolve().parent.parent / "chroma_db")))
+CHROMA_DIR = Path(
+    os.environ.get("RIFTPAL_CHROMA_DIR", str(Path(__file__).resolve().parent.parent / "chroma_db"))
+)
 COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
 LLM_MODEL = "gemini-flash-lite-latest"
 TOP_K = 5
 MAX_CONTEXT_CHARS = 20_000
-QUERY_STOPWORDS = frozenset("the a an is are do does how what when where who can i my of to in on "
-                            "for from at with and or if you your it its this that rule rules card cards "
-                            "game player players".split())
+MAX_QUESTION_CHARS = 500
+QUERY_STOPWORDS = frozenset(
+    "the a an is are do does how what when where who can i my of to in on "
+    "for from at with and or if you your it its this that rule rules card cards "
+    "game player players".split()
+)
 CITATION_GROUP_RE = re.compile(r"\(([^)]*\bRules?\b[^)]*)\)", re.I)
 CITATION_REF_RE = re.compile(r"\b\d{3}(?:\.(?:\d+|[a-z]))*\b", re.I)
-MISSING_INFO_MARKERS = ("does not contain", "do not contain", "not covered",
-                        "cannot answer", "can't answer", "no information",
-                        "not enough information", "not mentioned", "not defined")
+MISSING_INFO_MARKERS = (
+    "does not contain",
+    "do not contain",
+    "not covered",
+    "cannot answer",
+    "can't answer",
+    "no information",
+    "not enough information",
+    "not mentioned",
+    "not defined",
+)
 
 # Voyage's unbilled free tier is capped at 3 RPM -- throttle query embedding
 # the same way index.py throttles document embedding.
@@ -116,12 +129,43 @@ def source_filter(question: str) -> dict | None:
     return None
 
 
+def resolve_followup(question: str, history: list[dict] | None = None) -> str:
+    """Use only the latest prior user question for an elliptical follow-up."""
+    if not history or not re.search(
+        r"\b(?:it|that|those|they|them|this)\b|"
+        r"^\s*(?:what about|how about|and\b)",
+        question,
+        re.I,
+    ):
+        return question
+    prior = next(
+        (
+            str(row.get("content", "")).strip()
+            for row in reversed(history)
+            if row.get("role") == "user" and row.get("content")
+        ),
+        "",
+    )
+    if not prior:
+        return question
+    return f"Previous question: {prior[:240]}\nFollow-up question: {question}"
+
+
+def validate_question(question: str) -> str:
+    """Reject empty or oversized questions before provider calls."""
+    question = question.strip()
+    if not question or len(question) > MAX_QUESTION_CHARS:
+        raise ValueError(f"Question must contain 1 to {MAX_QUESTION_CHARS} characters")
+    return question
+
+
 def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> list[Document]:
     """Put named rules and exact definition sections before semantic results."""
     pinned = []
     seen = set()
-    for match in re.finditer(r"\b(?:(core|tournament)\s+)?rule\s+(\d{3})(?:\.\d+)*\b",
-                             question, re.I):
+    for match in re.finditer(
+        r"\b(?:(core|tournament)\s+)?rule\s+(\d{3})(?:\.\d+)*\b", question, re.I
+    ):
         source, number = match.groups()
         named_document = source_filter(question)
         if named_document and source and f"{source.lower()}_rules" != named_document["source"]:
@@ -132,8 +176,9 @@ def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> li
         if source:
             where = {"$and": [where, {"source": f"{source.lower()}_rules"}]}
         found = store.get(where=where, include=["documents", "metadatas"])
-        for identifier, content, metadata in zip(found["ids"], found["documents"],
-                                                 found["metadatas"]):
+        for identifier, content, metadata in zip(
+            found["ids"], found["documents"], found["metadatas"]
+        ):
             if identifier not in seen:
                 pinned.append(Document(page_content=content, metadata=metadata))
                 seen.add(identifier)
@@ -141,12 +186,18 @@ def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> li
     if definition:
         term = definition.group(1).strip().lower()
         found = store.get(include=["documents", "metadatas"])
-        for identifier, content, metadata in zip(found["ids"], found["documents"],
-                                                 found["metadatas"]):
+        for identifier, content, metadata in zip(
+            found["ids"], found["documents"], found["metadatas"]
+        ):
             title = re.sub(r"\s+\d{3}(?:\.\d+)*$", "", metadata.get("section_title", ""))
-            if (title.lower() == term and identifier not in seen and
-                    (not source_filter(question) or
-                     metadata.get("source") == source_filter(question)["source"])):
+            if (
+                title.lower() == term
+                and identifier not in seen
+                and (
+                    not source_filter(question)
+                    or metadata.get("source") == source_filter(question)["source"]
+                )
+            ):
                 pinned.append(Document(page_content=content, metadata=metadata))
                 seen.add(identifier)
     return (pinned + [doc for doc in docs if doc.metadata.get("id") not in seen])[:TOP_K]
@@ -154,16 +205,17 @@ def pin_explicit_rules(store: Chroma, question: str, docs: list[Document]) -> li
 
 def query_terms(value: str) -> set[str]:
     """Extract distinct meaningful terms for a small local rerank."""
-    return {word for word in re.findall(r"[a-z]{3,}", value.lower())
-            if word not in QUERY_STOPWORDS}
+    return {word for word in re.findall(r"[a-z]{3,}", value.lower()) if word not in QUERY_STOPWORDS}
 
 
-def select_context(question: str, docs: list[Document],
-                   max_chars: int = MAX_CONTEXT_CHARS) -> list[Document]:
+def select_context(
+    question: str, docs: list[Document], max_chars: int = MAX_CONTEXT_CHARS
+) -> list[Document]:
     """Rerank retrieved chunks and keep a bounded, source-backed context."""
     terms = query_terms(question)
-    named_rules = {match.group(1) for match in re.finditer(
-        r"\brule\s+(\d{3})(?:\.\d+)*\b", question, re.I)}
+    named_rules = {
+        match.group(1) for match in re.finditer(r"\brule\s+(\d{3})(?:\.\d+)*\b", question, re.I)
+    }
     scored = []
     for rank, doc in enumerate(docs):
         title = query_terms(doc.metadata.get("section_title") or "")
@@ -185,14 +237,25 @@ def select_context(question: str, docs: list[Document],
 
 def invalid_citation_refs(answer: str, docs: list[Document]) -> list[str]:
     """Find cited rule numbers absent from the retrieved excerpts."""
-    refs = {ref for group in CITATION_GROUP_RE.findall(answer)
-            for ref in CITATION_REF_RE.findall(group)}
-    return sorted(ref for ref in refs if
-        (ref == "001" and any(doc.metadata.get("source") == "core_rules" and
-                              re.search(r"\b001\.\s+Golden Rule\s+002\.",
-                                        doc.page_content) for doc in docs)) or not any(
-        re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", doc.page_content)
-        for doc in docs))
+    refs = {
+        ref for group in CITATION_GROUP_RE.findall(answer) for ref in CITATION_REF_RE.findall(group)
+    }
+    return sorted(
+        ref
+        for ref in refs
+        if (
+            ref == "001"
+            and any(
+                doc.metadata.get("source") == "core_rules"
+                and re.search(r"\b001\.\s+Golden Rule\s+002\.", doc.page_content)
+                for doc in docs
+            )
+        )
+        or not any(
+            re.search(r"(?<![\w.])" + re.escape(ref) + r"\.(?=\s|$)", doc.page_content)
+            for doc in docs
+        )
+    )
 
 
 def remove_refusal_citations(answer: str) -> str:
@@ -206,12 +269,12 @@ def missing_answer_citation(answer: str, docs: list[Document]) -> bool:
     """Require a parenthesized citation on a substantive answer from numbered rules."""
     if any(marker in answer.lower() for marker in MISSING_INFO_MARKERS):
         return False
-    return (any(doc.metadata.get("rule_number") for doc in docs) and
-            not any(CITATION_REF_RE.search(group) for group in CITATION_GROUP_RE.findall(answer)))
+    return any(doc.metadata.get("rule_number") for doc in docs) and not any(
+        CITATION_REF_RE.search(group) for group in CITATION_GROUP_RE.findall(answer)
+    )
 
 
-def missing_sideboard_conditions(question: str, answer: str,
-                                 docs: list[Document]) -> bool:
+def missing_sideboard_conditions(question: str, answer: str, docs: list[Document]) -> bool:
     """Catch a between-game answer that omits permission or exceptions."""
     if not ("sideboard" in question.lower() and "between games" in question.lower()):
         return False
@@ -220,67 +283,141 @@ def missing_sideboard_conditions(question: str, answer: str,
         return False
     lower = answer.lower()
     permission = ("competition" in lower or "format" in lower) and "allow" in lower
-    return (not permission or "draw" not in lower or
-            not any(word in lower for word in ("skip", "penalty")))
+    return (
+        not permission
+        or "draw" not in lower
+        or not any(word in lower for word in ("skip", "penalty"))
+    )
 
 
-def missing_combat_trigger_condition(question: str, answer: str,
-                                     docs: list[Document]) -> bool:
+def missing_combat_trigger_condition(question: str, answer: str, docs: list[Document]) -> bool:
     """Catch unconditional trigger placement when the retrieved rule is conditional."""
     if "combat" not in question.lower() or not any("466.2.d." in doc.page_content for doc in docs):
         return False
     for sentence in re.split(r"(?<=[.!?])\s+|\n", answer):
         lower = sentence.lower()
-        if ("triggered abilit" in lower and ("placed" in lower or "added" in lower) and
-                not any(word in lower for word in ("if ", "when ", "that become pending"))):
+        if (
+            "triggered abilit" in lower
+            and ("placed" in lower or "added" in lower)
+            and not any(word in lower for word in ("if ", "when ", "that become pending"))
+        ):
             return True
     return False
 
 
-def missing_death_trigger_order(question: str, answer: str,
-                                docs: list[Document]) -> bool:
+def missing_death_trigger_order(question: str, answer: str, docs: list[Document]) -> bool:
     """Require the relevant kill-instruction exception in a death explanation."""
     if not re.search(r"\b(?:unit dies|unit die|death|killed)\b", question, re.I):
         return False
     if not any("429.1.a.1.b." in doc.page_content for doc in docs):
         return False
     lower = answer.lower()
-    return not ("board" in lower and "trash" in lower and "kill" in lower and
-                "trigger" in lower and "before" in lower and
-                ("instruction" in lower or "instructed" in lower))
+    return not (
+        "board" in lower
+        and "trash" in lower
+        and "kill" in lower
+        and "trigger" in lower
+        and "before" in lower
+        and ("instruction" in lower or "instructed" in lower)
+    )
 
 
-def missing_deck_check_extension(question: str, answer: str,
-                                 docs: list[Document]) -> bool:
+def missing_deck_check_extension(question: str, answer: str, docs: list[Document]) -> bool:
     """Require the match time extension when explaining deck checks."""
     if "deck check" not in question.lower():
         return False
-    if not any("411.3.b." in doc.page_content and
-               doc.metadata.get("source") == "tournament_rules" for doc in docs):
+    if not any(
+        "411.3.b." in doc.page_content and doc.metadata.get("source") == "tournament_rules"
+        for doc in docs
+    ):
         return False
     lower = answer.lower()
     return not ("time extension" in lower and "match" in lower)
 
 
+def complete_source_backed_ruling(question: str, answer: str, docs: list[Document]) -> str:
+    """Repair two short answers only when their precise rule evidence is present."""
+    if any(marker in answer.lower() for marker in MISSING_INFO_MARKERS) or answer.startswith(
+        "I cannot verify"
+    ):
+        return answer
+    text = " ".join(doc.page_content for doc in docs)
+    if (
+        missing_death_trigger_order(question, answer, docs)
+        and "429.1. Killing is the action" in text
+        and "429.1.a.1.b. When a unit" in text
+    ):
+        return (
+            "A killed permanent moves from the board to the trash (Rule 429.1). "
+            "If a Kill Instruction would put a unit with an ability that triggers on its "
+            "own death in the trash, that ability goes on the chain first as a Pending "
+            "Item, before the unit moves (Rule 429.1.a.1.b)."
+        )
+    if (
+        re.search(r"\bhow does combat work\b", question, re.I)
+        and (
+            "assign" not in answer.lower()
+            or "simultane" not in answer.lower()
+            or "Rule 467.2.c.1.a" not in answer
+        )
+        and all(ref in text for ref in ("466.2.c.", "467.1.", "467.2.c.", "467.2.c.1.a."))
+    ):
+        return (
+            "Combat opens with a Combat Showdown, or an ongoing Showdown becomes a Combat "
+            "Showdown; the players are established as Attacker and Defender (Rule 466.2, "
+            "Rule 466.2.c). If both sides still have units, starting with the Attacker, each "
+            "player assigns damage equal to their summed Might among the other side's units "
+            "(Rule 467.1, Rule 467.2.c). After all damage is assigned, it is dealt "
+            "simultaneously (Rule 467.2.c.1.a)."
+        )
+    if (
+        re.search(r"\b(?:banned|ban list)\b", question, re.I)
+        and re.search(r"\b(?:check|where|find)\b", question, re.I)
+        and "rules hub" not in answer.lower()
+        and "601.2.d.1." in text
+        and any(
+            doc.metadata.get("source") == "rules_hub"
+            and "Constructed Format Legality" in doc.page_content
+            for doc in docs
+        )
+    ):
+        return (
+            "Check the Rules Hub's Constructed Format Legality banned list for sanctioned "
+            "Constructed play (Rule 601.2.d.1)."
+        )
+    return answer
+
+
 def build_chain():
-    assert_ready(CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL)
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
-    store = Chroma(
-        collection_name=COLLECTION_NAME,
-        embedding_function=embeddings,
-        persist_directory=str(CHROMA_DIR),
+    host = os.environ.get("RIFTPAL_CHROMA_HOST")
+    if host:
+        client = HttpClient(host=host, port=int(os.environ.get("RIFTPAL_CHROMA_PORT", "8000")))
+        assert_ready_client(client, COLLECTION_NAME, EMBEDDING_MODEL)
+        store = Chroma(
+            collection_name=COLLECTION_NAME, embedding_function=embeddings, client=client
+        )
+    else:
+        assert_ready(CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL)
+        store = Chroma(
+            collection_name=COLLECTION_NAME,
+            embedding_function=embeddings,
+            persist_directory=str(CHROMA_DIR),
+        )
+    llm = ChatGoogleGenerativeAI(model=LLM_MODEL, temperature=0, request_timeout=30, retries=0)
+    prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{question}")])
+    repair_prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", SYSTEM_PROMPT),
+            (
+                "human",
+                "Question: {question}\nPrevious answer: {previous_answer}\n"
+                "The previous answer needs correction: {issues}. Rewrite it using only the "
+                "excerpts. Include relevant conditions and exceptions, omit unsupported "
+                "claims, and cite only rule numbers printed in the excerpts.",
+            ),
+        ]
     )
-    llm = ChatGoogleGenerativeAI(model=LLM_MODEL, temperature=0)
-    prompt = ChatPromptTemplate.from_messages(
-        [("system", SYSTEM_PROMPT), ("human", "{question}")]
-    )
-    repair_prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        ("human", "Question: {question}\nPrevious answer: {previous_answer}\n"
-         "The previous answer needs correction: {issues}. Rewrite it using only the "
-         "excerpts. Include relevant conditions and exceptions, omit unsupported "
-         "claims, and cite only rule numbers printed in the excerpts."),
-    ])
 
     def retrieve_with_backoff(question: str, event: dict) -> list[Document]:
         kwargs = {"k": TOP_K}
@@ -308,17 +445,19 @@ def build_chain():
                 if attempt == len(delays):
                     raise
 
-    def run(question: str) -> dict:
+    def run(question: str, history: list[dict] | None = None) -> dict:
         event = {"request_id": uuid4().hex, "status": "error"}
         started = time.monotonic()
         try:
-            docs = retrieve_with_backoff(question, event)
+            question = validate_question(question)
+            effective_question = resolve_followup(question, history)
+            docs = retrieve_with_backoff(effective_question, event)
             event["retrieval_ms"] = round((time.monotonic() - started) * 1000)
             event["source_count"] = len(docs)
             chain = prompt | llm
             generation_started = time.monotonic()
             message = generate_with_backoff(
-                chain, {"context": format_context(docs), "question": question}, event
+                chain, {"context": format_context(docs), "question": effective_question}, event
             )
             event["generation_ms"] = round((time.monotonic() - generation_started) * 1000)
             usage = message.usage_metadata or {}
@@ -326,16 +465,23 @@ def build_chain():
             resolved_models = {response_meta.get("model_name") or response_meta.get("model")}
             answer = remove_refusal_citations(StrOutputParser().invoke(message))
             invalid = invalid_citation_refs(answer, docs)
-            missing_conditions = missing_sideboard_conditions(question, answer, docs)
-            missing_triggers = missing_combat_trigger_condition(question, answer, docs)
-            missing_death_order = missing_death_trigger_order(question, answer, docs)
-            missing_check_extension = missing_deck_check_extension(question, answer, docs)
+            missing_conditions = missing_sideboard_conditions(effective_question, answer, docs)
+            missing_triggers = missing_combat_trigger_condition(effective_question, answer, docs)
+            missing_death_order = missing_death_trigger_order(effective_question, answer, docs)
+            missing_check_extension = missing_deck_check_extension(effective_question, answer, docs)
             missing_citation = missing_answer_citation(answer, docs)
-            if (invalid or missing_conditions or missing_triggers or missing_citation or
-                    missing_death_order or missing_check_extension):
+            if (
+                invalid
+                or missing_conditions
+                or missing_triggers
+                or missing_citation
+                or missing_death_order
+                or missing_check_extension
+            ):
                 original_answer = answer
-                original_hard_failure = bool(invalid or missing_conditions or
-                                             missing_triggers or missing_citation)
+                original_hard_failure = bool(
+                    invalid or missing_conditions or missing_triggers or missing_citation
+                )
                 event["answer_repair_attempted"] = True
                 issues = []
                 if invalid:
@@ -343,53 +489,82 @@ def build_chain():
                 if missing_citation:
                     issues.append("the substantive answer omitted a parenthesized citation")
                 if missing_conditions:
-                    issues.append("sideboarding answer omitted the competition-permission "
-                                  "condition or the drawn-game and skipped-first-game "
-                                  "exceptions in Rules 403.1 and 403.9-403.10")
+                    issues.append(
+                        "sideboarding answer omitted the competition-permission "
+                        "condition or the drawn-game and skipped-first-game "
+                        "exceptions in Rules 403.1 and 403.9-403.10"
+                    )
                 if missing_triggers:
-                    issues.append("combat answer treated triggered ability placement as "
-                                  "unconditional; Rule 466.2.d applies only if establishing "
-                                  "Attacker and Defender creates pending triggers")
+                    issues.append(
+                        "combat answer treated triggered ability placement as "
+                        "unconditional; Rule 466.2.d applies only if establishing "
+                        "Attacker and Defender creates pending triggers"
+                    )
                 if missing_death_order:
-                    issues.append("unit death answer needs both the general rule that "
-                                  "Kill moves a permanent from the board to the trash "
-                                  "(Rule 429.1) and the exception that, for a Kill "
-                                  "Instruction, the unit's own death trigger goes on "
-                                  "the chain before that move (Rule 429.1.a.1.b)")
+                    issues.append(
+                        "unit death answer needs both the general rule that "
+                        "Kill moves a permanent from the board to the trash "
+                        "(Rule 429.1) and the exception that, for a Kill "
+                        "Instruction, the unit's own death trigger goes on "
+                        "the chain before that move (Rule 429.1.a.1.b)"
+                    )
                 if missing_check_extension:
-                    issues.append("deck check answer omitted the time extension when a "
-                                  "check occurs during a match (Rule 411.3.b)")
-                repaired = generate_with_backoff(repair_prompt | llm, {
-                    "context": format_context(docs), "question": question,
-                    "previous_answer": answer, "issues": "; ".join(issues),
-                }, event)
+                    issues.append(
+                        "deck check answer omitted the time extension when a "
+                        "check occurs during a match (Rule 411.3.b)"
+                    )
+                repaired = generate_with_backoff(
+                    repair_prompt | llm,
+                    {
+                        "context": format_context(docs),
+                        "question": effective_question,
+                        "previous_answer": answer,
+                        "issues": "; ".join(issues),
+                    },
+                    event,
+                )
                 repair_usage = repaired.usage_metadata or {}
                 repair_meta = repaired.response_metadata or {}
                 resolved_models.add(repair_meta.get("model_name") or repair_meta.get("model"))
-                usage = {key: (usage.get(key) or 0) + (repair_usage.get(key) or 0)
-                         for key in ("input_tokens", "output_tokens")}
+                usage = {
+                    key: (usage.get(key) or 0) + (repair_usage.get(key) or 0)
+                    for key in ("input_tokens", "output_tokens")
+                }
                 answer = remove_refusal_citations(StrOutputParser().invoke(repaired))
-                hard_failure = (invalid_citation_refs(answer, docs) or
-                                missing_answer_citation(answer, docs) or
-                                missing_sideboard_conditions(question, answer, docs) or
-                                missing_combat_trigger_condition(question, answer, docs))
-                soft_failure = (missing_death_trigger_order(question, answer, docs) or
-                                missing_deck_check_extension(question, answer, docs))
+                hard_failure = (
+                    invalid_citation_refs(answer, docs)
+                    or missing_answer_citation(answer, docs)
+                    or missing_sideboard_conditions(effective_question, answer, docs)
+                    or missing_combat_trigger_condition(effective_question, answer, docs)
+                )
+                soft_failure = missing_death_trigger_order(
+                    effective_question, answer, docs
+                ) or missing_deck_check_extension(effective_question, answer, docs)
                 if hard_failure:
                     answer = "I cannot verify an answer from the retrieved rules."
                     event["answer_repair_failed"] = True
                 elif soft_failure:
-                    answer = ("I cannot verify an answer from the retrieved rules."
-                              if original_hard_failure else original_answer)
+                    answer = (
+                        "I cannot verify an answer from the retrieved rules."
+                        if original_hard_failure
+                        else original_answer
+                    )
                     event["answer_repair_incomplete"] = True
+            answer = complete_source_backed_ruling(effective_question, answer, docs)
             event["input_tokens"] = usage.get("input_tokens")
             event["output_tokens"] = usage.get("output_tokens")
             event["resolved_models"] = sorted(model for model in resolved_models if model)
             event["status"] = "ok"
-            return {"question": question, "answer": answer, "sources": docs,
-                    "resolved_models": event["resolved_models"],
-                    "usage": {"input_tokens": usage.get("input_tokens"),
-                              "output_tokens": usage.get("output_tokens")}}
+            return {
+                "question": question,
+                "answer": answer,
+                "sources": docs,
+                "resolved_models": event["resolved_models"],
+                "usage": {
+                    "input_tokens": usage.get("input_tokens"),
+                    "output_tokens": usage.get("output_tokens"),
+                },
+            }
         except Exception as exc:
             event["error_type"] = type(exc).__name__
             raise

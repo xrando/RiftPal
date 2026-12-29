@@ -19,21 +19,35 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from eval_core import (
-    ROOT, aggregate, answer_signals, corpus_report, extraction_report, load_dataset,
-    PRICING_PATH, invalid_evidence_labels, retrieval_score, save_run, sha256, source_report,
+    ROOT,
+    aggregate,
+    answer_signals,
+    corpus_report,
+    extraction_report,
+    load_dataset,
+    PRICING_PATH,
+    invalid_evidence_labels,
+    retrieval_score,
+    save_run,
+    sha256,
+    source_report,
 )
 
 sys.path.insert(0, str(ROOT / "src"))
 
 
 def git_revision() -> str:
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
-                          text=True, check=True).stdout.strip()
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def git_dirty() -> bool:
-    return bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                               capture_output=True, text=True, check=True).stdout)
+    return bool(
+        subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout
+    )
 
 
 def run(args: argparse.Namespace) -> tuple[Path, dict]:
@@ -60,13 +74,17 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
     corpus = None
     if args.mode != "source":
         from chromadb import PersistentClient
-        from rag_chain import CHROMA_DIR, COLLECTION_NAME
+        from rag_chain import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL
 
         collection = PersistentClient(path=str(CHROMA_DIR)).get_collection(COLLECTION_NAME)
-        corpus = corpus_report(chunks, collection.get(include=["documents", "metadatas"]))
+        corpus = corpus_report(
+            chunks, collection.get(include=["documents", "metadatas"]), EMBEDDING_MODEL
+        )
         if not corpus["complete"] and not args.allow_incomplete:
-            raise ValueError(f"Index incomplete/stale: {corpus['indexed_count']}/{corpus['expected_count']} chunks, "
-                             f"{len(corpus['stale_text_ids'])} stale; run python src/index.py")
+            raise ValueError(
+                f"Index incomplete/stale: {corpus['indexed_count']}/{corpus['expected_count']} chunks, "
+                f"{len(corpus['stale_text_ids'])} stale; run python src/index.py"
+            )
 
     metadata = {
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -77,9 +95,17 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         "dataset_sha256": sha256(dataset_path),
         "git_revision": git_revision(),
         "git_dirty": git_dirty(),
-        "code_sha256": {name: sha256(ROOT / name) for name in
-                        ("eval/run_eval.py", "eval/eval_core.py", "src/rag_chain.py",
-                         "src/index.py", "src/parse.py", "src/telemetry.py")},
+        "code_sha256": {
+            name: sha256(ROOT / name)
+            for name in (
+                "eval/run_eval.py",
+                "eval/eval_core.py",
+                "src/rag_chain.py",
+                "src/index.py",
+                "src/parse.py",
+                "src/telemetry.py",
+            )
+        },
         "parser_sha256": sha256(ROOT / "src/parse.py"),
         "pricing_sha256": sha256(PRICING_PATH),
         "source": source,
@@ -91,9 +117,14 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
     if args.mode != "source":
         from rag_chain import EMBEDDING_MODEL, LLM_MODEL, SYSTEM_PROMPT, TOP_K
 
-        metadata.update({"embedding_model": EMBEDDING_MODEL, "llm_model": LLM_MODEL,
-                         "top_k": TOP_K,
-                         "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()})
+        metadata.update(
+            {
+                "embedding_model": EMBEDDING_MODEL,
+                "llm_model": LLM_MODEL,
+                "top_k": TOP_K,
+                "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+            }
+        )
     rows = []
     metadata["completed"] = True
     if args.mode == "retrieval":
@@ -101,14 +132,26 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
         from langchain_chroma import Chroma
         from langchain_voyageai import VoyageAIEmbeddings
         from voyageai.error import RateLimitError
-        from rag_chain import (CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, TOP_K,
-                               pin_explicit_rules, select_context, source_filter)
+        from rag_chain import (
+            CHROMA_DIR,
+            COLLECTION_NAME,
+            EMBEDDING_MODEL,
+            TOP_K,
+            pin_explicit_rules,
+            resolve_followup,
+            select_context,
+            source_filter,
+        )
 
         load_dotenv(ROOT / ".env")
-        store = Chroma(collection_name=COLLECTION_NAME,
-                       embedding_function=VoyageAIEmbeddings(model=EMBEDDING_MODEL),
-                       persist_directory=str(CHROMA_DIR))
-        def query(question: str) -> dict:
+        store = Chroma(
+            collection_name=COLLECTION_NAME,
+            embedding_function=VoyageAIEmbeddings(model=EMBEDDING_MODEL),
+            persist_directory=str(CHROMA_DIR),
+        )
+
+        def query(question: str, history: list[dict] | None = None) -> dict:
+            question = resolve_followup(question, history)
             kwargs = {"k": TOP_K}
             if source_filter(question):
                 kwargs["filter"] = source_filter(question)
@@ -117,8 +160,7 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
             except RateLimitError:
                 time.sleep(65)
                 docs = store.similarity_search(question, **kwargs)
-            return {"sources": select_context(question,
-                                               pin_explicit_rules(store, question, docs))}
+            return {"sources": select_context(question, pin_explicit_rules(store, question, docs))}
     elif args.mode == "full":
         from rag_chain import build_chain
 
@@ -133,13 +175,15 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
                 time.sleep(args.spacing)
             start = time.monotonic()
             try:
-                result = query(case["question"])
+                result = query(case["question"], history=case.get("history"))
             except Exception as exc:
                 row["error_type"] = type(exc).__name__
                 row["latency_seconds"] = round(time.monotonic() - start, 3)
                 rows.append(row)
                 metadata["completed"] = False
-                print(f"[{i+1}/{len(cases)}] {case['id']} failed: {type(exc).__name__}", flush=True)
+                print(
+                    f"[{i + 1}/{len(cases)}] {case['id']} failed: {type(exc).__name__}", flush=True
+                )
                 break
             row["latency_seconds"] = round(time.monotonic() - start, 3)
             metas = [doc.metadata for doc in result["sources"]]
@@ -151,19 +195,28 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
                 row["usage"] = result.get("usage", {})
                 row["resolved_models"] = result.get("resolved_models", [])
                 row["answer_signals"] = answer_signals(
-                    case, result["answer"], metas,
-                    [doc.page_content for doc in result["sources"]])
+                    case, result["answer"], metas, [doc.page_content for doc in result["sources"]]
+                )
         rows.append(row)
-        print(f"[{i+1}/{len(cases)}] {case['id']}" +
-              (f" recall@5={row['retrieval']['recall_at_5']}" if row.get("retrieval") else ""), flush=True)
+        print(
+            f"[{i + 1}/{len(cases)}] {case['id']}"
+            + (f" recall@5={row['retrieval']['recall_at_5']}" if row.get("retrieval") else ""),
+            flush=True,
+        )
 
     slices = sorted({row["slice"] for row in rows})
-    payload = {"metadata": metadata, "summary": aggregate(rows),
-               "by_slice": {name: aggregate([row for row in rows if row["slice"] == name])
-                            for name in slices}, "cases": rows}
+    payload = {
+        "metadata": metadata,
+        "summary": aggregate(rows),
+        "by_slice": {
+            name: aggregate([row for row in rows if row["slice"] == name]) for name in slices
+        },
+        "cases": rows,
+    }
     if args.mode == "full":
-        metadata["resolved_llm_models"] = sorted({model for row in rows
-                                                   for model in row.get("resolved_models", [])})
+        metadata["resolved_llm_models"] = sorted(
+            {model for row in rows for model in row.get("resolved_models", [])}
+        )
     path = save_run(ROOT / "eval/runs", payload)
     return path, payload
 
@@ -174,7 +227,9 @@ def main() -> None:
     parser.add_argument("--dataset", default=str(ROOT / "eval/datasets/baseline_v4.yaml"))
     parser.add_argument("--case", action="append", help="Run one case; repeat for several")
     parser.add_argument("--spacing", type=float, default=21, help="Seconds between hosted requests")
-    parser.add_argument("--allow-incomplete", action="store_true", help="Smoke test only; gate will reject")
+    parser.add_argument(
+        "--allow-incomplete", action="store_true", help="Smoke test only; gate will reject"
+    )
     args = parser.parse_args()
     try:
         path, payload = run(args)

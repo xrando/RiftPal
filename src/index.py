@@ -35,8 +35,9 @@ from voyageai.error import RateLimitError
 load_dotenv()
 
 DATA_PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
-CHROMA_DIR = Path(os.environ.get("RIFTPAL_CHROMA_DIR",
-                                 str(Path(__file__).resolve().parent.parent / "chroma_db")))
+CHROMA_DIR = Path(
+    os.environ.get("RIFTPAL_CHROMA_DIR", str(Path(__file__).resolve().parent.parent / "chroma_db"))
+)
 INDEX_STATE_PATH = CHROMA_DIR / "index_state.json"
 COLLECTION_NAME = "riftbound_rules"
 EMBEDDING_MODEL = "voyage-3.5"
@@ -76,10 +77,17 @@ def to_documents(chunks: list[dict]) -> list[Document]:
             metadata["section_title"] = chunk["section_title"]
         if chunk.get("page") is not None:
             metadata["page"] = chunk["page"]
-        for key in ("content_sha256", "versioned_id", "source_url",
-                    "source_sha256", "parser_version"):
+        for key in (
+            "content_sha256",
+            "versioned_id",
+            "source_url",
+            "source_sha256",
+            "source_fetched_at",
+            "parser_version",
+        ):
             if chunk.get(key) is not None:
                 metadata[key] = chunk[key]
+        metadata["embedding_model"] = EMBEDDING_MODEL
         documents.append(Document(page_content=chunk["text"], metadata=metadata))
     return documents
 
@@ -125,33 +133,47 @@ def wait_for_budget(recent: deque[tuple[float, int]], tokens: int) -> None:
         now = time.monotonic()
         while recent and now - recent[0][0] >= RATE_WINDOW_SECONDS:
             recent.popleft()
-        if (len(recent) < MAX_REQUESTS_PER_MINUTE
-                and sum(used for _, used in recent) + tokens <= MAX_TOKENS_PER_MINUTE):
+        if (
+            len(recent) < MAX_REQUESTS_PER_MINUTE
+            and sum(used for _, used in recent) + tokens <= MAX_TOKENS_PER_MINUTE
+        ):
             recent.append((now, tokens))
             return
         delay = RATE_WINDOW_SECONDS - (now - recent[0][0])
         print(f"    waiting {delay:.0f}s for Voyage request/token budget", flush=True)
         time.sleep(max(delay, 0.1))
-def build_index(documents: list[Document]) -> Chroma:
+
+
+def build_index(documents: list[Document], index_dir: Path | None = None) -> Chroma:
     """Reconcile texts and metadata using Chroma's public collection API."""
+    index_dir = index_dir or CHROMA_DIR
+    state_path = INDEX_STATE_PATH if index_dir == CHROMA_DIR else index_dir / "index_state.json"
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
-    collection = PersistentClient(path=str(CHROMA_DIR)).get_or_create_collection(COLLECTION_NAME)
+    collection = PersistentClient(path=str(index_dir)).get_or_create_collection(COLLECTION_NAME)
     existing = collection.get(include=["documents", "metadatas"])
     indexed = dict(zip(existing["ids"], existing["documents"]))
     indexed_meta = dict(zip(existing["ids"], existing["metadatas"]))
     expected_ids = {d.metadata["id"] for d in documents}
     changed = [d for d in documents if indexed.get(d.metadata["id"]) != d.page_content]
     changed_ids = {d.metadata["id"] for d in changed}
-    metadata_only = [d for d in documents if d.metadata["id"] in indexed and
-                     d.metadata["id"] not in changed_ids and
-                     indexed_meta.get(d.metadata["id"]) != d.metadata]
+    metadata_only = [
+        d
+        for d in documents
+        if d.metadata["id"] in indexed
+        and d.metadata["id"] not in changed_ids
+        and indexed_meta.get(d.metadata["id"]) != d.metadata
+    ]
+
     def replacement_metadata(doc: Document) -> dict:
         old = indexed_meta.get(doc.metadata["id"]) or {}
         return {**doc.metadata, **{key: None for key in old.keys() - doc.metadata.keys()}}
+
     obsolete = sorted(set(indexed) - expected_ids)
     batches = make_batches(changed)
-    print(f"{len(indexed)} chunks already indexed, {sum(len(b) for b in batches)} new/changed "
-          f"in {len(batches)} batches")
+    print(
+        f"{len(indexed)} chunks already indexed, {sum(len(b) for b in batches)} new/changed "
+        f"in {len(batches)} batches"
+    )
 
     recent: deque[tuple[float, int]] = deque()
     for i, batch in enumerate(batches):
@@ -160,25 +182,31 @@ def build_index(documents: list[Document]) -> Chroma:
 
         wait_for_budget(recent, tokens)
         vectors = embed_with_backoff(embeddings, [d.page_content for d in batch])
-        collection.upsert(ids=[d.metadata["id"] for d in batch], embeddings=vectors,
-                          documents=[d.page_content for d in batch],
-                          metadatas=[replacement_metadata(d) for d in batch])
+        collection.upsert(
+            ids=[d.metadata["id"] for d in batch],
+            embeddings=vectors,
+            documents=[d.page_content for d in batch],
+            metadatas=[replacement_metadata(d) for d in batch],
+        )
 
     if metadata_only:
-        collection.update(ids=[d.metadata["id"] for d in metadata_only],
-                          metadatas=[replacement_metadata(d) for d in metadata_only])
+        collection.update(
+            ids=[d.metadata["id"] for d in metadata_only],
+            metadatas=[replacement_metadata(d) for d in metadata_only],
+        )
         print(f"Updated metadata for {len(metadata_only)} unchanged chunks")
 
     if obsolete:
         collection.delete(ids=obsolete)
         print(f"Deleted {len(obsolete)} obsolete chunks")
 
-
     expected = {doc.metadata["id"]: (doc.page_content, doc.metadata) for doc in documents}
     stored = collection.get(include=["documents", "metadatas"])
     actual = dict(zip(stored["ids"], zip(stored["documents"], stored["metadatas"])))
     if len(expected) != len(documents) or len(actual) != len(stored["ids"]) or actual != expected:
-        raise ValueError("Index validation failed: missing, extra, duplicate, or stale chunks or metadata")
+        raise ValueError(
+            "Index validation failed: missing, extra, duplicate, or stale chunks or metadata"
+        )
     digest = hashlib.sha256()
     for identifier in sorted(actual):
         digest.update(identifier.encode("utf-8"))
@@ -186,25 +214,38 @@ def build_index(documents: list[Document]) -> Chroma:
         digest.update(actual[identifier][0].encode("utf-8"))
         digest.update(b"\0")
     index_sha256 = digest.hexdigest()
-    metadata_sha256 = hashlib.sha256(json.dumps(
-        {identifier: actual[identifier][1] for identifier in sorted(actual)},
-        sort_keys=True).encode("utf-8")).hexdigest()
+    metadata_sha256 = hashlib.sha256(
+        json.dumps(
+            {identifier: actual[identifier][1] for identifier in sorted(actual)}, sort_keys=True
+        ).encode("utf-8")
+    ).hexdigest()
     now = datetime.now(timezone.utc).isoformat()
-    previous = json.loads(INDEX_STATE_PATH.read_text()) if INDEX_STATE_PATH.exists() else {}
-    built_at = (previous.get("built_at") if previous.get("index_sha256") == index_sha256 and
-                previous.get("metadata_sha256") == metadata_sha256
-                else None) or now
-    state = {"collection": COLLECTION_NAME, "embedding_model": EMBEDDING_MODEL,
-             "index_sha256": index_sha256, "metadata_sha256": metadata_sha256,
-             "version": f"{index_sha256[:12]}-{metadata_sha256[:12]}",
-             "chunk_count": len(actual),
-             "built_at": built_at, "verified_at": now}
-    INDEX_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    temporary = INDEX_STATE_PATH.with_suffix(".tmp")
+    previous = json.loads(state_path.read_text()) if state_path.exists() else {}
+    built_at = (
+        previous.get("built_at")
+        if previous.get("index_sha256") == index_sha256
+        and previous.get("metadata_sha256") == metadata_sha256
+        else None
+    ) or now
+    state = {
+        "collection": COLLECTION_NAME,
+        "embedding_model": EMBEDDING_MODEL,
+        "index_sha256": index_sha256,
+        "metadata_sha256": metadata_sha256,
+        "version": f"{index_sha256[:12]}-{metadata_sha256[:12]}",
+        "chunk_count": len(actual),
+        "built_at": built_at,
+        "verified_at": now,
+    }
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = state_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(INDEX_STATE_PATH)
-    return Chroma(collection_name=COLLECTION_NAME, embedding_function=embeddings,
-                  persist_directory=str(CHROMA_DIR))
+    temporary.replace(state_path)
+    return Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=str(index_dir),
+    )
 
 
 def console_safe(text: str) -> str:
@@ -236,13 +277,17 @@ def run_sample_queries(store: Chroma) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sample-queries", action="store_true",
-                        help="Run extra hosted retrieval checks after indexing")
+    parser.add_argument(
+        "--sample-queries",
+        action="store_true",
+        help="Run extra hosted retrieval checks after indexing",
+    )
     args = parser.parse_args()
     chunks = load_chunks()
     documents = to_documents(chunks)
-    print(f"Embedding and indexing {len(documents)} chunks into '{COLLECTION_NAME}' "
-          f"({CHROMA_DIR})...")
+    print(
+        f"Embedding and indexing {len(documents)} chunks into '{COLLECTION_NAME}' ({CHROMA_DIR})..."
+    )
     store = build_index(documents)
     print("Done.")
     if args.sample_queries:

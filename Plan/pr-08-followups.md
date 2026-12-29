@@ -1,0 +1,7 @@
+# PR-08 grounded follow-ups
+
+Elliptical questions now include at most the latest prior user question (240 characters) in the retrieval and answer question. Earlier turns, assistant answers, and prior retrieved excerpts are excluded. The current answer's sources come from the current retrieval only. Independent questions retain their original text. The Streamlit UI passes a bounded recent message list; evaluation cases can supply the same history.
+
+On 2026-12-22, 62 local tests passed, including a resolver fixture with an unrelated older Domain question and assistant text. Source mode passed for two draft follow-up cases in `eval/datasets/followups_v1.yaml`. A two-case hosted full run at `eval/runs/20261222T141943732205Z-30bb05d1.json` retrieved the expected Core Rule 117 and Rule 417 first (recall@5 and MRR 1.0). Both answers were read against the indexed text: the two-card mulligan answer cites Rules 117.1-117.3, and the empty-trash Recycle-cost answer cites Rule 417.3. Both citations are present and support the stated rulings. The run used 4,188 input and 129 output tokens in total; p95 latency was 1.682 seconds across two cases. These draft cases are functional smoke tests, not an approved release gate or independent human review.
+
+Rollback is to stop passing chat history and use the original question for retrieval and generation. A future release still needs a fresh full-suite gate because `src/rag_chain.py` changed.

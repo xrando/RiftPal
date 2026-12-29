@@ -1,0 +1,9 @@
+# PR-12 manual overlay smoke
+
+Qt Widgets is the desktop framework for the local MVP. The overlay is a separate topmost window that accepts typed rules questions and shows a cited answer plus source excerpts. It does not inspect the browser, capture the game, or send game input. It can use the local RAG chain or `RIFTPAL_API_URL` to reach the loopback API. Hide minimizes the window if a system tray is unavailable; Close exits the app. Failed requests no longer enter follow-up history.
+
+On 2026-12-29, the locked desktop dependency group installed in a fresh environment. An offscreen Qt check opened the window, verified `WindowStaysOnTopHint`, and exercised Hide. With the Docker Compose API running, a second offscreen check submitted “What is the Golden Rule?”, displayed an answer citing Rule 002, displayed a `core_rules` source excerpt, and verified the saved two-message history. This checks the full query-to-render path. An on-screen test above an active RiftAtlas browser window, including actual show/hide and Close behavior, remains to satisfy the checkpoint acceptance check.
+
+A Wayland desktop check with a second window open exercised Show, Hide, Show, and Close successfully. The overlay also supports optional bearer tokens for the local API. The active RiftAtlas browser check is still pending.
+
+[RiftAtlas's current terms](https://riftatlas.com/terms-of-service) prohibit cheating and attacking the service; the overlay makes no requests to RiftAtlas and performs no game actions. [Riot's Riftbound digital-tools policy](https://developer.riotgames.com/docs/riftbound) distinguishes manual companion tools from automated rules enforcement and sets requirements for apps that use Riftbound assets. Review distribution and asset authorization before publishing this prototype. PR-12 remains open for the real desktop acceptance check.

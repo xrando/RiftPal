@@ -80,13 +80,17 @@ def replace_if_changed(dest: Path, payload: bytes) -> bool:
     return True
 
 
-def source_record(url: str, dest: Path, payload: bytes, previous: dict,
-                  checked_at: str, changed: bool) -> dict:
+def source_record(
+    url: str, dest: Path, payload: bytes, previous: dict, checked_at: str, changed: bool
+) -> dict:
     """Record content identity separately from the latest freshness check."""
-    return {"url": url, "filename": dest.name,
-            "sha256": hashlib.sha256(payload).hexdigest(),
-            "fetched_at": checked_at if changed else previous.get("fetched_at", checked_at),
-            "checked_at": checked_at}
+    return {
+        "url": url,
+        "filename": dest.name,
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "fetched_at": checked_at if changed else previous.get("fetched_at", checked_at),
+        "checked_at": checked_at,
+    }
 
 
 def main() -> None:
@@ -103,8 +107,9 @@ def main() -> None:
     hub_dest = DATA_RAW / "rules_hub.txt"
     hub_payload = hub_text(html).encode("utf-8")
     hub_changed = replace_if_changed(hub_dest, hub_payload)
-    manifest["rules_hub"] = source_record(RULES_HUB_URL, hub_dest, hub_payload,
-                                          manifest.get("rules_hub", {}), checked_at, hub_changed)
+    manifest["rules_hub"] = source_record(
+        RULES_HUB_URL, hub_dest, hub_payload, manifest.get("rules_hub", {}), checked_at, hub_changed
+    )
     print(f"rules_hub: {'updated' if hub_changed else 'unchanged'}")
 
     for key, url in pdf_links.items():

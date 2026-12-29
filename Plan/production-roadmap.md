@@ -6,24 +6,24 @@ Target a reliable, cited Riftbound rules assistant that can refresh its corpus w
 
 ## Checkpoint tracker
 
-**✅ Done** means the acceptance check was verified; **🟡 Pending** is the next work item; **⬜ Not done** is planned but not started. Move a checkpoint to Done only after recording its test or evaluation evidence. Work in checkpoint order unless we agree on independent work.
+**✅ Done** means the acceptance check was verified; **🟡 Pending** means work started but acceptance remains open; **⬜ Not done** is planned but not started. Move a checkpoint to Done only after recording its test or evaluation evidence. Work in checkpoint order unless we agree on independent work.
 
 | ID | Status | Checkpoint | Completion evidence |
 | --- | --- | --- | --- |
 | PR-00 | ✅ Done | Audit the current pipeline. | Architecture notes and the December 2026 smoke test document the partial index and key gaps. |
 | PR-01 | ✅ Done | Make indexing rate-safe. | Resumed from 83 chunks and indexed all 489 without an embedding 429; a second run skipped all 489; the corpus check found no gaps or stale text. |
-| PR-02 | 🟡 Pending | Detect and reconcile source changes. | Same-URL PDF edits, added rules, and deleted rules produce exactly the current searchable corpus. |
-| PR-03 | ⬜ Not done | Validate parsing and metadata. | Parser fixtures pass in CI; suspicious extraction or chunk counts block publication. |
-| PR-04 | ⬜ Not done | Publish complete versioned indices. | A failed build cannot affect the active index; the app rejects an incomplete one and can roll back. |
+| PR-02 | ✅ Done | Detect and reconcile source changes. | [PR-02 decision and verification](pr-02-source-reconciliation.md): same-URL edits and added/changed/deleted rule fixtures pass; the 488-chunk local index has no stale or extra entries. |
+| PR-03 | ✅ Done | Validate parsing and metadata. | [PR-03 verification](pr-03-parser-validation.md): parser fixtures run in CI; count drops/growth, empty text, duplicates, long chunks, and missing pages block publication; per-source counts are recorded. |
+| PR-04 | ✅ Done | Publish complete versioned indices. | [PR-04 verification](pr-04-versioned-indices.md): isolated candidate and smoke retrieval pass; failed-build, readiness, atomic link switch, and rollback fixtures pass. Active local index is a verified versioned link. |
 | PR-05 | ✅ Done | Establish an evaluation release gate. | EV-01 through EV-05 have source-backed delegated reviews, measured thresholds, a go decision, and a reviewed candidate regression report in `eval/evidence/2026-12-21/`. |
-| PR-06 | ⬜ Not done | Improve retrieval and context selection. | Held-out retrieval improves without unacceptable latency or cost; otherwise retain the baseline. |
-| PR-07 | ⬜ Not done | Verify citations and abstention. | Tests catch fabricated IDs, unsupported claims, and wrong refusals. |
-| PR-08 | ⬜ Not done | Support grounded follow-ups. | Follow-up questions retrieve the intended evidence without carrying unrelated old context. |
-| PR-09 | ⬜ Not done | Make builds reproducible. | A clean checkout passes locked-dependency build, tests, formatting, and CI. |
-| PR-10 | ⬜ Not done | Prepare shared deployment and recovery. | Two instances use one active index; backup restore and rollback are tested. |
-| PR-11 | ⬜ Not done | Add operations and security controls. | Alerts and runbooks cover stale data, provider failure, abuse, and a bad index release. |
-| PR-12 | ⬜ Not done | Build a manual-query desktop overlay MVP. | The overlay stays available over RiftAtlas during practice, accepts typed ruling questions, and returns cited answers with usable show/hide and close controls. |
-| PR-13 | ⬜ Not done | Explore opt-in board-state and action analysis. | On a labeled screenshot set, the assistant identifies relevant state, checks a described or observed action against cited rules, and abstains when the state is ambiguous. |
+| PR-06 | ✅ Done | Improve retrieval and context selection. | [PR-06 comparison](pr-06-context-selection.md): held-out MRR rose from 0.8857 to 0.9286 at unchanged recall, with fewer context characters and no added provider calls. |
+| PR-07 | ✅ Done | Verify citations and abstention. | [PR-07 checks](pr-07-citations-abstention.md): fabricated IDs, unsupported reviewed claims, and wrong refusals are caught by tests and the release gate. |
+| PR-08 | ✅ Done | Support grounded follow-ups. | [PR-08 smoke review](pr-08-followups.md): two hosted follow-ups retrieved and cited the intended rules; a unit test excludes older questions and prior answers. |
+| PR-09 | ✅ Done | Make builds reproducible. | [PR-09 verification](pr-09-build-readiness.md): clean branch `680a20a` passed 73 tests, the audit baseline gate, Docker build, and [GitHub Actions run 52534479257](https://github.com/xrando/RiftPal/actions/runs/52534479257). |
+| PR-10 | ✅ Done | Prepare shared deployment and recovery. | [PR-10 rollout](pr-10-shared-index.md): go-approved 488-chunk candidate promoted on Compose; two replicas, backup, restore drill, and cited smoke answer verified. |
+| PR-11 | 🟡 Pending | Add operations and security controls. | [PR-11 progress](pr-11-operations-security.md): local token limits, rotation, outage response, cost metrics, alert log, and reviewed smoke feedback pass; public controls remain. |
+| PR-12 | 🟡 Pending | Build a manual-query desktop overlay MVP. | [PR-12 smoke](pr-12-overlay.md): hosted answer flow and Wayland controls pass; an active RiftAtlas practice check remains. |
+| PR-13 | 🟡 Pending | Explore opt-in board-state and action analysis. | [PR-13 status](pr-13-board-state.md): scoring harness and draft public screenshots exist; human labels and measured results remain. |
 
 ## P0 — Make the corpus correct and publishable
 
@@ -38,23 +38,23 @@ Target a reliable, cited Riftbound rules assistant that can refresh its corpus w
 
 ## P1 — Establish answer quality
 
-- **PR-05 · ⬜ Not done:** Implement the [evaluation plan](evaluation-plan.md) and a release gate. Separate retrieval recall from generation correctness and citation support. Keep a frozen baseline before tuning.
-- **PR-06 · ⬜ Not done:** Add a token budget and source-aware selection so a long rule cannot crowd out other evidence. Compare rule-level and hierarchical chunks; test exact rule-number lookup, hybrid search, and reranking one change at a time.
-- **PR-07 · ⬜ Not done:** Require citations to reference retrieved chunk IDs. Check each answer claim against cited excerpts; use a deterministic ID check plus human review or a calibrated judge for semantic support. Abstain when evidence is inadequate.
-- **PR-08 · ⬜ Not done:** Test follow-up questions before introducing conversation memory. Resolve references using bounded prior turns, and keep cited evidence tied to the current answer.
+- **PR-05:** Implement the [evaluation plan](evaluation-plan.md) and a release gate. Separate retrieval recall from generation correctness and citation support. Keep a frozen baseline before tuning.
+- **PR-06:** Add a token budget and source-aware selection so a long rule cannot crowd out other evidence. Compare rule-level and hierarchical chunks; test exact rule-number lookup, hybrid search, and reranking one change at a time.
+- **PR-07:** Require citations to reference retrieved chunk IDs. Check each answer claim against cited excerpts; use a deterministic ID check plus human review or a calibrated judge for semantic support. Abstain when evidence is inadequate.
+- **PR-08:** Test follow-up questions before introducing conversation memory. Resolve references using bounded prior turns, and keep cited evidence tied to the current answer.
 
 **Gate:** no regression in the frozen set; meet explicit thresholds for retrieval, groundedness, abstention, and citation accuracy before promotion. Thresholds should be chosen from a measured baseline, not guessed in advance.
 
 ## P2 — Operate a service
 
-- **PR-09 · ⬜ Not done:** Pin and lock dependencies; add unit tests, CI, formatting, dependency scanning, and a repeatable build image. Verify model availability before releases because `gemini-flash-lite-latest` is an alias.
-- **PR-10 · ⬜ Not done:** Move beyond a process-local Chroma path when serving multiple replicas. Use a server-backed store or managed alternative with backups, restore drills, and versioned collection rollout. Chroma documents [client-server mode](https://docs.trychroma.com/docs/run-chroma/client-server).
-- **PR-11 · ⬜ Not done:** Add health/readiness checks, structured traces, latency/cost and 429/5xx metrics, per-user limits, input bounds, timeouts, secret rotation, source-refresh monitoring, and an outage runbook. Treat retrieved documents as untrusted and test document-borne prompt injections using [OWASP guidance](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
+- **PR-09:** Pin and lock dependencies; add unit tests, CI, formatting, dependency scanning, and a repeatable build image. Verify model availability before releases because `gemini-flash-lite-latest` is an alias.
+- **PR-10:** Move beyond a process-local Chroma path when serving multiple replicas. Use a server-backed store or managed alternative with backups, restore drills, and versioned collection rollout. Chroma documents [client-server mode](https://docs.trychroma.com/docs/run-chroma/client-server).
+- **PR-11:** Add health/readiness checks, structured traces, latency/cost and 429/5xx metrics, per-user limits, input bounds, timeouts, secret rotation, source-refresh monitoring, and an outage runbook. Treat retrieved documents as untrusted and test document-borne prompt injections using [OWASP guidance](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
 
 ## P3 — Build the desktop practice companion
 
-- **PR-12 · ⬜ Not done:** Start with a desktop overlay that can remain visible above RiftAtlas during practice. Let the user type a rules question and receive a concise, cited answer from the existing RAG assistant. Include clear show/hide and close controls, and keep the first version independent of game capture, input automation, or automatic opponent-action detection. Choose the desktop framework and integration approach after checking RiftAtlas compatibility and applicable site/game policies.
-- **PR-13 · ⬜ Not done:** As a separate future phase, evaluate opt-in board-state understanding and action legality assistance. Begin with a human-labeled set of screenshots and scenarios; measure state-reading accuracy, ruling correctness, citation support, and abstention on ambiguous or obscured states before considering live capture. The assistant should explain a potential issue with rule evidence, not play or modify the game.
+- **PR-12:** Start with a desktop overlay that can remain visible above RiftAtlas during practice. Let the user type a rules question and receive a concise, cited answer from the existing RAG assistant. Include clear show/hide and close controls, and keep the first version independent of game capture, input automation, or automatic opponent-action detection. Choose the desktop framework and integration approach after checking RiftAtlas compatibility and applicable site/game policies.
+- **PR-13:** As a separate future phase, evaluate opt-in board-state understanding and action legality assistance. Begin with a human-labeled set of screenshots and scenarios; measure state-reading accuracy, ruling correctness, citation support, and abstention on ambiguous or obscured states before considering live capture. The assistant should explain a potential issue with rule evidence, not play or modify the game.
 
 ## Decision records to write as work proceeds
 

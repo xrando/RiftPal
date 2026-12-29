@@ -29,13 +29,22 @@ DATA_PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
 PARSER_VERSION = "2"
 MIN_SOURCE_CHUNKS = {"core_rules": 300, "tournament_rules": 40, "rules_hub": 1}
 MAX_CHUNK_CHARS = 25_000
+MAX_SOURCE_GROWTH = 1.5
 
 TOP_LEVEL_RULE = re.compile(r"(?:^|(?<=\s))(\d{3})\.(?=\s|$)")
 CROSS_REFERENCE_LEAD_INS = {"rule", "see", "cr", "section"}
 CROSS_REFERENCE_LEAD_IN_PHRASES = {
-    "listed in", "described in", "specified in", "covered in",
-    "detailed in", "outlined in", "defined in", "referenced in",
-    "found in", "explained in", "noted in",
+    "listed in",
+    "described in",
+    "specified in",
+    "covered in",
+    "detailed in",
+    "outlined in",
+    "defined in",
+    "referenced in",
+    "found in",
+    "explained in",
+    "noted in",
 }
 
 
@@ -133,14 +142,18 @@ def chunk_rules_pdf(path: Path, source_name: str) -> list[dict]:
 
 def validate_chunks(chunks: list[dict], previous: list[dict] | None = None) -> dict:
     """Block empty, duplicated, implausibly long, or sharply incomplete extraction."""
-    counts = {source: sum(c["source"] == source for c in chunks)
-              for source in MIN_SOURCE_CHUNKS}
-    old_counts = {source: sum(c["source"] == source for c in previous or [])
-                  for source in MIN_SOURCE_CHUNKS}
+    counts = {source: sum(c["source"] == source for c in chunks) for source in MIN_SOURCE_CHUNKS}
+    old_counts = {
+        source: sum(c["source"] == source for c in previous or []) for source in MIN_SOURCE_CHUNKS
+    }
     for source, count in counts.items():
         floor = max(MIN_SOURCE_CHUNKS[source], int(old_counts[source] * 0.7))
         if count < floor:
             raise ValueError(f"{source} extraction has {count} chunks; minimum {floor}")
+        if old_counts[source] >= 10 and count > old_counts[source] * MAX_SOURCE_GROWTH:
+            raise ValueError(
+                f"{source} extraction grew from {old_counts[source]} to {count} chunks"
+            )
     ids = [c["id"] for c in chunks]
     rule_ids = [(c["source"], c["rule_number"]) for c in chunks if c["rule_number"]]
     if len(ids) != len(set(ids)) or len(rule_ids) != len(set(rule_ids)):
@@ -148,10 +161,29 @@ def validate_chunks(chunks: list[dict], previous: list[dict] | None = None) -> d
     for chunk in chunks:
         if not chunk["text"].strip() or len(chunk["text"]) > MAX_CHUNK_CHARS:
             raise ValueError(f"Empty or unusually long chunk: {chunk['id']}")
-        if chunk["source"] != "rules_hub" and (not isinstance(chunk["page"], int) or
-                                                     chunk["page"] < 0):
+        if chunk["source"] != "rules_hub" and (
+            not isinstance(chunk["page"], int) or chunk["page"] < 0
+        ):
             raise ValueError(f"Missing PDF page for {chunk['id']}")
     return counts
+
+
+def extraction_report(chunks: list[dict], manifest: dict) -> dict:
+    """Record per-source extraction size and the source version used."""
+    return {
+        "parser_version": PARSER_VERSION,
+        "sources": {
+            source: {
+                "source_sha256": manifest[source]["sha256"],
+                "chunks": sum(c["source"] == source for c in chunks),
+                "numbered_rules": sum(
+                    c["source"] == source and bool(c["rule_number"]) for c in chunks
+                ),
+                "text_chars": sum(len(c["text"]) for c in chunks if c["source"] == source),
+            }
+            for source in MIN_SOURCE_CHUNKS
+        },
+    }
 
 
 def attach_provenance(chunks: list[dict], manifest: dict) -> None:
@@ -159,12 +191,17 @@ def attach_provenance(chunks: list[dict], manifest: dict) -> None:
     for chunk in chunks:
         source = chunk["source"]
         record = manifest.get(source, {})
-        if not record.get("url") or not record.get("sha256"):
+        if not record.get("url") or not record.get("sha256") or not record.get("fetched_at"):
             raise ValueError(f"Missing source provenance for {source}")
         digest = hashlib.sha256(chunk["text"].encode("utf-8")).hexdigest()
-        chunk.update(content_sha256=digest, versioned_id=f"{chunk['id']}@{digest[:16]}",
-                     source_url=record["url"], source_sha256=record["sha256"],
-                     parser_version=PARSER_VERSION)
+        chunk.update(
+            content_sha256=digest,
+            versioned_id=f"{chunk['id']}@{digest[:16]}",
+            source_url=record["url"],
+            source_sha256=record["sha256"],
+            source_fetched_at=record["fetched_at"],
+            parser_version=PARSER_VERSION,
+        )
 
 
 def chunk_hub_page(path: Path, source_name: str) -> list[dict]:
@@ -199,9 +236,14 @@ def main() -> None:
     counts = validate_chunks(all_chunks, previous)
     manifest = json.loads((DATA_RAW / "manifest.json").read_text(encoding="utf-8"))
     attach_provenance(all_chunks, manifest)
+    report = extraction_report(all_chunks, manifest)
     temporary = out_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(all_chunks, indent=2) + "\n", encoding="utf-8")
     os.replace(temporary, out_path)
+    report_path = DATA_PROCESSED / "extraction_report.json"
+    temporary = report_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, report_path)
 
     print(f"Wrote {len(all_chunks)} chunks to {out_path}")
     for source, count in counts.items():

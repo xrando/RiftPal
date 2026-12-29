@@ -1,0 +1,104 @@
+services:
+  chroma:
+    build: .
+    command: ["chroma", "run", "--path", "/chroma", "--host", "0.0.0.0", "--port", "8000"]
+    user: "1000:1000"
+    volumes:
+      - ./chroma_db:/chroma
+    networks: [rules]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from chromadb import HttpClient; HttpClient(host='localhost', port=8000).heartbeat()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app_a:
+    build: .
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      RIFTPAL_CHROMA_HOST: chroma
+      RIFTPAL_CHROMA_PORT: "8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      chroma:
+        condition: service_healthy
+    networks: [rules, outbound]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from chromadb import HttpClient; from readiness import assert_ready_client; assert_ready_client(HttpClient(host='chroma', port=8000), 'riftbound_rules', 'voyage-3.5')"]
+      interval: 30s
+      timeout: 30s
+      retries: 2
+
+  app_b:
+    build: .
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      RIFTPAL_CHROMA_HOST: chroma
+      RIFTPAL_CHROMA_PORT: "8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    ports:
+      - "127.0.0.1:8502:8501"
+    depends_on:
+      chroma:
+        condition: service_healthy
+    networks: [rules, outbound]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from chromadb import HttpClient; from readiness import assert_ready_client; assert_ready_client(HttpClient(host='chroma', port=8000), 'riftbound_rules', 'voyage-3.5')"]
+      interval: 30s
+      timeout: 30s
+      retries: 2
+
+  api:
+    build: .
+    command: ["python", "src/api.py"]
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      RIFTPAL_API_HOST: "0.0.0.0"
+      RIFTPAL_CHROMA_HOST: chroma
+      RIFTPAL_CHROMA_PORT: "8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    ports:
+      - "127.0.0.1:8787:8787"
+    depends_on:
+      chroma:
+        condition: service_healthy
+    networks: [rules, outbound]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8787/ready', timeout=20).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  monitor:
+    build: .
+    profiles: [ops]
+    command: ["python", "eval/monitor.py"]
+    user: "1000:1000"
+    environment:
+      RIFTPAL_CHROMA_HOST: chroma
+      RIFTPAL_CHROMA_PORT: "8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./eval:/app/eval:ro
+      - ./logs:/app/logs
+      - ./chroma_db/index_state.json:/app/chroma_db/index_state.json:ro
+    depends_on:
+      chroma:
+        condition: service_healthy
+    networks: [rules]
+
+networks:
+  rules:
+    internal: true
+  outbound: {}
