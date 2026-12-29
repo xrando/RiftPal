@@ -1,0 +1,17 @@
+# PR-10 local shared-index smoke
+
+The app can select Chroma's HTTP client with `RIFTPAL_CHROMA_HOST` and `RIFTPAL_CHROMA_PORT`. Each instance checks the server collection's exact text and metadata against its local source snapshot before serving. Offline candidate builds and symlink promotion remain the publication path; restart the Chroma server after promotion so it opens the new version.
+
+On 2026-12-22, a Chroma server bound to `127.0.0.1:8765` opened a copy of the verified index. Two independent Python processes initialized the RAG chain through HTTP and each observed the same 488 chunks and index digest `bd70574926bd955e6a500370af67c33d97b99905bb8c5209d773a45c2bb528f1`. After stopping the server, an offline backup was verified, the test index text was deliberately corrupted, readiness rejected it, and `eval/backup_index.py restore` copied the verified backup to a new version and switched the active symlink. Readiness passed again with 488 chunks. The local rollback fixtures also pass.
+
+The December 22 run was a loopback smoke test, not a public shared deployment. The [Chroma server advisory](https://osv.dev/vulnerability/PYSEC-2026-311) reports a pre-authentication code-injection risk in the installed release. Keep the service private until the deployment design isolates or replaces that exposure. At that point, a selected deployment target, restart procedure, and recovery drill on that target were still needed.
+
+## Docker Compose workstation target, 2026-12-29
+
+The selected initial target is one local Docker Compose host. `docker compose build` and `docker compose up -d --wait --wait-timeout 120` passed. Chroma, two Streamlit replicas, and the API were healthy. Independent readiness checks in both replicas returned 488 chunks and the same index digest, `bd70574926bd955e6a500370af67c33d97b99905bb8c5209d773a45c2bb528f1`. Both Streamlit health endpoints returned HTTP 200. The API `/ready` endpoint verified the current source snapshot and shared collection. An API query answered the Golden Rule with Rule 002, and the desktop overlay rendered that answer and source excerpts through the same API.
+
+With the stack stopped, an isolated copy of the mounted index was backed up, its state file was corrupted, readiness rejected it, and the backup restore switched the test active symlink to a verified copy. The restored index had 488 chunks and the original digest. The real active index was not modified; `docker compose up -d --wait --wait-timeout 120` passed again afterward.
+
+For a real index update, stop all Compose services, build and evaluate an isolated candidate using the release gate, promote it with `eval/promote.py`, and restart Chroma and the app services with `docker compose up -d --wait`. Verify both replicas' readiness and an answer. For recovery, stop the services, run `python eval/backup_index.py restore <verified-sibling-backup-directory>`, and restart the stack. Run the quality monitor explicitly with `docker compose --profile ops run --rm monitor`; its nonzero exit reports alerts, including lack of reviewed feedback in a new deployment.
+
+The Compose network keeps Chroma private to the containers and publishes the app and API only on host loopback. This is a local workstation deployment, not an internet-facing service. Chroma's unresolved server advisories and lack of authenticated user limits block public deployment. PR-10 remains pending for that production security boundary and a release-gated version rollout on the target.

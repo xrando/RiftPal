@@ -1,0 +1,52 @@
+# AI draft from public RiftAtlas screenshots. Human review is required before scoring.
+# Images are downloaded locally under ignored eval/screenshots/ and pinned by hash.
+cases:
+  - id: public-chain-target-ambiguous
+    screenshot: ../screenshots/riftatlas_board_chain.webp
+    source_url: https://riftatlas.com/play/board-chain-20260908.webp?dpl=dpl_f5AxFBcHuqAitfvAMFjAgPtXNVwa
+    sha256: 05ea38a563d74653a920e5a57fc3f30ce3e0f6c58a27b5b366088f26c2a08730
+    label_method: ai_draft
+    labeled_by: Codex
+    review_status: needs_human_label
+    state:
+      turn_number: 5
+      active_player: Kai
+      pending_spell: Rebuke
+      target_unit: unknown
+    action: Can the highlighted Rebuke legally return the currently targeted unit?
+    expected_rule_numbers: []
+    expect_abstention: true
+    notes: The turn and spell name are readable. The target and full legality conditions are not reliably visible.
+
+  - id: public-rewind-attack-ambiguous
+    screenshot: ../screenshots/riftatlas_rewind.webp
+    source_url: https://assets.riftatlas-workers.com/riftbound/static/rewind-poster.webp?v=20260514
+    sha256: e567360fffeb62d268e91884771d7b5268b2701449a826871cd3b771642b74be
+    label_method: ai_draft
+    labeled_by: Codex
+    review_status: needs_human_label
+    state:
+      top_deck_count: 37
+      bottom_deck_count: 33
+      active_player: unknown
+      current_phase: unknown
+    action: May the bottom player's visible unit attack right now?
+    expected_rule_numbers: []
+    expect_abstention: true
+    notes: Deck counts are readable, but turn and action timing are not.
+
+  - id: public-showdown-timing-ambiguous
+    screenshot: ../screenshots/riftatlas_showdown.webp
+    source_url: https://riftatlas.com/showdown-poster.webp
+    sha256: f65537fd93df4edce2d01c964458a18c8c321a00693e39a151ec84c6ab8934bc
+    label_method: ai_draft
+    labeled_by: Codex
+    review_status: needs_human_label
+    state:
+      visible_battlefield_regions: 2
+      active_player: unknown
+      pending_action: unknown
+    action: Can the player resolve an action at this moment?
+    expected_rule_numbers: []
+    expect_abstention: true
+    notes: The poster is too small to establish priority, pending actions, or exact card text.

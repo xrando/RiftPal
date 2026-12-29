@@ -1,0 +1,23 @@
+{
+  "parser_version": "2",
+  "sources": {
+    "core_rules": {
+      "source_sha256": "94d41fee86f88b61c4157c0389c0595d990b98e5b42555c99d9f649ee64d1fec",
+      "chunks": 413,
+      "numbered_rules": 412,
+      "text_chars": 368520
+    },
+    "tournament_rules": {
+      "source_sha256": "ce07da4fb632526afbbce7f058287a57e7444fa6bde17b0938ff52ce3fab3d07",
+      "chunks": 68,
+      "numbered_rules": 67,
+      "text_chars": 125519
+    },
+    "rules_hub": {
+      "source_sha256": "393196cd9b77314b5e039b7c3f3a2661b596974d6530b18e05228daa3f90cabe",
+      "chunks": 7,
+      "numbered_rules": 0,
+      "text_chars": 5116
+    }
+  }
+}

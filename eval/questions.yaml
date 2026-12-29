@@ -110,3 +110,21 @@
   question: "What is the ruling on the planeswalker card type?"
   expect_refusal: true
   expect_note: "Planeswalker is an MTG card type, not a Riftbound one -- correct answer declines rather than inventing a ruling."
+
+- id: followup-mulligan-two-cards
+  history:
+    - role: user
+      content: "How does a mulligan work?"
+  question: "What about two cards?"
+  expect_rule_numbers: ["117"]
+  expect_note: "Rule 117.1 allows setting aside up to two cards during a mulligan."
+
+- id: followup-recycle-empty-trash
+  history:
+    - role: user
+      content: "What is a Domain?"
+    - role: user
+      content: "Can I activate an ability that costs Recycle 1 from my trash?"
+  question: "What if it is empty?"
+  expect_rule_numbers: ["417"]
+  expect_note: "Rule 417.3 says the Recycle cost cannot be paid with an empty trash. The older Domain question must not affect retrieval."

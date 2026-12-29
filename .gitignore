@@ -3,9 +3,16 @@
 __pycache__/
 *.pyc
 chroma_db/
+chroma_db
 chroma_db_candidate/
+chroma_db_candidate_*/
+chroma_db_version_*/
+chroma_db_restored_*/
 chroma_db_backup_*/
+chroma_db_backup_*
 chroma_db_displaced_*/
+chroma_db_displaced_*
 data/raw/*.pdf
 eval/runs/
 logs/
+eval/screenshots/

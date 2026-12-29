@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+chroma_db*
+data
+eval
+logs
+Plan
+Docs
+__pycache__
+*.pyc

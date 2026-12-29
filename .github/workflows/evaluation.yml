@@ -14,8 +14,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
-          cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s eval -p 'test_*.py'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+      - run: uv sync --frozen
+      - run: uv run --no-sync ruff check src eval
+      - run: uv run --no-sync ruff format --check src eval
+      - run: uv run --no-sync python -m unittest discover -s eval -p 'test_*.py'
         env:
           PYTHONPATH: src:eval
+      - name: Audit locked dependencies
+        run: uv run --no-sync pip-audit --progress-spinner off --format json --output dependency-audit.json
+        continue-on-error: true # pip-audit exits nonzero for reviewed, unresolved findings
+      - name: Reject new dependency advisories
+        run: uv run --no-sync python eval/check_audit.py dependency-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: dependency-audit.json
+          if-no-files-found: ignore

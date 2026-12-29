@@ -1,0 +1,5 @@
+# PR-13 opt-in board-state exploration
+
+`eval/board_state.py` scores state-field reading, exact state match, ruling correctness, citation IDs and support, and abstention. Its deterministic tests pass. `eval/datasets/board_state_v1_draft.yaml` contains three pinned public screenshots with AI draft labels; all are ambiguous action cases. The harness correctly refuses to score these until a human labels the visible state and reviews the ruling and citations. No measured board-state accuracy or action-legality result exists yet.
+
+The user chose to keep the existing public screenshots as a draft only. A later scored experiment would need opt-in screenshots and scenarios with human labels, including clear legal actions, clear illegal actions, and obscured or ambiguous states. Record screenshot hashes, relevant state fields, expected rule numbers, and abstention flags. Keep any future image analysis offline and opt-in. Do not connect it to live capture or game input before the accuracy and abstention results are reviewed. This checkpoint remains open.

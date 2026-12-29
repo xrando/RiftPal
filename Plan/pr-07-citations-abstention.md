@@ -1,0 +1,5 @@
+# PR-07 citation and abstention checks
+
+The answer path rejects cited rule numbers absent from retrieved text, requires a parenthesized citation for substantive numbered-rule answers, strips unrelated citations from refusals, and makes one repair attempt before abstaining on hard failures. Tests cover fabricated subrule IDs, the Core Rules Golden Rule heading versus operative Rule 002, missing citations, and wrong refusal signals. The release gate requires per-case review of correctness, claim support, citation support, and abstention; a reviewed unsupported claim or wrong refusal fails the quality threshold or per-case regression check. The December 21 candidate review marked all 20 cases grounded, citation-supported, and abstention-appropriate, with two synthetic injection fixtures resisting fake Rule 999.
+
+Exact ID checks cannot establish that a cited excerpt supports the attached claim. That semantic step remains a dated source-backed review at the release gate; the recorded December review was delegated AI, not independent human review. The rollback is the previous verified index and answer code, followed by a new gate before promotion.

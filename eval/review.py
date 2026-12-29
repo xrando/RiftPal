@@ -26,21 +26,34 @@ def main() -> None:
         parser.error("Dataset changed since the run")
     references = {case["id"]: case for case in load_dataset(dataset_path)["cases"]}
     review = {
-        "run_file": str(args.run), "run_sha256": sha256(args.run),
-        "reviewer": "", "review_method": "", "review_authorization": "",
-        "reviewed_at": "", "cases": [
-            {"id": row["id"], "question": row["question"], "answer": row["answer"],
-             "reference_answer": references[row["id"]]["reference_answer"],
-             "expected_evidence": references[row["id"]]["expected_evidence"],
-             "expect_abstention": references[row["id"]]["expect_abstention"],
-             "retrieved_evidence": row["retrieval"]["retrieved"],
-             "automated_flags": row.get("answer_signals", {}),
-             "retrieved_relevance": [
-                 {"evidence_id": evidence, "relevant": None}
-                 for evidence in row["retrieval"]["retrieved"]],
-             "correct": None, "grounded": None,
-             "citations_supported": None, "abstention_correct": None,
-             "claim_count": None, "supported_claim_count": None, "notes": ""}
+        "run_file": str(args.run),
+        "run_sha256": sha256(args.run),
+        "reviewer": "",
+        "review_method": "",
+        "review_authorization": "",
+        "reviewed_at": "",
+        "cases": [
+            {
+                "id": row["id"],
+                "question": row["question"],
+                "answer": row["answer"],
+                "reference_answer": references[row["id"]]["reference_answer"],
+                "expected_evidence": references[row["id"]]["expected_evidence"],
+                "expect_abstention": references[row["id"]]["expect_abstention"],
+                "retrieved_evidence": row["retrieval"]["retrieved"],
+                "automated_flags": row.get("answer_signals", {}),
+                "retrieved_relevance": [
+                    {"evidence_id": evidence, "relevant": None}
+                    for evidence in row["retrieval"]["retrieved"]
+                ],
+                "correct": None,
+                "grounded": None,
+                "citations_supported": None,
+                "abstention_correct": None,
+                "claim_count": None,
+                "supported_claim_count": None,
+                "notes": "",
+            }
             for row in run["cases"]
         ],
     }
