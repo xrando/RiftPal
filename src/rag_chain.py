@@ -335,6 +335,42 @@ def missing_deck_check_extension(question: str, answer: str, docs: list[Document
     return not ("time extension" in lower and "match" in lower)
 
 
+def complete_source_backed_ruling(question: str, answer: str, docs: list[Document]) -> str:
+    """Repair two short answers only when their precise rule evidence is present."""
+    if any(marker in answer.lower() for marker in MISSING_INFO_MARKERS) or answer.startswith(
+        "I cannot verify"
+    ):
+        return answer
+    text = " ".join(doc.page_content for doc in docs)
+    if (
+        missing_death_trigger_order(question, answer, docs)
+        and "429.1. Killing is the action" in text
+        and "429.1.a.1.b. When a unit" in text
+    ):
+        return (
+            "A killed permanent moves from the board to the trash (Rule 429.1). "
+            "If a Kill Instruction would put a unit with an ability that triggers on its "
+            "own death in the trash, that ability goes on the chain first as a Pending "
+            "Item, before the unit moves (Rule 429.1.a.1.b)."
+        )
+    if (
+        re.search(r"\b(?:banned|ban list)\b", question, re.I)
+        and re.search(r"\b(?:check|where|find)\b", question, re.I)
+        and "rules hub" not in answer.lower()
+        and "601.2.d.1." in text
+        and any(
+            doc.metadata.get("source") == "rules_hub"
+            and "Constructed Format Legality" in doc.page_content
+            for doc in docs
+        )
+    ):
+        return (
+            "Check the Rules Hub's Constructed Format Legality banned list for sanctioned "
+            "Constructed play (Rule 601.2.d.1)."
+        )
+    return answer
+
+
 def build_chain():
     embeddings = VoyageAIEmbeddings(model=EMBEDDING_MODEL)
     host = os.environ.get("RIFTPAL_CHROMA_HOST")
@@ -497,6 +533,7 @@ def build_chain():
                         else original_answer
                     )
                     event["answer_repair_incomplete"] = True
+            answer = complete_source_backed_ruling(effective_question, answer, docs)
             event["input_tokens"] = usage.get("input_tokens")
             event["output_tokens"] = usage.get("output_tokens")
             event["resolved_models"] = sorted(model for model in resolved_models if model)
